@@ -6,8 +6,8 @@
 //   around a textarea or password input (masked=1 shows bullets).
 // - The caret is drawn by the keyboard itself (custom-caret), because native
 //   carets stop rendering on iOS Safari after a few seconds.
-// - Layout picker: globe key (tap cycles, hold opens the list) or long-press
-//   space; selection persists in localStorage.
+// - Layout picker: globe key (tap cycles, hold opens the list);
+//   selection persists in localStorage.
 // - Key sounds: the real iOS / Android keyboard clicks, loaded per platform from
 //   StreamingAssets/Audio/Keyboard/{ios,android}.
 //
@@ -833,11 +833,8 @@ var UberKeyboardBridge = {
                         return makeButton("SPACE", flex, function() {
                             releaseEntry(entry);
                             entry = null;
-                        }, null, null, openLayoutPicker, function() {
+                        }, null, null, null, function() {
                             entry = enqueueChar(" ");
-                        }, function() {
-                            cancelEntry(entry);
-                            entry = null;
                         });
                     }
 
