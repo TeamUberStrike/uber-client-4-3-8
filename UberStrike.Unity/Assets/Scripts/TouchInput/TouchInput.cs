@@ -541,6 +541,49 @@ public class TouchInput : MonoSingleton<TouchInput>
             Mathf.Min(MobileControlLayout.MaxScale, MobileMenuScale.SafeWidthPixels / aabbW));
     }
 
+    // The joystick's size at layout scale 1: the original mobile game drew its textures 1:1 on a
+    // 768-pixel-tall iPad screen, so keep that share of the screen height on every device.
+    private static float JoystickBaseScale()
+    {
+        return Screen.height / 768f;
+    }
+
+    // Where the layout editor shows the joystick for resizing: the middle of the area it starts in.
+    private Vector2 JoystickPreviewCenter()
+    {
+        return (Joystick != null) ? Joystick.Boundary.center : ComputeJoystickRect().center;
+    }
+
+    // The original put the zoom bar just above the scope button, a little right of its centre (on the
+    // iPad: 2 px above the button and 26.5 px right of its centre). Keep that, scaled with the scope
+    // button, and follow the button wherever the layout puts it. The swipe step grows with it, so a
+    // zoom step stays the same share of the bar.
+    private void PlaceScopeSwipe()
+    {
+        if (ScopeSwipe == null || MobileIcons.SniperSwipeIcon == null) return;
+
+        TouchButton b;
+        TouchKeyType scopeKey = UseMultiTouch ? TouchKeyType.MultiSecondaryFire : TouchKeyType.SecondaryFire;
+        if (!Buttons.TryGetValue((int)scopeKey, out b)) return;
+        TouchButtonCircle scope = b as TouchButtonCircle;
+        if (scope == null) return;
+
+        float s = scope.LayoutScale;
+        float w = MobileIcons.SniperSwipeIcon.width * s;
+        float h = MobileIcons.SniperSwipeIcon.height * s;
+        Rect button = scope.Boundary;
+        float x = button.center.x + 26.5f * s - w / 2f;
+        float y = button.y - 2f * s - h;
+        if (y < TopDeadZonePixels)
+            y = button.yMax + 2f * s; // no room above the button: put it below
+        x = Mathf.Clamp(x, MobileMenuScale.SafeLeftPixels, Mathf.Max(MobileMenuScale.SafeLeftPixels, MobileMenuScale.SafeRightPixels - w));
+        y = Mathf.Clamp(y, TopDeadZonePixels, Mathf.Max(TopDeadZonePixels, Screen.height - h));
+
+        _scopeSwipeRect = new Rect(x, y, w, h);
+        ScopeSwipe.Boundary = _scopeSwipeRect;
+        ScopeSwipe.SwipeThreshold = Mathf.RoundToInt(60f * s);
+    }
+
     private Vector2 DefaultGuiCenterFor(string id)
     {
         // Spread the default positions with the same scale as the button sizes, so bigger
@@ -675,6 +718,7 @@ public class TouchInput : MonoSingleton<TouchInput>
             case "score": return "Scores";
             case "weaponChanger": return "Weapons";
             case "dpad": return "D-Pad";
+            case MobileControlLayout.JoystickId: return "Joystick";
             case "quickItems": return "Quick Items";
             case "quickSlot1": return "Quick Item 1";
             case "quickSlot2": return "Quick Item 2";
@@ -765,6 +809,16 @@ public class TouchInput : MonoSingleton<TouchInput>
             WeaponChanger.Position = wc;
         }
 
+        if (Joystick != null)
+        {
+            // Only the size is stored: the joystick still starts wherever the finger lands in its area.
+            MobileControlLayout.Placement jp = MobileControlLayout.GetOrDefault(MobileControlLayout.JoystickId, JoystickPreviewCenter(), 1f);
+            Joystick.Scale = JoystickBaseScale() * jp.Scale;
+        }
+
+        // The zoom bar follows the scope button, which was placed above.
+        PlaceScopeSwipe();
+
         if (HudAssets.Exists && WeaponsHud.Instance.QuickItems.Group != null)
         {
             WeaponsHud.Instance.QuickItems.RefreshPosition();
@@ -782,6 +836,24 @@ public class TouchInput : MonoSingleton<TouchInput>
         if (Buttons == null) return list;
 
         bool multi = UseMultiTouch;
+
+        if (Joystick != null && !multi)
+        {
+            // Single input only. Shown at its real size in the middle of its area, to be pinched
+            // bigger or smaller; it is not dragged, as it starts wherever the finger lands. Listed
+            // first, so a button drawn over it is picked before it.
+            MobileControlLayout.Placement jp = MobileControlLayout.GetOrDefault(MobileControlLayout.JoystickId, JoystickPreviewCenter(), 1f);
+            float ringSize = TexSize(MobileIcons.JoystickOuter, 181f) * Joystick.Scale;
+            Vector2 jc = JoystickPreviewCenter();
+            list.Add(new LayoutHandle
+            {
+                Id = MobileControlLayout.JoystickId,
+                DisplayName = DisplayNameFor(MobileControlLayout.JoystickId),
+                Boundary = new Rect(jc.x - ringSize / 2f, jc.y - ringSize / 2f, ringSize, ringSize),
+                Icon = MobileIcons.JoystickOuter,
+                Scale = jp.Scale,
+            });
+        }
 
         foreach (var entry in _layoutKeyMap)
         {

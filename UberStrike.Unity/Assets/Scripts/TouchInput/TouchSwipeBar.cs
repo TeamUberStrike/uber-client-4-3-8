@@ -73,7 +73,13 @@ public class TouchSwipeBar : TouchControl
 
     public override void Draw()
     {
-        if (Content != null)
+        // DrawTexture (not GUI.Label) so the bar fills its Boundary, which TouchInput scales with the
+        // controls: a label draws an image at its own pixel size.
+        if (Content != null && Content.image != null)
+        {
+            GUI.DrawTexture(Boundary, Content.image, ScaleMode.StretchToFill, true);
+        }
+        else if (Content != null)
         {
             GUI.Label(Boundary, Content);
         }

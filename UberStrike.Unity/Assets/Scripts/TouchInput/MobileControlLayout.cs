@@ -34,6 +34,27 @@ public static class MobileControlLayout
     public const float MinRotation = -90f;
     public const float MaxRotation = 90f;
 
+    // The joystick floats under the finger, so only its size is stored, as a multiple of the
+    // original size: from the original up to twice that.
+    public const string JoystickId = "joystick";
+    public const float JoystickMinScale = 1f;
+    public const float JoystickMaxScale = 2f;
+
+    public static float MinScaleFor(string id)
+    {
+        return id == JoystickId ? JoystickMinScale : MinScale;
+    }
+
+    public static float MaxScaleFor(string id)
+    {
+        return id == JoystickId ? JoystickMaxScale : MaxScale;
+    }
+
+    private static float ClampScale(string id, float scale)
+    {
+        return Mathf.Clamp(scale, MinScaleFor(id), MaxScaleFor(id));
+    }
+
     // True while the in-game layout editor is open (read by TouchController to suspend live input).
     public static bool EditMode;
 
@@ -60,7 +81,7 @@ public static class MobileControlLayout
             {
                 Nx = ToNormalizedX(defaultGuiCenter.x),
                 Ny = Mathf.Clamp01(defaultGuiCenter.y / Mathf.Max(1f, Screen.height)),
-                Scale = Mathf.Clamp(defaultScale, MinScale, MaxScale),
+                Scale = ClampScale(id, defaultScale),
                 Rotation = defaultRotation,
             };
             _map[id] = p;
@@ -81,7 +102,7 @@ public static class MobileControlLayout
         if (!_map.TryGetValue(id, out p)) { p = new Placement(); _map[id] = p; }
         p.Nx = ToNormalizedX(guiCenter.x);
         p.Ny = Mathf.Clamp01(guiCenter.y / Mathf.Max(1f, Screen.height));
-        p.Scale = Mathf.Clamp(scale, MinScale, MaxScale);
+        p.Scale = ClampScale(id, scale);
     }
 
     private static float ToNormalizedX(float guiX)
@@ -94,7 +115,7 @@ public static class MobileControlLayout
         EnsureLoaded();
         Placement p;
         if (_map.TryGetValue(id, out p))
-            p.Scale = Mathf.Clamp(scale, MinScale, MaxScale);
+            p.Scale = ClampScale(id, scale);
     }
 
     public static void SetRotation(string id, float rotation)
@@ -157,7 +178,7 @@ public static class MobileControlLayout
                 {
                     Nx = Mathf.Clamp01(nx),
                     Ny = Mathf.Clamp01(ny),
-                    Scale = Mathf.Clamp(sc, MinScale, MaxScale),
+                    Scale = ClampScale(id, sc),
                     Rotation = rot,
                 };
             }
