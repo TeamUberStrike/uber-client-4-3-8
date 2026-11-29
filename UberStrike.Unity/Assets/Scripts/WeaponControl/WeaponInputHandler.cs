@@ -191,16 +191,22 @@ public class IronsightInputHandler : FullAutoWeaponInputHandler
     {
         base.Stop();
 
-        if (_isIronsight)
+        // Releasing RMB only clears _isIronsight; the zoom-out runs in the next
+        // Update. A weapon switch in that gap (CanChangeWeapon is already true)
+        // used to skip this cleanup and leave the next gun stuck in its iron-sight
+        // pose (huge model in front of the camera) with zoomed mouse speed.
+        // So clean up whatever is still active, not just while RMB is held.
+        bool zoomed = _isIronsight || LevelCamera.Instance.IsZoomedIn;
+        _isIronsight = false;
+
+        if (_isLocal && zoomed)
         {
-            _isIronsight = false;
-
-            if (_isLocal)
-                LevelCamera.Instance.ResetZoom();
-
-            if (WeaponFeedbackManager.Instance.IsIronSighted)
-                WeaponFeedbackManager.Instance.ResetIronSight();
+            LevelCamera.Instance.ResetZoom();
+            UserInput.ZoomSpeed = 1;
         }
+
+        if (WeaponFeedbackManager.Instance.IsIronSighted)
+            WeaponFeedbackManager.Instance.ResetIronSight();
     }
 
     public override bool CanChangeWeapon()
