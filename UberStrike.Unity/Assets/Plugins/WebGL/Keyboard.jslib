@@ -370,7 +370,7 @@ var UberKeyboardBridge = {
                         playKeyClick(fallbackFreq);
                     }
 
-                    function bindPress(button, label, onPress, repeat, onLongPress, onDown, onLongPressCancel) {
+                    function bindPress(button, label, onPress, repeat, onLongPress, onDown, onLongPressCancel, onAbort, slide) {
                         var releaseTimer = null;
                         var repeatDelayTimer = null;
                         var repeatInterval = null;
@@ -384,6 +384,7 @@ var UberKeyboardBridge = {
                         var holdTimer = null;
                         var longPressFired = false;
                         var armed = false;
+                        var cancelled = false;
 
                         function setPressed(pressed) {
                             button.style.transform = pressed ? "scale(0.92)" : "";
@@ -449,14 +450,16 @@ var UberKeyboardBridge = {
                         }
 
                         function finish() {
+                            var tid = activeTouchId;
                             detachWindowListeners();
                             stopRepeat();
                             clearHold();
+                            var commit = armed && !repeat && !longPressFired && !cancelled;
                             activePointerId = null;
                             activeTouchId = null;
                             mouseActive = false;
                             hideKeyPopup();
-                            if (armed && !repeat && !longPressFired) {
+                            if (commit) {
                                 try {
                                     onPress();
                                 } catch (e) {
@@ -464,7 +467,44 @@ var UberKeyboardBridge = {
                             }
                             armed = false;
                             longPressFired = false;
+                            cancelled = false;
                             unpress();
+                            if (tid !== null && tid !== undefined) delete activePresses[tid];
+                        }
+
+                        function abort() {
+                            detachWindowListeners();
+                            stopRepeat();
+                            clearHold();
+                            activePointerId = null;
+                            activeTouchId = null;
+                            mouseActive = false;
+                            hideKeyPopup();
+                            if (onAbort) {
+                                try {
+                                    onAbort();
+                                } catch (e) {
+                                }
+                            }
+                            armed = false;
+                            longPressFired = false;
+                            cancelled = false;
+                            unpress();
+                        }
+
+                        function cancel() {
+                            if (cancelled) return;
+                            cancelled = true;
+                            clearHold();
+                            stopRepeat();
+                            hideKeyPopup();
+                            setPressed(false);
+                            if (onAbort) {
+                                try {
+                                    onAbort();
+                                } catch (e) {
+                                }
+                            }
                         }
 
                         function onWindowPointerUp(ev) {
@@ -503,7 +543,7 @@ var UberKeyboardBridge = {
                             if (document.hidden) finish();
                         }
 
-                        function begin() {
+                        function begin(touchId) {
                             pressedAt = Date.now();
                             if (releaseTimer) {
                                 clearTimeout(releaseTimer);
@@ -514,6 +554,7 @@ var UberKeyboardBridge = {
 
                             longPressFired = false;
                             armed = false;
+                            cancelled = false;
                             clearHold();
                             if (onLongPress) {
                                 holdTimer = setTimeout(function() {
@@ -540,6 +581,10 @@ var UberKeyboardBridge = {
                                 document.addEventListener("visibilitychange", onVisibilityChange, true);
                             }
 
+                            if (touchId !== null && touchId !== undefined) {
+                                activeTouchId = touchId;
+                            }
+
                             if (repeat) {
                                 stopRepeat();
                                 onPress();
@@ -562,14 +607,28 @@ var UberKeyboardBridge = {
                             }
                         }
 
+                        var descriptor = {
+                            button: button,
+                            slide: !!slide,
+                            adopt: function(touchId) {
+                                if (activeTouchId !== null) finish();
+                                activePresses[touchId] = descriptor;
+                                begin(touchId);
+                            },
+                            abort: abort,
+                            cancel: cancel,
+                            isCancelled: function() {
+                                return cancelled;
+                            }
+                        };
+                        pressRegistry.push(descriptor);
+
                         button.addEventListener("touchstart", function(ev) {
                             fire(ev);
                             var touch = ev.changedTouches && ev.changedTouches[0];
                             if (!touch) return;
-                            if (activeTouchId !== null) finish();
-                            activeTouchId = touch.identifier;
                             ignoreMouseUntil = Date.now() + 1000;
-                            begin();
+                            descriptor.adopt(touch.identifier);
                         }, false);
 
                         if (window.PointerEvent) {
@@ -592,7 +651,7 @@ var UberKeyboardBridge = {
                         }
                     }
 
-                    function makeButton(label, flex, onPress, height, repeat, onLongPress, onDown, onLongPressCancel) {
+                    function makeButton(label, flex, onPress, height, repeat, onLongPress, onDown, onLongPressCancel, onAbort) {
                         var button = document.createElement("button");
                         button.type = "button";
                         button.textContent = label;
@@ -603,7 +662,7 @@ var UberKeyboardBridge = {
                             "font:600 17px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;" +
                             "cursor:pointer;touch-action:none;-webkit-touch-callout:none;" +
                             "-webkit-tap-highlight-color:transparent;transition:transform 50ms ease,filter 50ms ease,box-shadow 50ms ease;";
-                        bindPress(button, label, onPress, repeat, onLongPress, onDown, onLongPressCancel);
+                        bindPress(button, label, onPress, repeat, onLongPress, onDown, onLongPressCancel, onAbort, true);
                         return button;
                     }
 
@@ -733,6 +792,43 @@ var UberKeyboardBridge = {
 
                     var pressQueue = [];
 
+                    var pressRegistry = [];
+
+                    var activePresses = {};
+
+                    function hitTestKey(x, y) {
+                        if (x === undefined || x === null || y === undefined || y === null) return null;
+                        for (var i = 0; i < pressRegistry.length; i++) {
+                            var d = pressRegistry[i];
+                            if (!d.slide || !d.button) continue;
+                            var r = d.button.getBoundingClientRect();
+                            if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return d;
+                        }
+                        return null;
+                    }
+
+                    function onWindowGlobalTouchMove(ev) {
+                        if (!root || root.style.display !== "flex") return;
+                        if (!ev || !ev.changedTouches) return;
+                        try {
+                            for (var i = 0; i < ev.changedTouches.length; i++) {
+                                var touch = ev.changedTouches[i];
+                                var press = activePresses[touch.identifier];
+                                if (!press) continue;
+                                var hit = hitTestKey(touch.clientX, touch.clientY);
+                                if (!hit) {
+                                    if (!press.isCancelled()) press.cancel();
+                                    continue;
+                                }
+                                if (hit !== press || press.isCancelled()) {
+                                    press.abort();
+                                    hit.adopt(touch.identifier);
+                                }
+                            }
+                        } catch (e) {
+                        }
+                    }
+
                     function enqueueChar(ch) {
                         var entry = { ch: ch, released: false };
                         pressQueue.push(entry);
@@ -825,6 +921,9 @@ var UberKeyboardBridge = {
                             entry = null;
                         }, null, null, null, function() {
                             entry = enqueueChar(ch);
+                        }, null, function() {
+                            cancelEntry(entry);
+                            entry = null;
                         });
                     }
 
@@ -835,6 +934,9 @@ var UberKeyboardBridge = {
                             entry = null;
                         }, null, null, null, function() {
                             entry = enqueueChar(" ");
+                        }, null, function() {
+                            cancelEntry(entry);
+                            entry = null;
                         });
                     }
 
@@ -850,6 +952,9 @@ var UberKeyboardBridge = {
                             }
                         }, null, null, null, function() {
                             entry = enqueueChar(out);
+                        }, null, function() {
+                            cancelEntry(entry);
+                            entry = null;
                         });
                     }
 
@@ -1233,6 +1338,7 @@ var UberKeyboardBridge = {
                         if (inputEl) inputEl.value = "";
                         maskedValue = "";
                         pressQueue.length = 0;
+                        activePresses = {};
                         hideKeyPopup();
                         removeGestureGuards();
                         layoutMenuOpen = false;
@@ -1391,6 +1497,7 @@ var UberKeyboardBridge = {
                         };
                         window.addEventListener("resize", checkOrientation, false);
                         window.addEventListener("orientationchange", checkOrientation, false);
+                        window.addEventListener("touchmove", onWindowGlobalTouchMove, true);
 
                         var makeCircleButton = function(label, ariaLabel, fontSize, onClick) {
                             var b = document.createElement("button");
@@ -1405,7 +1512,7 @@ var UberKeyboardBridge = {
                                 "font:700 " + fontSize + "px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;" +
                                 "letter-spacing:0.3px;touch-action:none;-webkit-touch-callout:none;" +
                                 "-webkit-tap-highlight-color:transparent;transition:transform 50ms ease,filter 50ms ease,box-shadow 50ms ease;";
-                            bindPress(b, label, onClick);
+                            bindPress(b, label, onClick, null, null, null, null, null, false);
                             return b;
                         };
 
