@@ -269,6 +269,11 @@ public class ApplicationDataManager : MonoSingleton<ApplicationDataManager>
                     }
 
                     StartCoroutine(RestoreSavedResolutionWhenFocused());
+
+                    // Max Queued Frames is not part of the quality presets. It was saved from the options
+                    // but never restored, so every restart went back to Unity's default.
+                    if (CmunePrefs.HasKey(CmunePrefs.Key.Options_VideoMaxQueuedFrames))
+                        QualitySettings.maxQueuedFrames = applicationOptions.VideoMaxQueuedFrames;
                 }
 #endif
 
