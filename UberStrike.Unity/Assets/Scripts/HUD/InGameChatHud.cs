@@ -19,10 +19,8 @@ public class InGameChatHud : Singleton<InGameChatHud>
 
     public void OpenChat(bool showHudInput)
     {
-        if (showHudInput)
-            _canInput = true;
-
-        BeginChat();
+        _canInput = showHudInput;
+        BeginChat(showHudInput);
     }
 
     public void CancelChat()
@@ -61,7 +59,7 @@ public class InGameChatHud : Singleton<InGameChatHud>
 
                 if (_canInput)
                 {
-                    BeginChat();
+                    BeginChat(true);
                 }
                 else
                 {
@@ -341,9 +339,9 @@ public class InGameChatHud : Singleton<InGameChatHud>
     }
 
     #region Private
-    private void BeginChat()
+    private void BeginChat(bool focusHud)
     {
-        _doFocusOnChat = true;
+        _doFocusOnChat = focusHud;
         _skipEnterUp = true;
         _closeOnMouseUp = false;
         _inputFocused = true;
@@ -398,7 +396,7 @@ public class InGameChatHud : Singleton<InGameChatHud>
 
     private float Scale
     {
-        get { return Mathf.Max(1f, Screen.height / 1080f) * 1.2f; }
+        get { return MobileMenuScale.Active ? MobileMenuScale.Scale : Mathf.Max(1f, Screen.height / 1080f) * 1.2f; }
     }
 
     // Shadow offset in whole pixels: a fractional offset smears the shadow and makes the text look soft.

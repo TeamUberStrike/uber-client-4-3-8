@@ -12,7 +12,8 @@ public class NameChangePanelGUI : PanelGuiBase
 
     private void OnGUI()
     {
-        Matrix4x4 scaleMatrix = MobileMenuScale.Begin();
+        // Both-sides safe area, so the panel is centred on the screen.
+        Matrix4x4 scaleMatrix = MobileMenuScale.BeginBothSides();
 
         // Center the panel against the virtual (scaled) screen size for the mobile menu scale.
         _groupRect = new Rect((MobileMenuScale.VirtualWidth - 340) * 0.5f, (MobileMenuScale.VirtualHeight - 200) * 0.5f, 340, 200);
@@ -47,7 +48,7 @@ public class NameChangePanelGUI : PanelGuiBase
             GUI.SetNextControlName("@ChooseName");
             Rect rectName = new Rect(6 + 50, 22 + 80, 177 + 50, 24);
             GUI.changed = false;
-            newName = GUI.TextField(rectName, newName, 18, BlueStonez.textField);
+            newName = Keyboard.TextField(rectName, newName, BlueStonez.textField, 120, false, 18);
             newName = TextUtilities.Trim(newName);
 
             if (string.IsNullOrEmpty(newName) && GUI.GetNameOfFocusedControl() != "@ChooseName")
@@ -118,7 +119,7 @@ public class NameChangePanelGUI : PanelGuiBase
             WaitingTexture.Draw(new Vector2(groupRect.x + 305, groupRect.y + 114));
         }
 
-        MobileMenuScale.End(scaleMatrix);
+        MobileMenuScale.EndBothSides(scaleMatrix);
 
         GuiManager.DrawTooltip();
     }

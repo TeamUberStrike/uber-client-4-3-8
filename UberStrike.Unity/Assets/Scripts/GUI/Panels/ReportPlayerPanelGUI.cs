@@ -37,7 +37,9 @@ public class ReportPlayerPanelGUI : PanelGuiBase
 
     private void OnGUI()
     {
-        Matrix4x4 scaleMatrix = MobileMenuScale.Begin();
+        // Both-sides safe area, so the panel is centred on the screen. 1.2x on mobile: about the screen share
+        // of the Options panel, so the form is easier to read and tap.
+        Matrix4x4 scaleMatrix = MobileMenuScale.BeginBothSides(1.2f);
 
         // centre against the virtual screen for mobile menu scale
         _rect = new Rect((MobileMenuScale.VirtualWidth - 570) * 0.5f, (MobileMenuScale.VirtualHeight - 345) * 0.5f, 570, 345);
@@ -46,7 +48,7 @@ public class ReportPlayerPanelGUI : PanelGuiBase
         DrawReportPanel();
         GUI.EndGroup();
 
-        MobileMenuScale.End(scaleMatrix);
+        MobileMenuScale.EndBothSides(scaleMatrix);
     }
 
     public override void Show()
@@ -242,7 +244,7 @@ public class ReportPlayerPanelGUI : PanelGuiBase
             }
 
             GUI.SetNextControlName("SearchUser");
-            _searchPattern = GUI.TextField(new Rect(325, 20, 196, 22), _searchPattern);
+            _searchPattern = Keyboard.TextField(new Rect(325, 20, 196, 22), _searchPattern, BlueStonez.textField, 180);
             if (string.IsNullOrEmpty(_searchPattern) && GUI.GetNameOfFocusedControl() != "SearchUser")
             {
                 GUI.color = Color.gray;
@@ -350,7 +352,7 @@ public class ReportPlayerPanelGUI : PanelGuiBase
         GUI.enabled = !(_isDropdownActive && _currentActiveItems != items);
         if (canEdit)
         {
-            defaultText = GUI.TextField(new Rect(position.x, position.y, position.width - position.height, position.height - 1), defaultText, BlueStonez.textArea);
+            defaultText = Keyboard.TextField(new Rect(position.x, position.y, position.width - position.height, position.height - 1), defaultText, BlueStonez.textArea, 181);
         }
         else
         {

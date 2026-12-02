@@ -49,6 +49,24 @@ var UberDeviceBridge = {
         }
     },
 
+    // iOS Safari tap-to-reveal zone: the top strip of the page where taps are consumed by the
+    // browser UI instead of reaching the game. The strip is a fixed CSS-pixel height on every
+    // iPhone (browser chrome does not scale with the screen), but Unity sees canvas pixels, so
+    // it is converted with the canvas' CSS-to-buffer scale (device pixel ratio and any render
+    // resolution scaling). The C# side only uses this on iOS (UberGetDeviceType == 1).
+    UberGetTopDeadZonePixels: function() {
+        try {
+            var cssPixels = 28;
+            var canvas = document.getElementById("unity-canvas");
+            var scale = (canvas && canvas.clientWidth > 0)
+                ? (canvas.width / canvas.clientWidth)
+                : (window.devicePixelRatio || 1);
+            return Math.round(cssPixels * scale);
+        } catch (e) {
+            return 0;
+        }
+    },
+
     // 1 = the physical notch is on the left in landscape, 0 = on the right,
     // -1 = unknown/portrait. iOS reports equal left/right safe-area insets for
     // landscape (notch plus rounded corners), so the menu needs the orientation
@@ -81,6 +99,10 @@ var UberDeviceBridge = {
                 var ctx = WEBAudio.audioContext;
                 if (ctx.state !== "running" && ctx.state !== "closed") {
                     var p = ctx.resume();
+                    if (p && typeof p.then === "function") {
+                        p.catch(function() {
+                        });
+                    }
                     var src = ctx.createBufferSource();
                     src.buffer = ctx.createBuffer(1, 1, 22050);
                     src.connect(ctx.destination);
@@ -101,12 +123,18 @@ var UberDeviceBridge = {
             }
         };
 
-        var events = ["touchend", "pointerup", "click", "keydown"];
+        var events = ["touchend", "pointerup", "click", "keydown", "focus"];
         for (var i = 0; i < events.length; i++) {
             window.addEventListener(events[i], unlock, true);
         }
         document.addEventListener("visibilitychange", function(ev) {
             if (!document.hidden) unlock(ev);
+        });
+        window.addEventListener("pageshow", function(ev) {
+            if (ev.persisted) {
+                setTimeout(unlock, 0);
+                setTimeout(unlock, 250);
+            }
         });
     },
 
@@ -155,6 +183,11 @@ var UberDeviceBridge = {
         document.body.appendChild(overlay);
 
     },
+
+    // Mobile WebGL keyboard lives in Keyboard.jslib (UberOpenTextKeyboard,
+    // UberAddKeyboardLayout, UberLoadKeyboardLayout, UberCloseKeyboard).
+
 };
+
 
 mergeInto(LibraryManager.library, UberDeviceBridge);

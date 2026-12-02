@@ -160,8 +160,9 @@ public class ChatPageGUI : PageGUI
         }
         GUI.EndGroup();
 
+        // The bleed terms centre it on the screen, not in the page's notch-side safe area.
         if (_checkForPassword)
-            PasswordCheck(new Rect((MobileMenuScale.VirtualWidth - 280) * 0.5f, (MobileMenuScale.VirtualHeight - 200) * 0.5f, 280, 200));
+            PasswordCheck(new Rect((MobileMenuScale.VirtualWidth + MobileMenuScale.BleedRight - MobileMenuScale.BleedLeft - 280) * 0.5f, (MobileMenuScale.VirtualHeight - 200) * 0.5f, 280, 200));
 
         GuiManager.DrawTooltip();
     }
@@ -180,14 +181,14 @@ public class ChatPageGUI : PageGUI
     }
 
     /// <summary>
-    /// Position for the player popup menu. GUIToScreenPoint returns screen pixels (GUI.matrix applied);
-    /// on the chat page the menu is drawn at the top level of the scaled block, so convert back to page
-    /// units. Identity on PC (scale 1) and for the in-game panel.
+    /// Position for the player popup menu: the tap point at the top level of this page's scaled block,
+    /// where the menu is drawn. Under the mobile scale GUIToScreenPoint adds the offsets of the
+    /// enclosing groups unscaled, so dividing its result by the scale put the menu up and left of the
+    /// tap; ToTopLevel keeps those offsets in page units. Same as GUIToScreenPoint on PC.
     /// </summary>
     private Vector2 PopupMenuPosition()
     {
-        Vector2 screenPoint = GUIUtility.GUIToScreenPoint(Event.current.mousePosition);
-        return IsInGamePanel ? screenPoint : MobileMenuScale.ScreenToMenu(screenPoint);
+        return GUITools.ToTopLevel(new Rect(Event.current.mousePosition, Vector2.zero)).position;
     }
 
     protected void DrawInGamePanel(Rect rect)
@@ -208,8 +209,10 @@ public class ChatPageGUI : PageGUI
         float bottom = rect.height - (Debug.isDebugBuild ? 20 : 0);
         float footerHeight = 34;
         float playersHeight = Mathf.Clamp(26 + ChatManager.Instance.GameUsers.Count * 22, 48, rect.height * 0.3f);
+        // Mobile: the history runs down to the input row (the 6-unit gap shows as a black strip there).
+        float historyGap = MobileMenuScale.Active ? 0 : 6;
         DrawInGameArea(new Rect(0, 0, rect.width, playersHeight),
-            new Rect(0, playersHeight + 6, rect.width, Mathf.Max(1, bottom - footerHeight - playersHeight - 12)),
+            new Rect(0, playersHeight + 6, rect.width, Mathf.Max(1, bottom - footerHeight - playersHeight - 6 - historyGap)),
             new Rect(0, bottom - footerHeight, rect.width, footerHeight), _gamePane);
         GUI.EndGroup();
     }
@@ -387,7 +390,7 @@ public class ChatPageGUI : PageGUI
                 GUI.SetNextControlName("@ModSearch");
 
                 GUI.changed = false;
-                pane.SearchText = GUI.TextField(new Rect(6, rect.height - 30, rect.width - (hasSearchString ? 37 : 12), SEARCH_HEIGHT - 12), pane.SearchText, 20, BlueStonez.textField);
+                pane.SearchText = Keyboard.TextField(new Rect(6, rect.height - 30, rect.width - (hasSearchString ? 37 : 12), SEARCH_HEIGHT - 12), pane.SearchText, BlueStonez.textField, 220, false, 20);
 
                 if (!hasSearchString && GUI.GetNameOfFocusedControl() != "@ModSearch")
                 {
@@ -425,14 +428,18 @@ public class ChatPageGUI : PageGUI
 
             float windowHeight = rect.height;
             float contentHeight = Mathf.Max(windowHeight, pane.ContentHeight);
+            // Mobile: the scrollbar only appears once the list overflows, so the 17-unit column for it
+            // is only kept free then; until then the rows and group title bars run to the right edge.
+            bool scrollbarColumn = !MobileMenuScale.Active || pane.ContentHeight > windowHeight;
+            float rowWidth = scrollbarColumn ? rect.width - 17 : rect.width;
             float y = 0;
-            pane.Scroll = GUITools.BeginScrollView(new Rect(0, 0, rect.width, windowHeight), pane.Scroll, new Rect(0, 0, rect.width - 17, contentHeight), false, true);
+            pane.Scroll = GUITools.BeginScrollView(new Rect(0, 0, rect.width, windowHeight), pane.Scroll, new Rect(0, 0, rowWidth, contentHeight), false, true);
             {
                 GUI.BeginGroup(new Rect(0, 0, rect.width, windowHeight + pane.Scroll.y));
                 {
                     foreach (ChatGroup g in pane.Groups)
                     {
-                        y += DrawPlayerGroup(g, y, rect.width - 17, pane.SearchText.ToLower());
+                        y += DrawPlayerGroup(g, y, rowWidth, pane.SearchText.ToLower());
                     }
                 }
                 GUI.EndGroup();
@@ -544,7 +551,7 @@ public class ChatPageGUI : PageGUI
             GUI.SetNextControlName("@LobbySearch");
 
             GUI.changed = false;
-            pane.SearchText = GUI.TextField(new Rect(6, rect.height - 30, rect.width - (hasSearchString ? 37 : 12), SEARCH_HEIGHT - 12), pane.SearchText, 20, BlueStonez.textField);
+            pane.SearchText = Keyboard.TextField(new Rect(6, rect.height - 30, rect.width - (hasSearchString ? 37 : 12), SEARCH_HEIGHT - 12), pane.SearchText, BlueStonez.textField, 220, false, 20);
 
             if (!hasSearchString && GUI.GetNameOfFocusedControl() != "@LobbySearch")
             {
@@ -868,45 +875,80 @@ public class ChatPageGUI : PageGUI
 
             bool canSend = GUI.enabled && _lastMessageSentTimer > 0.29f;
 
-            // Chat Input Textfield
-            _currentChatMessage = GUI.TextField(new Rect(6, 6, rect.width - 60, rect.height - 12), _currentChatMessage, 140, BlueStonez.textField);
-            _currentChatMessage = _currentChatMessage.Trim(new char[] { '\n' });
-
-            if (_spammingNotificationTime > Time.time)
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (Keyboard.IsMobile)
             {
-                GUI.color = Color.red;
-                GUI.Label(new Rect(15, 6, rect.width - 66, rect.height - 12), LocalizedStrings.DontSpamTheLobbyChat, BlueStonez.label_interparkmed_10pt_left);
-                GUI.color = Color.white;
-            }
-            // Input tip label
-            else
-            {
-                string chatMsg = string.Empty;// "Type a message here";
+                // The message bar must always be tappable (the gating conditions
+                // above disable GUI for e.g. an unselected private chat), so the
+                // JS keyboard can always be opened from it.
+                bool gatedEnabled = GUI.enabled;
+                GUI.enabled = true;
 
-                if (dialog != null && dialog.UserCmid > 0)// && d.User != null)
+                if (GUI.Button(new Rect(6, 6, rect.width - 60, rect.height - 12), new GUIContent(_currentChatMessage), BlueStonez.textField))
                 {
-                    if (dialog.CanChat)
-                        chatMsg = LocalizedStrings.EnterAMessageHere; // "Type a message to " + d.UserName + " here";
-                    else
-                        chatMsg = dialog.UserName + LocalizedStrings.Offline;
-                }
-                else
-                {
-                    chatMsg = LocalizedStrings.EnterAMessageHere;
+                    _webGLChatTarget = context;
+                    _webGLCanSend = canSend;
+                    Keyboard.Open(_currentChatMessage, gameObject, "OnWebGLChatInput", false);
                 }
 
-                if (string.IsNullOrEmpty(_currentChatMessage) && GUI.GetNameOfFocusedControl() != "@CurrentChatMessage")
+                GUI.enabled = gatedEnabled;
+
+                if (_spammingNotificationTime > Time.time)
+                {
+                    GUI.color = Color.red;
+                    GUI.Label(new Rect(15, 6, rect.width - 66, rect.height - 12), LocalizedStrings.DontSpamTheLobbyChat, BlueStonez.label_interparkmed_10pt_left);
+                    GUI.color = Color.white;
+                }
+                else if (string.IsNullOrEmpty(_currentChatMessage))
                 {
                     GUI.color = new Color(1, 1, 1, 0.3f);
-                    GUI.Label(new Rect(10, 6, rect.width - 66, rect.height - 12), chatMsg, BlueStonez.label_interparkmed_10pt_left);
+                    GUI.Label(new Rect(10, 6, rect.width - 66, rect.height - 12), LocalizedStrings.EnterAMessageHere, BlueStonez.label_interparkmed_10pt_left);
                     GUI.color = Color.white;
                 }
             }
-
-            // If we hit enter, make sure we don't lose focus of the chat input textfield
-            if (GUI.GetNameOfFocusedControl() == "@CurrentChatMessage" && Event.current.type == EventType.KeyUp && Event.current.keyCode == KeyCode.Return)
+            else
+#endif
             {
-                GUI.FocusControl("@CurrentChatMessage");
+                // Chat Input Textfield
+                _currentChatMessage = GUI.TextField(new Rect(6, 6, rect.width - 60, rect.height - 12), _currentChatMessage, 140, BlueStonez.textField);
+                _currentChatMessage = _currentChatMessage.Trim(new char[] { '\n' });
+
+                if (_spammingNotificationTime > Time.time)
+                {
+                    GUI.color = Color.red;
+                    GUI.Label(new Rect(15, 6, rect.width - 66, rect.height - 12), LocalizedStrings.DontSpamTheLobbyChat, BlueStonez.label_interparkmed_10pt_left);
+                    GUI.color = Color.white;
+                }
+                // Input tip label
+                else
+                {
+                    string chatMsg = string.Empty;// "Type a message here";
+
+                    if (dialog != null && dialog.UserCmid > 0)// && d.User != null)
+                    {
+                        if (dialog.CanChat)
+                            chatMsg = LocalizedStrings.EnterAMessageHere; // "Type a message to " + d.UserName + " here";
+                        else
+                            chatMsg = dialog.UserName + LocalizedStrings.Offline;
+                    }
+                    else
+                    {
+                        chatMsg = LocalizedStrings.EnterAMessageHere;
+                    }
+
+                    if (string.IsNullOrEmpty(_currentChatMessage) && GUI.GetNameOfFocusedControl() != "@CurrentChatMessage")
+                    {
+                        GUI.color = new Color(1, 1, 1, 0.3f);
+                        GUI.Label(new Rect(10, 6, rect.width - 66, rect.height - 12), chatMsg, BlueStonez.label_interparkmed_10pt_left);
+                        GUI.color = Color.white;
+                    }
+                }
+
+                // If we hit enter, make sure we don't lose focus of the chat input textfield
+                if (GUI.GetNameOfFocusedControl() == "@CurrentChatMessage" && Event.current.type == EventType.KeyUp && Event.current.keyCode == KeyCode.Return)
+                {
+                    GUI.FocusControl("@CurrentChatMessage");
+                }
             }
 
             if (GUITools.Button(new Rect(rect.width - 51, 6, 45, rect.height - 12), new GUIContent(LocalizedStrings.Send), BlueStonez.buttondark_small))
@@ -1249,6 +1291,38 @@ public class ChatPageGUI : PageGUI
 
     private string _inputedPassword = string.Empty;
     private string _currentChatMessage = string.Empty;
+
+    private TabArea? _webGLChatTarget;
+    private bool _webGLCanSend;
+
+    public void OpenChatKeyboard()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (!Keyboard.IsMobile) return;
+
+        _webGLChatTarget = SelectedTab;
+        _webGLCanSend = true;
+        Keyboard.Open(_currentChatMessage, gameObject, "OnWebGLChatInput", false);
+#endif
+    }
+
+    public void OnWebGLChatInput(string text)
+    {
+        Keyboard.Close();
+
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            _webGLChatTarget = null;
+            return;
+        }
+
+        _currentChatMessage = text;
+
+        if (_webGLCanSend && _lastMessageSentTimer > 0.29f)
+            SendChatMessage(_webGLChatTarget);
+
+        _webGLChatTarget = null;
+    }
 
     private GameMetaData _game;
     private PopupMenu _playerMenu;
