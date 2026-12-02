@@ -308,10 +308,20 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
         if (seconds <= 0)
         {
             _pickUpWeaponAutoRemovalTime = 0;
+            if (HudAssets.Exists) TemporaryWeaponHud.Instance.Enabled = false;
         }
         else
         {
             _pickUpWeaponAutoRemovalTime = Time.time + seconds;
+
+            // Picking up a drop switches to it before the timer is set, so ShowWeapon saw no time
+            // left and the countdown never appeared: the weapon looked permanent. Show it now.
+            if (HudAssets.Exists && _weapon != null && _weapon.Slot == LoadoutSlotType.WeaponPickup)
+            {
+                TemporaryWeaponHud.Instance.Enabled = true;
+                TemporaryWeaponHud.Instance.StartCounting(seconds);
+                TemporaryWeaponHud.Instance.RemainingSeconds = TimeLeftForPickUpWeapon;
+            }
         }
     }
 
