@@ -55,8 +55,9 @@ public class ArmorHud : Singleton<ArmorHud>
     }
 
     private const float LookHeight = 720f;
-    private const float PercentY = 415f;
-    private const float ApY = 325.2f;
+    private const float PercentY = 415f; // "%" centred on the number
+    private const float ApY = 329.2f;    // "AP" on the number's baseline
+    private const float ApX = 602f;      // same gap to the number as "0 %", right edge on the label's
 
     public void Update()
     {
@@ -75,8 +76,8 @@ public class ArmorHud : Singleton<ArmorHud>
 
         _armorCarriedValue.Position = new Vector2(right - 625 - delta, 327) * s;
         _armorCarriedValue.Scale = Vector2.one * 0.4f * t;
-        // "AP" centred on the number, like the "%" below (it sat 6 units low).
-        _armorCarriedSymbol.Position = new Vector2(right - 605, desktop ? ApY : 331.2f) * s;
+        // "AP" sits on the number's baseline, as far from it as the "%" below.
+        _armorCarriedSymbol.Position = new Vector2(right - (desktop ? ApX : 605f), desktop ? ApY : 331.2f) * s;
         _armorCarriedSymbol.Scale = Vector2.one * 0.25f * t;
         _armorCarriedText.Position = new Vector2(right - 602, 352) * s;
         _armorCarriedText.Scale = Vector2.one * 0.25f * t;
