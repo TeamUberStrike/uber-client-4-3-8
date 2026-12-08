@@ -106,15 +106,8 @@ public class LoginPanelGUI : PanelGuiBase
 
         DrawLoginPanel();
 
-        if (!string.IsNullOrEmpty(GUI.tooltip))
-        {
-            Matrix4x4 currentMatrix = GUI.matrix;
-            GUI.matrix = Matrix4x4.identity;
-            Vector2 tipSize = BlueStonez.tooltip.CalcSize(new GUIContent(GUI.tooltip));
-            Rect position = new Rect(Mathf.Clamp(Event.current.mousePosition.x, 14, Screen.width - (tipSize.x + 14)), Event.current.mousePosition.y + 24, tipSize.x, tipSize.y + 16);
-            GUI.Label(position, GUI.tooltip, BlueStonez.tooltip);
-            GUI.matrix = currentMatrix;
-        }
+        // the same tooltip as every other menu (size follows the screen)
+        GuiManager.DrawTooltip();
 
         MobileMenuScale.End(scaleMatrix);
     }
