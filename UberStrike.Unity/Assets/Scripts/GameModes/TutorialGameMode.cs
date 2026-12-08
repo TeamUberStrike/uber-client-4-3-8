@@ -63,6 +63,8 @@ public class TutorialGameMode : FpsGameMode, ITutorialCinematicSequenceListener
     {
         _sequence = new TutorialCinematicSequence(this);
 
+        LoadoutManager.Instance.SetLoadoutWeapons(new int[] { 0, 0, 0, 0 });
+
         MonoRoutine.Start(StartTutorialMode());
     }
 
