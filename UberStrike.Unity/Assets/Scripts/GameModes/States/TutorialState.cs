@@ -16,6 +16,7 @@ class TutorialState : IState
         CmuneEventHandler.AddListener<OnPlayerRespawnEvent>(OnPlayerRespawn);
         CmuneEventHandler.AddListener<OnPlayerPauseEvent>(OnPlayerPause);
 
+        _previousWeaponIds = LoadoutManager.Instance.SetLoadoutWeapons(new int[4]);
         _tutorialGameMode = new TutorialGameMode(GameConnectionManager.Rmi);
         GameState.CurrentGame = _tutorialGameMode;
 
@@ -42,6 +43,9 @@ class TutorialState : IState
         CmuneEventHandler.RemoveListener<OnPlayerRespawnEvent>(OnPlayerRespawn);
         CmuneEventHandler.RemoveListener<OnPlayerPauseEvent>(OnPlayerPause);
         GameModeUtil.OnExitGameMode();
+        if (_previousWeaponIds != null && !_tutorialGameMode.IsTutorialComplete)
+            LoadoutManager.Instance.SetLoadoutWeapons(_previousWeaponIds);
+        _previousWeaponIds = null;
         _tutorialGameMode = null;
     }
 
@@ -87,6 +91,7 @@ class TutorialState : IState
     #region Private fields
 
     private TutorialGameMode _tutorialGameMode;
+    private int[] _previousWeaponIds;
     private StateMachine _stateMachine;
 
     #endregion
