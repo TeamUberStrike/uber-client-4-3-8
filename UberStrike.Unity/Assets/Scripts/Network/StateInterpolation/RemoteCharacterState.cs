@@ -86,6 +86,9 @@ public class RemoteCharacterState : ICharacterState
 
             if (_lastInterpolation > 0)
             {
+                // Remote players are shown 500 ms in the past; a balloon rider would
+                // trail ~1.25 m behind the basket. Move riders along with it.
+                pos = AirBalloon.CompensateRider(pos, time);
                 _currentState.Position = pos;
                 _currentState.Distance = Vector3.Distance(_interpolator.LastPacket.Pos, pos);
             }
