@@ -350,6 +350,15 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 GUI.Label(new Rect(120, 135, 33, 20), Mathf.RoundToInt(settings.KillsCurrent).ToString(), BlueStonez.label_dropdown);
                 settings.KillsCurrent = (int)GUI.HorizontalSlider(new Rect(160, 77 + 62, _sliderWidth, 20), settings.KillsCurrent, settings.KillsMin, settings.KillsMax);
 
+                /* Competitive: suicides score for the enemy team (Team Deathmatch only) */
+                if (CanBeCompetitive)
+                {
+                    _competitive = GUI.Toggle(new Rect(OFFSET, 172, 260, 20),
+                        _competitive,
+                        new GUIContent(" Competitive", "A suicide or a fall off the map gives the enemy team a point."),
+                        BlueStonez.toggle);
+                }
+
                 //ToggleGameFlag(GameFlags.GAME_FLAGS.LowGravity, 206, LocalizedStrings.LowGravity);
                 //ToggleGameFlag(GameFlags.GAME_FLAGS.Instakill, 226, LocalizedStrings.Instakill);
                 //ToggleGameFlag(GameFlags.GAME_FLAGS.NinjaArena, 246, LocalizedStrings.NinjaArena);
@@ -361,6 +370,24 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
         else
         {
             GUI.Label(rect, "Unsupported Game Mode!", BlueStonez.label_interparkbold_18pt);
+        }
+    }
+
+    // Competitive is a team-score rule, so only Team Deathmatch (Elimination counts rounds).
+    private bool CanBeCompetitive
+    {
+        get { return _modeSelection.Current == GameModeType.TeamDeathMatch; }
+    }
+
+    // The flags sent with a new game: the arena flag plus Competitive in Team Deathmatch.
+    private GameFlags.GAME_FLAGS SelectedFlags
+    {
+        get
+        {
+            GameFlags.GAME_FLAGS flags = _gameFlags;
+            if (_competitive && CanBeCompetitive)
+                flags |= FpsGameMode.CompetitiveFlag;
+            return flags;
         }
     }
 
@@ -421,7 +448,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
 
                 var settings = _mapSelected.View.Settings[_modeSelection.Current];
                 _gameName = TextUtilities.Trim(_gameName);
-                GameLoader.Instance.CreateGame(_mapSelected, _gameName, _password, settings.TimeCurrent, settings.KillsCurrent, settings.PlayersCurrent, _modeSelection.Current, _gameFlags);
+                GameLoader.Instance.CreateGame(_mapSelected, _gameName, _password, settings.TimeCurrent, settings.KillsCurrent, settings.PlayersCurrent, _modeSelection.Current, SelectedFlags);
             }
             GUITools.PopGUIState();
         }
@@ -486,7 +513,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 PanelManager.Instance.ClosePanel(PanelType.CreateGame);
 
                 var settings = _mapSelected.View.Settings[_modeSelection.Current];
-                GameLoader.Instance.CreateGame(_mapSelected, _gameName, _password, settings.TimeCurrent, settings.KillsCurrent, settings.PlayersCurrent, _modeSelection.Current, _gameFlags);
+                GameLoader.Instance.CreateGame(_mapSelected, _gameName, _password, settings.TimeCurrent, settings.KillsCurrent, settings.PlayersCurrent, _modeSelection.Current, SelectedFlags);
             }
             GUITools.PopGUIState();
         }
@@ -545,6 +572,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
     //private bool _cannonArena = false;
 
     private GameFlags.GAME_FLAGS _gameFlags = GameFlags.GAME_FLAGS.None;
+    private bool _competitive;
 
     /* Map */
     private UberstrikeMap _mapSelected = null;
@@ -564,4 +592,4 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
     private string _tdmDescMsg = string.Empty;
     private string _elmDescMsg = string.Empty;
     #endregion
-}
+}
