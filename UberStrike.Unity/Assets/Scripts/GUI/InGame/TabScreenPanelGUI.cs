@@ -174,7 +174,7 @@ public class TabScreenPanelGUI : MonoSingleton<TabScreenPanelGUI>
     {
         get
         {
-            return LocalizedStrings.Mode + ": " + GameModes.GetModeName(GameState.CurrentGameMode);
+            return LocalizedStrings.Mode + ": " + GameModes.GetCurrentModeName();
         }
     }
 

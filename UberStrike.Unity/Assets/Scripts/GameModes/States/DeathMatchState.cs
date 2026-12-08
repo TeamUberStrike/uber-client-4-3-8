@@ -35,6 +35,7 @@ class DeathMatchState : IState
         CmuneEventHandler.AddListener<OnMatchEndEvent>(OnMatchEnd);
         CmuneEventHandler.AddListener<OnUpdateDeathMatchScoreEvent>(OnUpdateScore);
 
+        FullHouse.Reset();
         _stateMachine.SetState((int)GameStateId.PregameLoadout);
     }
 
@@ -47,6 +48,7 @@ class DeathMatchState : IState
         CmuneEventHandler.RemoveListener<OnMatchEndEvent>(OnMatchEnd);
         CmuneEventHandler.RemoveListener<OnUpdateDeathMatchScoreEvent>(OnUpdateScore);
 
+        FullHouse.Reset();
         GameModeUtil.OnExitGameMode();
         _deathMatchGameMode = null;
     }
@@ -63,6 +65,8 @@ class DeathMatchState : IState
         {
             _ingameCountdown.Stop();
         }
+        // Full House (the Instakill Deathmatch rooms)
+        FullHouse.UpdateDeathMatch(_deathMatchGameMode);
         _stateMachine.Update();
     }
 

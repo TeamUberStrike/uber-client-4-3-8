@@ -109,8 +109,21 @@ class SceneGuiController : MonoBehaviour
         _guiPageAnim.Value = _rect.width;
     }
 
+    // Instakill join screen: the "Choose one sniper" box replaces the loadout panel (title, tabs and background).
+    private bool IsInstakillPicker
+    {
+        get
+        {
+            return Instakill.IsActive && _currentGuiPageIndex >= 0 && _currentGuiPageIndex < _guiPages.Length &&
+                _guiPages[_currentGuiPageIndex] is PregameLoadoutPageGUI;
+        }
+    }
+
     public void Update()
     {
+        if (IsInstakillPicker)
+            InstakillWeaponRenders.EnsureRendered();
+
         if (_guiPageAnim.IsAnimating)
         {
             _guiPageAnim.Update();
@@ -151,6 +164,17 @@ class SceneGuiController : MonoBehaviour
         for (int i = 0; i < _guiPages.Length; i++)
         {
             _guiPages[i].IsOnGUIEnabled = false;
+        }
+
+        if (IsInstakillPicker)
+        {
+            // floats over the game view (the camera covers the whole screen, see GetCameraWidth)
+            // in screen space, scaled to the screen height (same look at every resolution)
+            MobileMenuScale.End(scaleMatrix);
+            if (_instakillPicker == null) _instakillPicker = new InstakillPickerGUI();
+            _instakillPicker.Draw();
+            GuiManager.DrawTooltip();
+            return;
         }
 
         // The background (and the title strip drawn below) run on to the real right screen edge, so no
@@ -289,8 +313,14 @@ class SceneGuiController : MonoBehaviour
     /// </summary>
     private float GetCameraWidth()
     {
+        // Instakill: no panel, the picker floats over the full game view
+        if (IsInstakillPicker)
+            return 1f;
+
         return Mathf.Clamp01(MobileMenuScale.MenuToScreenX(PanelX) / Screen.width);
     }
+
+    private InstakillPickerGUI _instakillPicker;
 
     [SerializeField]
     private string _title;
