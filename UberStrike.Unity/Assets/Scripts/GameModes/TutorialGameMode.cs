@@ -991,11 +991,20 @@ public class TutorialGameMode : FpsGameMode, ITutorialCinematicSequenceListener
 
         LevelTutorial.Instance.NPC.gameObject.SetActiveRecursively(false);
 
-        GlobalUIRibbon.Instance.Hide();
-        PanelManager.Instance.OpenPanel(PanelType.CompleteAccount);
-
         LevelTutorial.Instance.gameObject.SetActiveRecursively(false);
         LevelTutorial.Instance.StopAllCoroutines();
+
+        if (PlayerDataManager.IsAccountComplete)
+        {
+            GameStateController.Instance.UnloadLevelAndLoadPage(PageType.Home);
+            GlobalUIRibbon.IsVisible = true;
+            GlobalUIRibbon.Instance.Show();
+        }
+        else
+        {
+            GlobalUIRibbon.Instance.Hide();
+            PanelManager.Instance.OpenPanel(PanelType.CompleteAccount);
+        }
     }
 
     public void ShowShoot3()
