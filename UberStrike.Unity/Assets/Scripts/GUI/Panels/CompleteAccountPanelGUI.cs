@@ -258,6 +258,7 @@ public class CompleteAccountPanelGUI : PanelGuiBase
         {
             case UberStrikeAccountCompletionResult.Ok:
                 {
+                    PlayerDataManager.IsAccountComplete = true;
                     Hide();
 
                     if (GameState.LocalDecorator)

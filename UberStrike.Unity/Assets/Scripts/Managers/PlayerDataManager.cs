@@ -136,6 +136,8 @@ public class PlayerDataManager : Singleton<PlayerDataManager>
         get { return Cmid > 0; }
     }
 
+    public static bool IsAccountComplete { get; set; }
+
     public static MemberAccessLevel AccessLevel
     {
         get { return (MemberAccessLevel)Instance._accessLevel.ReadData(false); }
