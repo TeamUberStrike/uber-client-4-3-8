@@ -56,6 +56,7 @@ public class ArmorHud : Singleton<ArmorHud>
 
     private const float LookHeight = 720f;
     private const float PercentY = 415f;
+    private const float ApY = 325.2f;
 
     public void Update()
     {
@@ -74,7 +75,8 @@ public class ArmorHud : Singleton<ArmorHud>
 
         _armorCarriedValue.Position = new Vector2(right - 625 - delta, 327) * s;
         _armorCarriedValue.Scale = Vector2.one * 0.4f * t;
-        _armorCarriedSymbol.Position = new Vector2(right - 605, 331.2f) * s;
+        // "AP" centred on the number, like the "%" below (it sat 6 units low).
+        _armorCarriedSymbol.Position = new Vector2(right - 605, desktop ? ApY : 331.2f) * s;
         _armorCarriedSymbol.Scale = Vector2.one * 0.25f * t;
         _armorCarriedText.Position = new Vector2(right - 602, 352) * s;
         _armorCarriedText.Scale = Vector2.one * 0.25f * t;
