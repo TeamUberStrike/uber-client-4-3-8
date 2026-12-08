@@ -351,11 +351,22 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 settings.KillsCurrent = (int)GUI.HorizontalSlider(new Rect(160, 77 + 62, _sliderWidth, 20), settings.KillsCurrent, settings.KillsMin, settings.KillsMax);
 
                 /* Competitive: suicides score for the enemy team (Team Deathmatch only) */
+                int optionY = 172;
                 if (CanBeCompetitive)
                 {
-                    _competitive = GUI.Toggle(new Rect(OFFSET, 172, 260, 20),
+                    _competitive = GUI.Toggle(new Rect(OFFSET, optionY, 260, 20),
                         _competitive,
                         new GUIContent(" Competitive", "A suicide or a fall off the map gives the enemy team a point."),
+                        BlueStonez.toggle);
+                    optionY += 22;
+                }
+
+                /* Full House: the match waits until the room is full, then counts down 5..1 */
+                if (CanBeFullHouse)
+                {
+                    _fullHouse = GUI.Toggle(new Rect(OFFSET, optionY, 260, 20),
+                        _fullHouse,
+                        new GUIContent(" Full House", "Nobody can move or shoot until every player has joined."),
                         BlueStonez.toggle);
                 }
 
@@ -379,7 +390,13 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
         get { return _modeSelection.Current == GameModeType.TeamDeathMatch; }
     }
 
-    // The flags sent with a new game: the arena flag plus Competitive in Team Deathmatch.
+    // Full House: the team modes (Team Deathmatch and Team Elimination).
+    private bool CanBeFullHouse
+    {
+        get { return _modeSelection.Current == GameModeType.TeamDeathMatch || _modeSelection.Current == GameModeType.EliminationMode; }
+    }
+
+    // The flags sent with a new game: the arena flag plus Competitive (TDM) and Full House (TDM, Elimination).
     private GameFlags.GAME_FLAGS SelectedFlags
     {
         get
@@ -387,6 +404,8 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
             GameFlags.GAME_FLAGS flags = _gameFlags;
             if (_competitive && CanBeCompetitive)
                 flags |= FpsGameMode.CompetitiveFlag;
+            if (_fullHouse && CanBeFullHouse)
+                flags |= FpsGameMode.FullHouseFlag;
             return flags;
         }
     }
@@ -573,6 +592,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
 
     private GameFlags.GAME_FLAGS _gameFlags = GameFlags.GAME_FLAGS.None;
     private bool _competitive;
+    private bool _fullHouse;
 
     /* Map */
     private UberstrikeMap _mapSelected = null;
