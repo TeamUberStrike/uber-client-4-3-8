@@ -108,6 +108,10 @@ public class Reticle
         GUI.matrix = Matrix4x4.identity;
         Vector2 pivot = GUIUtility.GUIToScreenPoint(center);
         GUI.matrix = reset;
+        // Before the first Update (the crosshair preview in the options) the ratios are still 0, which would be a
+        // scale-0 matrix that Unity refuses and logs every frame; 1 is the resting size the HUD animates back to.
+        float innerRatio = _currentInnerRatio > 0f ? _currentInnerRatio : 1f;
+        float outterRatio = _currentOutterRatio > 0f ? _currentOutterRatio : 1f;
 
         // rotate
         if (_texRotate)
@@ -120,14 +124,14 @@ public class Reticle
         // scale
         if (_texScale1)
         {
-            GUI.matrix = reset * AroundPivot(pivot, 0f, _currentInnerRatio);
+            GUI.matrix = reset * AroundPivot(pivot, 0f, innerRatio);
             GUI.DrawTexture(position, _texScale1);
             GUI.matrix = reset;
         }
 
         if (_texScale2)
         {
-            GUI.matrix = reset * AroundPivot(pivot, 0f, _currentOutterRatio);
+            GUI.matrix = reset * AroundPivot(pivot, 0f, outterRatio);
             GUI.DrawTexture(position, _texScale2);
             GUI.matrix = reset;
         }
