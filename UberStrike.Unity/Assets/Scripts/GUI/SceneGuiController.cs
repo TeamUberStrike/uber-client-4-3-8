@@ -110,14 +110,21 @@ class SceneGuiController : MonoBehaviour
         _guiPageAnim.Value = _rect.width;
     }
 
-    // Instakill join screen: the "Choose one sniper" box replaces the loadout panel (title, tabs and background).
+    // Instakill: the "Choose one sniper" box replaces every in-game panel (join screen, Esc/death panel, end of
+    // match) with its title, tabs and background, so the lance can be picked again there; only the chat stays.
     private bool IsInstakillPicker
     {
         get
         {
             return Instakill.IsActive && _currentGuiPageIndex >= 0 && _currentGuiPageIndex < _guiPages.Length &&
-                _guiPages[_currentGuiPageIndex] is PregameLoadoutPageGUI;
+                !(_guiPages[_currentGuiPageIndex] is InGameChatPageGUI);
         }
+    }
+
+    /// <summary>An in-game side panel (join screen, Esc/death panel, end of match) is open.</summary>
+    public static bool IsPanelOpen
+    {
+        get { return _open != null; }
     }
 
     public void Update()
