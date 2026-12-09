@@ -371,6 +371,15 @@ public class QuickItemHud
         ResetHud();
     }
 
+    // The "Key: N" label belongs to the expanded look (under the icon, next to the count). Some paths turn it back on
+    // while the slot stays collapsed (the Instakill grenade, given after spawning, in a Full House room), and then it is
+    // drawn over the icon and the count: hide it whenever the slot is collapsed.
+    public void HideKeyLabelWhenCollapsed()
+    {
+        if (!ApplicationDataManager.IsMobile && !IsExpanded && _descriptionText != null && _descriptionText.Alpha > 0f)
+            _descriptionText.Alpha = 0f;
+    }
+
     public void ResetHud()
     {
         _quickItemGroup.StopScaling();
