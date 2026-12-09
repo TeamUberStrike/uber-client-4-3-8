@@ -102,10 +102,18 @@ public class LocalPlayer : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (!IsGamePaused)
+            if (InGameChatHud.Instance.CanInput)
             {
+                // typing a chat line: Esc only closes it (InGameChatHud)
+            }
+            else if (!IsGamePaused)
+            {
+                // playing (alive): Esc asks "Leaving Game?"; Esc again or Cancel goes straight back into the game
+                bool playing = GameState.HasCurrentPlayer && GameState.LocalCharacter.IsAlive && GamePageManager.IsCurrentPage(PageType.None);
+
                 Pause();
                 if (GlobalUIRibbon.Exists) GlobalUIRibbon.Instance.Show();
+                if (playing) EscapeKey.AskLeaveGame();
             }
             else
             {
