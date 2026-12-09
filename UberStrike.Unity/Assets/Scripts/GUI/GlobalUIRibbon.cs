@@ -190,6 +190,10 @@ public class GlobalUIRibbon : MonoSingleton<GlobalUIRibbon>
             _copyButtonStyle.wordWrap = false;
             _copyButtonStyle.clipping = TextClipping.Clip;
         }
+        // Fonts again from the skin every frame: CrispMenuFonts gives the skin styles a new font copy when the glyph
+        // atlas is rebuilt, and the copy these styles were made with would show scrambled glyphs.
+        _buildInfoStyle.font = BlueStonez.label_interparkmed_11pt_right.font;
+        _copyButtonStyle.font = BlueStonez.buttondark_small.font;
 
         GUIContent copyContent = new GUIContent("Copy", "Copy the build version to the clipboard");
         GUIContent fpsContent = new GUIContent(ApplicationDataManager.FrameRate);
