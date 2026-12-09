@@ -46,12 +46,7 @@ public class InstakillPickerGUI
     // Draws the picker in screen space (call outside any group or scale matrix).
     public void Draw()
     {
-        // after a purchase from the buy dialog the lance is picked as soon as the inventory has it
-        if (_boughtId != 0 && Instakill.IsUnlocked(_boughtId))
-        {
-            Instakill.Pick(_boughtId);
-            _boughtId = 0;
-        }
+        PickBought();
 
         _scale = Screen.height / ReferenceHeight * SizeFactor;
         Matrix4x4 old = GUI.matrix;
@@ -66,6 +61,38 @@ public class InstakillPickerGUI
 
         _tooltip.OnGui();
         GUI.matrix = old;
+    }
+
+    /// <summary>Height of the picker when it is drawn rect.width wide (see DrawFitted).</summary>
+    public static float FittedHeight(float width)
+    {
+        return Height * width / Width;
+    }
+
+    // Draws the picker scaled to fill rect.width, in the current GUI space (call outside any group). The end of
+    // match panel draws it under the scoreboard, as wide as the scoreboard.
+    public void DrawFitted(Rect rect)
+    {
+        PickBought();
+
+        float k = rect.width / Width;
+        Matrix4x4 old = GUI.matrix;
+        _scale = old.m00 * k;   // screen pixels per layout unit (decides the sharp text size)
+        GUI.matrix = old * Matrix4x4.Scale(new Vector3(k, k, 1f));
+        DrawBox(new Rect(rect.x / k, rect.y / k, Width, Height));
+
+        _tooltip.OnGui();
+        GUI.matrix = old;
+    }
+
+    // after a purchase from the buy dialog the lance is picked as soon as the inventory has it
+    private void PickBought()
+    {
+        if (_boughtId != 0 && Instakill.IsUnlocked(_boughtId))
+        {
+            Instakill.Pick(_boughtId);
+            _boughtId = 0;
+        }
     }
 
     private void DrawBox(Rect rect)
