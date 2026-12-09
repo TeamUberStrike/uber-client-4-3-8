@@ -101,10 +101,15 @@ public class InGameChatHud : Singleton<InGameChatHud>
 
         EnsureStyles();
 
+        // the chat lines get a few pixels of room on the sides, so outline and glow are not cut off
+        Rect lines = Px(MsgPosition);
+        float lineMargin = Mathf.Round(LineMargin * Scale);
+        GUI.BeginGroup(new Rect(lines.x - lineMargin, lines.y, lines.width + 2 * lineMargin, lines.height));
+        DoChatMessages();
+        GUI.EndGroup();
+
         GUI.BeginGroup(Px(MsgPosition));
         {
-            DoChatMessages();
-
             if (ClientCommCenter.IsPlayerMuted)
                 DoMuteMessage();
             else if (_spamTimer > 0)
@@ -163,28 +168,96 @@ public class InGameChatHud : Singleton<InGameChatHud>
         }
     }
 
+    // Each line "Name: message" in the sender's role color (white for players), with a soft glow in that color,
+    // a thin dark outline and a drop shadow. Same chat font as before.
     private void DoChatMessages()
     {
         MsgStyle.wordWrap = true;
-
         for (int i = 0; i < _chatMsgs.Count; i++)
         {
             ChatMessage msg = _chatMsgs[i];
-            string senderStr = msg.Sender + ": ";
             Rect p = Px(msg.Position);
-            int nameHeight = Mathf.CeilToInt(MsgStyle.CalcHeight(new GUIContent(senderStr), p.width));
-            string contentStr = senderStr + msg.Content;
-
-            float alpha = Mathf.Clamp01(msg.Timer);
-            GUI.color = msg.Color.SetAlpha(alpha);
-            GUI.Label(new Rect(p.x + ShadowOffset, p.y + ShadowOffset, p.width, p.height), contentStr, MsgStyle);
-            GUI.color = new Color(1, 1, 1, alpha);
-            GUI.Label(p, contentStr, MsgStyle);
-            GUI.color = new Color(0, 0, 0, alpha * 0.4f);
-            GUI.Label(new Rect(p.x, p.y, p.width, nameHeight), senderStr, MsgStyle);
+            float lineMargin = Mathf.Round(LineMargin * Scale);
+            DrawChatText(new Rect(p.x + lineMargin, p.y, p.width, p.height), msg.Sender + ": " + msg.Content, msg.Color, Mathf.Clamp01(msg.Timer));
         }
-
         MsgStyle.wordWrap = false;
+        GUI.color = Color.white;
+    }
+
+    private void DrawChatText(Rect r, string text, Color color, float alpha)
+    {
+        GUIStyle style = ChatLineStyle;
+
+        // drop shadow, down right
+        GUI.color = new Color(0, 0, 0, alpha * 0.38f);
+        GUI.Label(Offset(r, 3f, 3f), text, style);
+        GUI.color = new Color(0, 0, 0, alpha * 0.75f);
+        GUI.Label(Offset(r, 2f, 2f), text, style);
+
+        // wide neon glow in the role color
+        GUI.color = color.SetAlpha(alpha * 0.14f);
+        GUI.Label(Offset(r, -2f, 0f), text, style);
+        GUI.Label(Offset(r, 2f, 0f), text, style);
+        GUI.Label(Offset(r, 0f, -2f), text, style);
+        GUI.Label(Offset(r, 0f, 2f), text, style);
+
+        // thin outline
+        GUI.color = new Color(0, 0, 0, alpha * 0.5f);
+        GUI.Label(Offset(r, -1f, -1f), text, style);
+        GUI.Label(Offset(r, 1f, -1f), text, style);
+        GUI.Label(Offset(r, -1f, 1f), text, style);
+        GUI.Label(Offset(r, 1f, 1f), text, style);
+
+        // close glow in the role color
+        GUI.color = color.SetAlpha(alpha * 0.3f);
+        GUI.Label(Offset(r, -1f, 0f), text, style);
+        GUI.Label(Offset(r, 1f, 0f), text, style);
+        GUI.Label(Offset(r, 0f, -1f), text, style);
+        GUI.Label(Offset(r, 0f, 1f), text, style);
+
+        GUI.color = color.SetAlpha(alpha);
+        GUI.Label(r, text, style);
+    }
+
+    // The chat style a bit brighter than the old one, so the role colors glow more.
+    private GUIStyle ChatLineStyle
+    {
+        get
+        {
+            if (_chatLineStyle == null || _chatLineSource != MsgStyle)
+            {
+                _chatLineSource = MsgStyle;
+                _chatLineStyle = new GUIStyle(MsgStyle);
+                _chatLineStyle.normal.textColor = Color.Lerp(MsgStyle.normal.textColor, Color.white, 0.5f);
+            }
+            _chatLineStyle.wordWrap = true;
+            return _chatLineStyle;
+        }
+    }
+
+    // Offset in layout units, turned into whole screen pixels (the chat is drawn at screen resolution).
+    private Rect Offset(Rect r, float x, float y)
+    {
+        return new Rect(r.x + ToPixels(x), r.y + ToPixels(y), r.width, r.height);
+    }
+
+    private float ToPixels(float v)
+    {
+        return v == 0 ? 0 : Mathf.Sign(v) * Mathf.Max(1f, Mathf.Round(Mathf.Abs(v) * Scale));
+    }
+
+    // In-game chat colors by staff role; players are white.
+    public static Color GetRoleColor(MemberAccessLevel accessLevel)
+    {
+        switch (accessLevel)
+        {
+            case MemberAccessLevel.QA: return new Color(0.72f, 0.47f, 1f);                // QA: purple
+            case MemberAccessLevel.ChatModerator: return new Color(1f, 0.47f, 0.80f);     // Senior QA: pink
+            case MemberAccessLevel.JuniorModerator: return new Color(1f, 0.58f, 0.12f);   // Mod: orange
+            case MemberAccessLevel.SeniorModerator: return new Color(0.95f, 0.94f, 0.02f); // Global Mod: yellow
+            case MemberAccessLevel.Admin: return new Color(1f, 0.24f, 0.22f);             // Admin: red
+            default: return Color.white;
+        }
     }
 
     private void DoChatInput()
@@ -270,7 +343,7 @@ public class InGameChatHud : Singleton<InGameChatHud>
             Timer = MsgLifespan,
             Height = height,
             Position = new Rect(0, 0, MsgPosition.width, height),
-            Color = accessLevel == MemberAccessLevel.Admin ? ColorScheme.ChatNameAdminUser : (accessLevel == MemberAccessLevel.Default ? Color.black : ColorScheme.ChatNameModeratorUser),
+            Color = GetRoleColor(accessLevel),
         };
 
         _chatMsgs.Insert(0, msg);
@@ -502,6 +575,9 @@ public class InGameChatHud : Singleton<InGameChatHud>
     private GUIStyle _textFieldStyleSource;
     private float _styleScale;
     private Font _chatFont;
+    private GUIStyle _chatLineStyle;
+    private const float LineMargin = 4f;
+    private GUIStyle _chatLineSource;
     private bool _paused;
     private bool _doFocusOnChat;
     private bool _skipEnterUp;
