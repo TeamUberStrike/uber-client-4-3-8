@@ -353,10 +353,9 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 /* Competitive: suicides score for the enemy team (Team Deathmatch only) */
                 if (CanBeCompetitive)
                 {
-                    _competitive = GUI.Toggle(new Rect(OFFSET, 172, 260, 20),
+                    _competitive = OptionToggle(new Rect(OFFSET, 172, 260, 20),
                         _competitive,
-                        new GUIContent(" Competitive", "A suicide or a fall off the map gives the enemy team a point."),
-                        BlueStonez.toggle);
+                        new GUIContent(" Competitive", "A suicide or a fall off the map gives the enemy team a point."));
                 }
 
                 //ToggleGameFlag(GameFlags.GAME_FLAGS.LowGravity, 206, LocalizedStrings.LowGravity);
@@ -389,6 +388,20 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 flags |= FpsGameMode.CompetitiveFlag;
             return flags;
         }
+    }
+
+    // A game option checkbox: only the box of the toggle style, with the text as a plain label next to it
+    // (the full style stretches a grey bar behind the text). Clicking the text toggles too.
+    private static bool OptionToggle(Rect rect, bool value, GUIContent content)
+    {
+        string tooltip = content.tooltip;
+        value = GUI.Toggle(new Rect(rect.x, rect.y, 17, 17), value, new GUIContent(string.Empty, tooltip), BlueStonez.toggle);
+        GUIContent text = new GUIContent(content.text.Trim(), tooltip);
+        GUIStyle style = BlueStonez.label_interparkbold_11pt_left;
+        Rect label = new Rect(rect.x + 23, rect.y, Mathf.Min(rect.width - 23, style.CalcSize(text).x + 4), 17);
+        GUI.Label(label, text, style);
+        if (GUI.Button(label, GUIContent.none, GUIStyle.none)) value = !value;
+        return value;
     }
 
     private void ToggleGameFlag(GameFlags.GAME_FLAGS flag, int y, string content)
