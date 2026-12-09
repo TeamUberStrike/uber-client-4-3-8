@@ -439,6 +439,23 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                     _headOnly = OptionToggle(new Rect(OFFSET, optionY, 260, 20),
                         _headOnly,
                         new GUIContent(" " + HeadOnly.Name, "Need some fun in your games? Sure. Headshot only it is!"));
+
+                    /* Enable SG: spring grenades in Head Hunt; grey and locked until Head Hunt is ticked */
+                    GUITools.PushGUIState();
+                    Color oldColor = GUI.color;
+                    if (!_headOnly)
+                    {
+                        _headOnlyGrenades = false;
+                        GUI.enabled = false;
+                        GUI.color = new Color(1f, 1f, 1f, 0.4f);
+                    }
+                    bool grenades = OptionToggle(new Rect(OFFSET + 130, optionY, 130, 20),
+                        _headOnlyGrenades,
+                        new GUIContent(" Enable SG", "Spring grenades in Head Hunt, " + Instakill.SpringGrenadesPerLife + " per life. More chaos!"));
+                    if (_headOnly)
+                        _headOnlyGrenades = grenades;
+                    GUI.color = oldColor;
+                    GUITools.PopGUIState();
                 }
 
                 //ToggleGameFlag(GameFlags.GAME_FLAGS.LowGravity, 206, LocalizedStrings.LowGravity);
@@ -497,6 +514,8 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 flags |= FpsGameMode.FullHouseFlag;
             if (_headOnly && CanBeHeadOnly)
                 flags |= FpsGameMode.HeadOnlyFlag;
+            if (_headOnly && _headOnlyGrenades && CanBeHeadOnly)
+                flags |= FpsGameMode.HeadOnlyGrenadesFlag;
             return flags;
         }
     }
@@ -699,6 +718,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
     private bool _competitive;
     private bool _fullHouse;
     private bool _headOnly;
+    private bool _headOnlyGrenades;
     private bool _instakill;
     private bool _instakillTeams;
 

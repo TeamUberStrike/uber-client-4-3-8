@@ -84,6 +84,14 @@ public abstract class FpsGameMode : ClientGameMode
         return data != null && (data.GameModifierFlags & (int)HeadOnlyFlag) != 0;
     }
 
+    // "Enable SG" (only with Head Hunt): spring grenades as the only quick item, like in Instakill.
+    public const GameFlags.GAME_FLAGS HeadOnlyGrenadesFlag = (GameFlags.GAME_FLAGS)0x100;
+
+    public static bool IsHeadOnlyGrenades(GameMetaData data)
+    {
+        return IsHeadOnly(data) && (data.GameModifierFlags & (int)HeadOnlyGrenadesFlag) != 0;
+    }
+
     // "Instakill" (a game mode in the game list, on top of a Deathmatch or Team Deathmatch room): everyone
     // plays with one lance of their choice and one hit kills (see Instakill).
     public static bool IsInstakill(GameMetaData data)
@@ -112,7 +120,10 @@ public abstract class FpsGameMode : ClientGameMode
         if (IsFullHouse(data))
             str = string.IsNullOrEmpty(str) ? "Full House" : str + ", Full House";
         if (IsHeadOnly(data))
-            str = string.IsNullOrEmpty(str) ? HeadOnly.Name : str + ", " + HeadOnly.Name;
+        {
+            string headHunt = IsHeadOnlyGrenades(data) ? HeadOnly.Name + " + SG" : HeadOnly.Name;
+            str = string.IsNullOrEmpty(str) ? headHunt : str + ", " + headHunt;
+        }
 
         return str;
     }
