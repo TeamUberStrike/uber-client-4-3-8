@@ -433,12 +433,12 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                     optionY += 22;
                 }
 
-                /* Head only: only headshots do damage, snipers only */
+                /* Head Hunt: only headshots do damage, snipers only */
                 if (CanBeHeadOnly)
                 {
                     _headOnly = OptionToggle(new Rect(OFFSET, optionY, 260, 20),
                         _headOnly,
-                        new GUIContent(" Head Only", "Only headshots do damage. Only the sniper rifles of your loadout can be used, plus free spring grenades."));
+                        new GUIContent(" " + HeadOnly.Name, "Need some fun in your games? Sure. Headshot only it is!"));
                 }
 
                 //ToggleGameFlag(GameFlags.GAME_FLAGS.LowGravity, 206, LocalizedStrings.LowGravity);
@@ -472,7 +472,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
         }
     }
 
-    // Head only: Deathmatch, Team Deathmatch and Team Elimination (not Instakill).
+    // Head Hunt: Deathmatch, Team Deathmatch and Team Elimination (not Instakill).
     private bool CanBeHeadOnly
     {
         get
@@ -483,7 +483,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
     }
 
     // The flags sent with a new game: the arena flag plus Instakill, Competitive (TDM), Full House (TDM, Elimination,
-    // Instakill) and Head only (DM, TDM, Elimination).
+    // Instakill) and Head Hunt (DM, TDM, Elimination).
     private GameFlags.GAME_FLAGS SelectedFlags
     {
         get

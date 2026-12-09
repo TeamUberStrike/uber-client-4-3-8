@@ -26,8 +26,8 @@ public static class Instakill
         get { return GameState.HasCurrentGame && FpsGameMode.IsInstakill(GameState.CurrentGame.GameData); }
     }
 
-    // Instakill or Head only: free spring grenades are the only quick item, and there are no weapon pickups
-    // and no dropped weapons.
+    // Instakill or Head Hunt: no quick items from the loadout (Instakill: free spring grenades instead; Head Hunt:
+    // none), no weapon pickups and no dropped weapons.
     public static bool IsLimitedLoadout
     {
         get { return IsActive || HeadOnly.IsActive; }
