@@ -28,8 +28,8 @@ public class CustomWeaponPickupItem : PickupItem
 
     protected override bool OnPlayerPickup()
     {
-        // Instakill: no second weapon
-        if (Instakill.IsActive)
+        // Instakill / Head only: no second weapon
+        if (Instakill.IsLimitedLoadout)
             return false;
 
         if (ApplicationDataManager.ApplicationOptions.GameplayAutoPickupEnabled)

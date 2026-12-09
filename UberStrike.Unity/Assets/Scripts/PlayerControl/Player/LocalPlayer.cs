@@ -485,13 +485,24 @@ public class LocalPlayer : MonoBehaviour
         IUnityItem w3 = LoadoutManager.Instance.GetItemOnSlot(LoadoutSlotType.WeaponSecondary).Item;
         IUnityItem w4 = LoadoutManager.Instance.GetItemOnSlot(LoadoutSlotType.WeaponTertiary).Item;
 
-        // Instakill: the picked lance only, and the free spring grenades as the only quick item.
+        // Instakill: the picked lance only. Head only: the loadout's sniper rifles only.
+        // Both: the free spring grenades as the only quick item.
         if (Instakill.IsActive)
         {
             w1 = Instakill.GetSlotWeapon(0);
             w2 = Instakill.GetSlotWeapon(1);
             w3 = Instakill.GetSlotWeapon(2);
             w4 = Instakill.GetSlotWeapon(3);
+        }
+        else if (HeadOnly.IsActive)
+        {
+            if (!HeadOnly.IsSniper(w1)) w1 = null;
+            if (!HeadOnly.IsSniper(w2)) w2 = null;
+            if (!HeadOnly.IsSniper(w3)) w3 = null;
+            if (!HeadOnly.IsSniper(w4)) w4 = null;
+        }
+        if (Instakill.IsLimitedLoadout)
+        {
             QuickItem grenade = Instakill.GetSpringGrenade();
             info.QuickItems[0] = grenade != null ? grenade.ItemId : 0;
             info.QuickItems[1] = info.QuickItems[2] = 0;

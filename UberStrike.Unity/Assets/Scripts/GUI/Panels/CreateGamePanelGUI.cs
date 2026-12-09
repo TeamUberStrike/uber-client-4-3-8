@@ -423,6 +423,16 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                         _fullHouse,
                         new GUIContent(" Full House", "Nobody can move or shoot until every player has joined."),
                         BlueStonez.toggle);
+                    optionY += 22;
+                }
+
+                /* Head only: only headshots do damage, snipers only */
+                if (CanBeHeadOnly)
+                {
+                    _headOnly = GUI.Toggle(new Rect(OFFSET, optionY, 260, 20),
+                        _headOnly,
+                        new GUIContent(" Head Only", "Only headshots do damage. Only the sniper rifles of your loadout can be used, plus free spring grenades."),
+                        BlueStonez.toggle);
                 }
 
                 //ToggleGameFlag(GameFlags.GAME_FLAGS.LowGravity, 206, LocalizedStrings.LowGravity);
@@ -451,7 +461,18 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
         get { return _instakill || _modeSelection.Current == GameModeType.TeamDeathMatch || _modeSelection.Current == GameModeType.EliminationMode; }
     }
 
-    // The flags sent with a new game: the arena flag plus Instakill, Competitive (TDM) and Full House (TDM, Elimination, Instakill).
+    // Head only: Deathmatch, Team Deathmatch and Team Elimination (not Instakill).
+    private bool CanBeHeadOnly
+    {
+        get
+        {
+            return !_instakill && (_modeSelection.Current == GameModeType.DeathMatch ||
+                _modeSelection.Current == GameModeType.TeamDeathMatch || _modeSelection.Current == GameModeType.EliminationMode);
+        }
+    }
+
+    // The flags sent with a new game: the arena flag plus Instakill, Competitive (TDM), Full House (TDM, Elimination,
+    // Instakill) and Head only (DM, TDM, Elimination).
     private GameFlags.GAME_FLAGS SelectedFlags
     {
         get
@@ -463,6 +484,8 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 flags |= FpsGameMode.CompetitiveFlag;
             if (_fullHouse && CanBeFullHouse)
                 flags |= FpsGameMode.FullHouseFlag;
+            if (_headOnly && CanBeHeadOnly)
+                flags |= FpsGameMode.HeadOnlyFlag;
             return flags;
         }
     }
@@ -650,6 +673,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
     private GameFlags.GAME_FLAGS _gameFlags = GameFlags.GAME_FLAGS.None;
     private bool _competitive;
     private bool _fullHouse;
+    private bool _headOnly;
     private bool _instakill;
     private bool _instakillTeams;
 
