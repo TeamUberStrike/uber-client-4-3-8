@@ -116,6 +116,9 @@ public class LocalPlayer : MonoBehaviour
         //check all special key commands here
         else if (!InGameChatHud.Instance.CanInput)
         {
+            if (Input.GetKeyDown(KeyCode.L))
+                OpenQuickChat();
+
             if (Input.GetKeyDown(KeyCode.Backspace))
             {
                 if (!IsGamePaused)
@@ -711,6 +714,20 @@ public class LocalPlayer : MonoBehaviour
                     break;
                 }
         }
+    }
+
+    // L while playing: quick chat. Pauses and opens the side panel on its Chat tab, like Esc and then the Chat button;
+    // Continue or Esc goes back to the game. Only while alive and playing: on the death screen L keeps opening the
+    // loadout. Desktop only.
+    public bool OpenQuickChat()
+    {
+        if (IsGamePaused || ApplicationDataManager.IsMobile || !GameState.HasCurrentGame || !GameState.HasCurrentPlayer ||
+            !GameState.LocalCharacter.IsAlive || !GamePageManager.IsCurrentPage(PageType.None))
+            return false;
+
+        SceneGuiController.OpenChat();
+        if (GlobalUIRibbon.Exists) GlobalUIRibbon.Instance.Show();
+        return true;
     }
 
     /// <summary>
