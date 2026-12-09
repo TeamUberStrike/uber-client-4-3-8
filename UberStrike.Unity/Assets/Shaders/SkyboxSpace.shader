@@ -168,12 +168,14 @@ Shader "UberStrike/Skybox Space"
             float4 SampleFace (float face, float2 uv, float lod)
             {
                 float2 size = _FrontTex_TexelSize.zw;
-                if (face < 0.5) return SampleSharp(_FrontTex, uv, lod, size);
-                if (face < 1.5) return SampleSharp(_BackTex, uv, lod, size);
-                if (face < 2.5) return SampleSharp(_LeftTex, uv, lod, size);
-                if (face < 3.5) return SampleSharp(_RightTex, uv, lod, size);
-                if (face < 4.5) return SampleSharp(_UpTex, uv, lod, size);
-                return SampleSharp(_DownTex, uv, lod, size);
+                float4 c;
+                [branch] if (face < 0.5) c = SampleSharp(_FrontTex, uv, lod, size);
+                else if (face < 1.5) c = SampleSharp(_BackTex, uv, lod, size);
+                else if (face < 2.5) c = SampleSharp(_LeftTex, uv, lod, size);
+                else if (face < 3.5) c = SampleSharp(_RightTex, uv, lod, size);
+                else if (face < 4.5) c = SampleSharp(_UpTex, uv, lod, size);
+                else c = SampleSharp(_DownTex, uv, lod, size);
+                return c;
             }
 
             // One star per grid cell (or none), away from the cell edges so it is never cut. Its size is measured in
