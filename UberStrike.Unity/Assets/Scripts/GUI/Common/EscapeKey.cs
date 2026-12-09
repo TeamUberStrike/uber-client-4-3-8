@@ -31,6 +31,26 @@ public class EscapeKey : MonoBehaviour
         Back();
     }
 
+    // A focused text field (the chat in the side panel, an Options field) eats the key, so Input never sees that Esc.
+    // Here it comes as a GUI event instead: in a paused match it does the same as the key (close the chat, continue).
+    // An Esc the key already handled this frame is skipped by Back's frame check.
+    private void OnGUI()
+    {
+        GUI.depth = -1000;   // before the panels, so no one uses the event first
+        HandleEscapeEvent(Event.current);
+    }
+
+    public static bool HandleEscapeEvent(Event e)
+    {
+        if (e == null || e.type != EventType.KeyDown || e.keyCode != KeyCode.Escape) return false;
+        if (!GameState.HasCurrentGame || GameState.LocalPlayer == null || !GameState.LocalPlayer.IsGamePaused) return false;
+        if (_lastFrame == Time.frameCount) return false;
+
+        Back();
+        e.Use();
+        return true;
+    }
+
     public static void Back()
     {
         if (ApplicationDataManager.IsMobile || _lastFrame == Time.frameCount) return;
