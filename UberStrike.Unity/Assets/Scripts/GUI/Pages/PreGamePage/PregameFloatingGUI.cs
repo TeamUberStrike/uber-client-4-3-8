@@ -91,6 +91,10 @@ public class PregameFloatingGUI : MonoBehaviour
                     break;
             }
 
+            // Instakill: no title, the weapon picker on the right says it all
+            if (FpsGameMode.IsInstakill(GameState.CurrentGame.GameData))
+                mode = string.Empty;
+
             if (_gameModeText != null)
             {
                 _gameModeText.Text = mode;

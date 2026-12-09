@@ -200,7 +200,7 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
 
         if (IsWeaponReady && GameState.HasCurrentPlayer)
         {
-            _weapon.NextShootTime = Time.time + WeaponConfigurationHelper.GetRateOfFire(_weapon.Logic.Config);
+            _weapon.NextShootTime = Time.time + Instakill.GetRateOfFire(_weapon.Item.ItemId, WeaponConfigurationHelper.GetRateOfFire(_weapon.Logic.Config));
 
             //check munition here (melee has always enough ammo)
             if (AmmoDepot.HasAmmoOfClass(_weapon.Item.ItemClass))
@@ -244,6 +244,18 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
         return _weapon;
     }
 
+    // The weapon of a loadout slot. In an Instakill match only the picked lance (owned or not), as the primary weapon;
+    // in a Head only match only the sniper rifles of the loadout.
+    private static WeaponItem GetLoadoutWeapon(int slotIndex, LoadoutSlotType type)
+    {
+        if (Instakill.IsActive)
+            return Instakill.GetSlotWeapon(slotIndex);
+
+        InventoryItem item;
+        WeaponItem weapon = LoadoutManager.Instance.TryGetItemInSlot(type, out item) ? item.Item as WeaponItem : null;
+        return HeadOnly.IsActive ? HeadOnly.FilterWeapon(weapon) : weapon;
+    }
+
     public void InitializeAllWeapons(Transform _weaponAttachPoint)
     {
         for (int i = 0; i < _weapons.Length; i++)
@@ -261,11 +273,9 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
         {
             LoadoutSlotType type = LoadoutManager.WeaponSlots[i];
 
-            InventoryItem item;
-            if (LoadoutManager.Instance.TryGetItemInSlot(type, out item))
+            WeaponItem weapon = GetLoadoutWeapon(i, type);
+            if (weapon != null)
             {
-                WeaponItem weapon = item.Item as WeaponItem;
-
                 WeaponSlot slot = new WeaponSlot(type, weapon, _weaponAttachPoint, this);
                 AddGameLogicToWeapon(slot);
                 if (slot.Decorator)
@@ -282,7 +292,7 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
                 if (GameState.HasCurrentPlayer)
                     GameState.LocalCharacter.Weapons.SetWeaponSlot(weaponInfoSlots[i], weapon.ItemId, weapon.ItemClass);
 
-                if (HudAssets.Exists) WeaponsHud.Instance.Weapons.SetSlotWeapon(type, item.Item as WeaponItem);
+                if (HudAssets.Exists) WeaponsHud.Instance.Weapons.SetSlotWeapon(type, weapon);
             }
             else if (GameState.HasCurrentPlayer)
             {
@@ -350,6 +360,10 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
 
     public void SetPickupWeapon(int weaponID, bool uniqueWeaponClass, bool forceAutoEquip)
     {
+        // Instakill / Head only: never a pickup weapon
+        if (Instakill.IsLimitedLoadout)
+            return;
+
         //count up the pickup event
         _pickupWeaponEventCount++;
 
@@ -583,7 +597,7 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
 
     public bool IsEnabled
     {
-        get { return _isWeaponControlEnabled && InputManager.Instance.IsInputEnabled; }
+        get { return _isWeaponControlEnabled && InputManager.Instance.IsInputEnabled && !FullHouse.Holding; }
         set { _isWeaponControlEnabled = value; }
     }
 

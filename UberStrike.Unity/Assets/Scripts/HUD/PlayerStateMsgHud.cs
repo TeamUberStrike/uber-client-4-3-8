@@ -331,6 +331,13 @@ public class PlayerStateMsgHud : Singleton<PlayerStateMsgHud>
         _permanentMsgText.Position = PermanentMsgPosition;
     }
 
+    public void DisplayFullHouseWaitingMsg(int joined, int max)
+    {
+        _permanentMsgText.Text = string.Format("Waiting for players {0}/{1}", joined, max);
+        _permanentMsgText.Color = Color.white;
+        _permanentMsgText.Position = PermanentMsgPosition;
+    }
+
     public void DisplaySpectatorFollowingMsg(UberStrike.Realtime.Common.CharacterInfo info)
     {
         string playerName = info == null ? LocalizedStrings.Nobody : info.PlayerName;

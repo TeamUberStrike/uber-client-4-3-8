@@ -39,6 +39,10 @@ public class WeaponPickupItem : PickupItem
 
     protected override bool OnPlayerPickup()
     {
+        // Instakill / Head only: no weapons from the map.
+        if (Instakill.IsLimitedLoadout)
+            return false;
+
         if (ApplicationDataManager.ApplicationOptions.GameplayAutoPickupEnabled)
         {
             int weaponItemId;
@@ -114,6 +118,11 @@ public class WeaponPickupItem : PickupItem
     {
         if (_pickupItem)
         {
+            // Instakill / Head only: the map's weapons are hidden (they cannot be picked up).
+            bool show = !Instakill.IsLimitedLoadout;
+            if (_pickupItem.gameObject.activeSelf != show)
+                _pickupItem.gameObject.SetActive(show);
+
             _pickupItem.Rotate(Vector3.up, 150 * Time.deltaTime, Space.Self);
         }
     }
