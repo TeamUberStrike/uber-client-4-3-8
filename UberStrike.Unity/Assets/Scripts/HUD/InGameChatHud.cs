@@ -103,12 +103,14 @@ public class InGameChatHud : Singleton<InGameChatHud>
 
         // the chat lines get a few pixels of room on the sides, so outline and glow are not cut off
         Rect lines = Px(MsgPosition);
+        // mobile: shift right by the safe-area inset, like the menus
+        if (MobileMenuScale.Active) lines.x += Mathf.Round(MobileMenuScale.InsetLeftPixels);
         float lineMargin = Mathf.Round(LineMargin * Scale);
         GUI.BeginGroup(new Rect(lines.x - lineMargin, lines.y, lines.width + 2 * lineMargin, lines.height));
         DoChatMessages();
         GUI.EndGroup();
 
-        GUI.BeginGroup(Px(MsgPosition));
+        GUI.BeginGroup(lines);
         {
             if (ClientCommCenter.IsPlayerMuted)
                 DoMuteMessage();
@@ -168,8 +170,8 @@ public class InGameChatHud : Singleton<InGameChatHud>
         }
     }
 
-    // Each line "Name: message" in the sender's role color (white for players), with a soft glow in that color,
-    // a thin dark outline and a drop shadow. Same chat font as before.
+    // Each line "Name: message" in the sender's role color (white for players), with one small shadow. Same chat
+    // font as before.
     private void DoChatMessages()
     {
         MsgStyle.wordWrap = true;
@@ -188,38 +190,18 @@ public class InGameChatHud : Singleton<InGameChatHud>
     {
         GUIStyle style = ChatLineStyle;
 
-        // drop shadow, down right
-        GUI.color = new Color(0, 0, 0, alpha * 0.38f);
-        GUI.Label(Offset(r, 3f, 3f), text, style);
-        GUI.color = new Color(0, 0, 0, alpha * 0.75f);
-        GUI.Label(Offset(r, 2f, 2f), text, style);
-
-        // wide neon glow in the role color
-        GUI.color = color.SetAlpha(alpha * 0.14f);
-        GUI.Label(Offset(r, -2f, 0f), text, style);
-        GUI.Label(Offset(r, 2f, 0f), text, style);
-        GUI.Label(Offset(r, 0f, -2f), text, style);
-        GUI.Label(Offset(r, 0f, 2f), text, style);
-
-        // thin outline
+        // Just the color and one small, light shadow right behind it: 1 screen pixel down right (2 at 4K), in whole
+        // pixels so it stays sharp (the chat is drawn at screen resolution). Reads like a soft edge on bright maps,
+        // without the heavy look of an outline.
+        float s = Mathf.Max(1f, Mathf.Round(Scale / 1.6f));
         GUI.color = new Color(0, 0, 0, alpha * 0.5f);
-        GUI.Label(Offset(r, -1f, -1f), text, style);
-        GUI.Label(Offset(r, 1f, -1f), text, style);
-        GUI.Label(Offset(r, -1f, 1f), text, style);
-        GUI.Label(Offset(r, 1f, 1f), text, style);
-
-        // close glow in the role color
-        GUI.color = color.SetAlpha(alpha * 0.3f);
-        GUI.Label(Offset(r, -1f, 0f), text, style);
-        GUI.Label(Offset(r, 1f, 0f), text, style);
-        GUI.Label(Offset(r, 0f, -1f), text, style);
-        GUI.Label(Offset(r, 0f, 1f), text, style);
+        GUI.Label(Offset(r, s, s), text, style);
 
         GUI.color = color.SetAlpha(alpha);
         GUI.Label(r, text, style);
     }
 
-    // The chat style a bit brighter than the old one, so the role colors glow more.
+    // The chat style a bit brighter than the old one, so the role colors stand out.
     private GUIStyle ChatLineStyle
     {
         get
