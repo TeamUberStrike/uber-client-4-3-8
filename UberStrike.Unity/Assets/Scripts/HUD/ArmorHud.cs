@@ -54,28 +54,38 @@ public class ArmorHud : Singleton<ArmorHud>
         _meshGUITexts.IsEnabled = false;
     }
 
+    private const float LookHeight = 720f;
+    private const float PercentY = 415f; // "%" centred on the number
+    private const float ApY = 329.2f;    // "AP" on the number's baseline
+    private const float ApX = 602f;      // same gap to the number as "0 %", right edge on the label's
+
     public void Update()
     {
-        // Laid out next to the shop's loadout panel, in the same scaled menu units as the panels on
-        // desktop (1440p/4K). Mobile has its own shop layout and keeps screen pixels.
-        float s = MobileMenuScale.Active ? 1f : MobileMenuScale.Scale;
+        // Laid out next to the shop's loadout panel, in the same scaled menu units as the panels.
+        // Mobile has its own shop layout and keeps the original screen-pixel layout.
+        bool desktop = !MobileMenuScale.Active;
+        float s = desktop ? MobileMenuScale.Scale : 1f;
         float right = Screen.width / s;
-        float delta = (Screen.height / s * 20 / 660) - 20;
-        // Mesh text already grows with the screen height (orthographic HUD camera), so only correct it
-        // to the menu scale: at 1440p both are 1.33 and the size stays as authored. Scaling it by s as
-        // well made it 1.78x and the values overlapped their labels. Below 1080p nothing changes.
-        float t = MobileMenuScale.Active ? 1f : s / Mathf.Max(1f, Screen.height / MobileMenuScale.DesktopReferenceHeight);
+
+        // Desktop: the 720p look at every resolution. Mesh text grows with the screen height
+        // (orthographic HUD camera) while these offsets follow the menu scale, so above 720p the
+        // text outgrew its gaps and the values ran into their labels. Size the text to the menu
+        // as it is at 720p, and use 720p's offset for the wider numbers.
+        float t = desktop ? s * LookHeight / Screen.height : 1f;
+        float delta = (desktop ? LookHeight : Screen.height) * 20f / 660f - 20f;
 
         _armorCarriedValue.Position = new Vector2(right - 625 - delta, 327) * s;
         _armorCarriedValue.Scale = Vector2.one * 0.4f * t;
-        _armorCarriedSymbol.Position = new Vector2(right - 605, 331.2f) * s;
+        // "AP" sits on the number's baseline, as far from it as the "%" below.
+        _armorCarriedSymbol.Position = new Vector2(right - (desktop ? ApX : 605f), desktop ? ApY : 331.2f) * s;
         _armorCarriedSymbol.Scale = Vector2.one * 0.25f * t;
         _armorCarriedText.Position = new Vector2(right - 602, 352) * s;
         _armorCarriedText.Scale = Vector2.one * 0.25f * t;
 
         _defenseBonusValue.Position = new Vector2(right - 620 - delta, 417) * s;
         _defenseBonusValue.Scale = Vector2.one * 0.4f * t;
-        _defenseBonusSymbol.Position = new Vector2(right - 602, 421) * s;
+        // "%" centred on the number (it sat lower than the digit's middle).
+        _defenseBonusSymbol.Position = new Vector2(right - 602, desktop ? PercentY : 421f) * s;
         _defenseBonusSymbol.Scale = Vector2.one * 0.3f * t;
         _defenseBonusText.Position = new Vector2(right - 602, 442) * s;
         _defenseBonusText.Scale = Vector2.one * 0.25f * t;
