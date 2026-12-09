@@ -166,9 +166,12 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
     {
         _mapSelected = map;
 
-        // Instakill stays selected when the new map has its room mode.
+        // Instakill stays selected when the new map has its room mode (Spaceport Alpha: always Deathmatch).
         if (_instakill && _mapSelected.IsGameModeSupported(InstakillRoomMode))
+        {
+            _modeSelection.Select(InstakillRoomMode);
             return;
+        }
         _instakill = false;
 
         // update GameMode restriction per map
@@ -273,10 +276,17 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
         GUI.EndGroup();
     }
 
-    // The room mode of an Instakill game: Deathmatch, or Team Deathmatch with the "Team Deathmatch" option.
+    // The room mode of an Instakill game: Deathmatch, or Team Deathmatch with the "Team Deathmatch" option
+    // (not on the Deathmatch-only Instakill maps).
     private GameModeType InstakillRoomMode
     {
-        get { return _instakillTeams ? GameModeType.TeamDeathMatch : GameModeType.DeathMatch; }
+        get { return _instakillTeams && !IsInstakillDeathmatchOnly(_mapSelected) ? GameModeType.TeamDeathMatch : GameModeType.DeathMatch; }
+    }
+
+    // Instakill on Spaceport Alpha is a plain Deathmatch: no Team Deathmatch and no Full House option.
+    private static bool IsInstakillDeathmatchOnly(UberstrikeMap map)
+    {
+        return map != null && !string.IsNullOrEmpty(map.SceneName) && map.SceneName.Contains("SpaceportAlpha");
     }
 
     private void DrawGameDescription(Rect rect)
@@ -392,8 +402,8 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 /* Competitive: suicides score for the enemy team (Team Deathmatch only) */
                 int optionY = 172;
 
-                /* Instakill: Deathmatch, or Team Deathmatch when ticked */
-                if (_instakill)
+                /* Instakill: Deathmatch, or Team Deathmatch when ticked (not on Spaceport Alpha) */
+                if (_instakill && !IsInstakillDeathmatchOnly(_mapSelected))
                 {
                     bool teams = OptionToggle(new Rect(OFFSET, optionY, 260, 20),
                         _instakillTeams,
@@ -442,10 +452,15 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
         get { return _modeSelection.Current == GameModeType.TeamDeathMatch && !_instakill; }
     }
 
-    // Full House: the team modes (Team Deathmatch and Team Elimination) and Instakill.
+    // Full House: the team modes (Team Deathmatch and Team Elimination) and Instakill (not on Spaceport Alpha).
     private bool CanBeFullHouse
     {
-        get { return _instakill || _modeSelection.Current == GameModeType.TeamDeathMatch || _modeSelection.Current == GameModeType.EliminationMode; }
+        get
+        {
+            if (_instakill)
+                return !IsInstakillDeathmatchOnly(_mapSelected);
+            return _modeSelection.Current == GameModeType.TeamDeathMatch || _modeSelection.Current == GameModeType.EliminationMode;
+        }
     }
 
     // The flags sent with a new game: the arena flag plus Instakill, Competitive (TDM) and Full House (TDM, Elimination, Instakill).
