@@ -134,6 +134,12 @@ public class PopupSystem : AutoMonoBehaviour<PopupSystem>
         get { return Instance._popups.Count > 0; }
     }
 
+    // The popup in front (null without one); the Esc key cancels it (see EscapeKey).
+    public static IPopupDialog CurrentPopup
+    {
+        get { return Instance._popups.Count > 0 ? Instance._popups.Peek() : null; }
+    }
+
     public static void ClearAll()
     {
         Instance._popups.CLear();
