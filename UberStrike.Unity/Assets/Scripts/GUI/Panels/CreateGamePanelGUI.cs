@@ -16,7 +16,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
         _dmDescMsg = LocalizedStrings.DMModeDescriptionMsg;
         _tdmDescMsg = LocalizedStrings.TDMModeDescriptionMsg;
         _elmDescMsg = LocalizedStrings.ELMModeDescriptionMsg;
-        _instakillDescMsg = "One hit kills. Everyone picks the Particle Lance or Fusion Lance (or the Particle Lance Dragon if they own it) and plays with only that gun and spring grenades.";
+        _instakillDescMsg = "One hit kills. Grab your Lance and prove you're the legendary aimking, just like the OG Quake days.";
 
         _modeSelection.Add(GameModeType.TeamDeathMatch, new GUIContent(LocalizedStrings.TeamDeathMatch));
         _modeSelection.Add(GameModeType.EliminationMode, new GUIContent(LocalizedStrings.TeamElimination));
@@ -395,10 +395,9 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 /* Instakill: Deathmatch, or Team Deathmatch when ticked */
                 if (_instakill)
                 {
-                    bool teams = GUI.Toggle(new Rect(OFFSET, optionY, 260, 20),
+                    bool teams = OptionToggle(new Rect(OFFSET, optionY, 260, 20),
                         _instakillTeams,
-                        new GUIContent(" Team Deathmatch", "Play Instakill in two teams instead of everyone against everyone."),
-                        BlueStonez.toggle);
+                        new GUIContent(" Team Deathmatch", "Play Instakill in two teams instead of everyone against everyone."));
                     if (teams != _instakillTeams && _mapSelected.IsGameModeSupported(teams ? GameModeType.TeamDeathMatch : GameModeType.DeathMatch))
                     {
                         _instakillTeams = teams;
@@ -409,30 +408,27 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
 
                 if (CanBeCompetitive)
                 {
-                    _competitive = GUI.Toggle(new Rect(OFFSET, optionY, 260, 20),
+                    _competitive = OptionToggle(new Rect(OFFSET, optionY, 260, 20),
                         _competitive,
-                        new GUIContent(" Competitive", "A suicide or a fall off the map gives the enemy team a point."),
-                        BlueStonez.toggle);
+                        new GUIContent(" Competitive", "A suicide or a fall off the map gives the enemy team a point."));
                     optionY += 22;
                 }
 
                 /* Full House: the match waits until the room is full, then counts down 5..1 */
                 if (CanBeFullHouse)
                 {
-                    _fullHouse = GUI.Toggle(new Rect(OFFSET, optionY, 260, 20),
+                    _fullHouse = OptionToggle(new Rect(OFFSET, optionY, 260, 20),
                         _fullHouse,
-                        new GUIContent(" Full House", "Nobody can move or shoot until every player has joined."),
-                        BlueStonez.toggle);
+                        new GUIContent(" Full House", "Nobody can move or shoot until every player has joined."));
                     optionY += 22;
                 }
 
                 /* Head only: only headshots do damage, snipers only */
                 if (CanBeHeadOnly)
                 {
-                    _headOnly = GUI.Toggle(new Rect(OFFSET, optionY, 260, 20),
+                    _headOnly = OptionToggle(new Rect(OFFSET, optionY, 260, 20),
                         _headOnly,
-                        new GUIContent(" Head Only", "Only headshots do damage. Only the sniper rifles of your loadout can be used, plus free spring grenades."),
-                        BlueStonez.toggle);
+                        new GUIContent(" Head Only", "Only headshots do damage. Only the sniper rifles of your loadout can be used, plus free spring grenades."));
                 }
 
                 //ToggleGameFlag(GameFlags.GAME_FLAGS.LowGravity, 206, LocalizedStrings.LowGravity);
@@ -488,6 +484,20 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 flags |= FpsGameMode.HeadOnlyFlag;
             return flags;
         }
+    }
+
+    // A game option checkbox: only the box of the toggle style, with the text as a plain label next to it
+    // (the full style stretches a grey bar behind the text). Clicking the text toggles too.
+    private static bool OptionToggle(Rect rect, bool value, GUIContent content)
+    {
+        string tooltip = content.tooltip;
+        value = GUI.Toggle(new Rect(rect.x, rect.y, 17, 17), value, new GUIContent(string.Empty, tooltip), BlueStonez.toggle);
+        GUIContent text = new GUIContent(content.text.Trim(), tooltip);
+        GUIStyle style = BlueStonez.label_interparkbold_11pt_left;
+        Rect label = new Rect(rect.x + 23, rect.y, Mathf.Min(rect.width - 23, style.CalcSize(text).x + 4), 17);
+        GUI.Label(label, text, style);
+        if (GUI.Button(label, GUIContent.none, GUIStyle.none)) value = !value;
+        return value;
     }
 
     private void ToggleGameFlag(GameFlags.GAME_FLAGS flag, int y, string content)
