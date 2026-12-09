@@ -73,6 +73,20 @@ class SceneGuiController : MonoBehaviour
         {
             _guiPageTabs[i] = new GUIContent(_guiPages[i].Title);
         }
+
+        // Instakill end of match: only the scoreboard page (with the lance picker) and the chat
+        var endPages = new System.Collections.Generic.List<int>();
+        for (int i = 0; i < _guiPages.Length; i++)
+        {
+            if (_guiPages[i] is EndOfRoundPageGUI) _isEndOfMatchPanel = true;
+            if (_guiPages[i] is EndOfRoundPageGUI || _guiPages[i] is InGameChatPageGUI) endPages.Add(i);
+        }
+        _instakillEndPages = endPages.ToArray();
+        _instakillEndTabs = new GUIContent[_instakillEndPages.Length];
+        for (int i = 0; i < _instakillEndPages.Length; i++)
+        {
+            _instakillEndTabs[i] = _guiPageTabs[_instakillEndPages[i]];
+        }
     }
 
     private void OnEnable()
@@ -109,16 +123,46 @@ class SceneGuiController : MonoBehaviour
         _guiPageAnim.Value = _rect.width;
     }
 
-    // Instakill: the "Choose one sniper" box replaces every in-game panel (join screen, Esc/death panel, end of
-    // match) with its title, tabs and background, so the lance can be picked again there; only the chat stays.
+    // Instakill: the "Choose one sniper" box replaces the in-game panels (join screen, Esc/death panel) with their
+    // title, tabs and background, so the lance can be picked again there; only the chat stays. The end of match
+    // panel stays, with the scoreboard and the picker under it (EndOfRoundPageGUI).
     private bool IsInstakillPicker
     {
         get
         {
             return Instakill.IsActive && _currentGuiPageIndex >= 0 && _currentGuiPageIndex < _guiPages.Length &&
-                !(_guiPages[_currentGuiPageIndex] is InGameChatPageGUI);
+                !(_guiPages[_currentGuiPageIndex] is InGameChatPageGUI) && !_isEndOfMatchPanel;
         }
     }
+
+    private bool IsInstakillEndPanel
+    {
+        get { return Instakill.IsActive && _isEndOfMatchPanel; }
+    }
+
+    // Instakill end of match: tabs only for the scoreboard and the chat (another page shown falls back to the
+    // scoreboard).
+    private void DrawInstakillEndTabs()
+    {
+        int selected = System.Array.IndexOf(_instakillEndPages, _currentGuiPageIndex);
+        if (selected < 0)
+        {
+            SetCurrentPage(_instakillEndPages[0]);
+            selected = 0;
+        }
+
+        GUI.changed = false;
+        selected = GUI.SelectionGrid(new Rect(0, 34, 140 * _instakillEndTabs.Length, 22), selected,
+            _instakillEndTabs, _instakillEndTabs.Length, BlueStonez.tab_medium);
+        if (GUI.changed)
+        {
+            SetCurrentPage(_instakillEndPages[selected]);
+        }
+    }
+
+    private bool _isEndOfMatchPanel;
+    private int[] _instakillEndPages;
+    private GUIContent[] _instakillEndTabs;
 
     /// <summary>An in-game side panel (join screen, Esc/death panel, end of match) is open.</summary>
     public static bool IsPanelOpen
@@ -128,7 +172,7 @@ class SceneGuiController : MonoBehaviour
 
     public void Update()
     {
-        if (IsInstakillPicker)
+        if (IsInstakillPicker || IsInstakillEndPanel)
             InstakillWeaponRenders.EnsureRendered();
 
         if (_guiPageAnim.IsAnimating)
@@ -193,13 +237,20 @@ class SceneGuiController : MonoBehaviour
             string title = _hideTitleWhenAlive && GameState.HasCurrentPlayer && GameState.LocalCharacter.IsAlive ? string.Empty : _title;
             GUI.Label(new Rect(0, 0, _rect.width, 56), title, BlueStonez.tab_strip);
 
-            GUI.changed = false;
-            int selected = GUI.SelectionGrid(new Rect(0, 34, 140 * _guiPageTabs.Length, 22), _currentGuiPageIndex,
-                _guiPageTabs, _guiPageTabs.Length, BlueStonez.tab_medium);
-
-            if (GUI.changed)
+            if (IsInstakillEndPanel)
             {
-                SetCurrentPage(selected);
+                DrawInstakillEndTabs();
+            }
+            else
+            {
+                GUI.changed = false;
+                int selected = GUI.SelectionGrid(new Rect(0, 34, 140 * _guiPageTabs.Length, 22), _currentGuiPageIndex,
+                    _guiPageTabs, _guiPageTabs.Length, BlueStonez.tab_medium);
+
+                if (GUI.changed)
+                {
+                    SetCurrentPage(selected);
+                }
             }
         }
         GUI.EndGroup();

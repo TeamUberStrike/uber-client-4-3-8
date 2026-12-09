@@ -10,6 +10,12 @@ public class EndOfRoundPageGUI : PageGUI
 
     public override void DrawGUI(Rect rect)
     {
+        if (Instakill.IsActive)
+        {
+            DrawInstakill(rect);
+            return;
+        }
+
         float playerListHeight = Mathf.Min(_playerListGui.Height, rect.height - WeaponRecommendHeight) - 2.0f;
         float recommendY = Mathf.Min(_playerListGui.Height, rect.height - WeaponRecommendHeight);
 
@@ -86,6 +92,26 @@ public class EndOfRoundPageGUI : PageGUI
     }
 
     #endregion
+
+    // Instakill: only the scoreboard, and right under it the lance picker for the next match, as wide as the
+    // scoreboard (no recommended loadout: the mode has its own weapons).
+    private void DrawInstakill(Rect rect)
+    {
+        const float Gap = 10;
+        float pickerHeight = InstakillPickerGUI.FittedHeight(rect.width - 4);
+        float listHeight = Mathf.Max(60f, Mathf.Min(_playerListGui.Height, rect.height - pickerHeight - Gap - 4));
+
+        GUI.BeginGroup(rect, GUIContent.none, BlueStonez.window_standard_grey38);
+        {
+            _playerListGui.Draw(new Rect(2, 2, rect.width - 4, listHeight));
+        }
+        GUI.EndGroup();
+
+        if (_instakillPicker == null) _instakillPicker = new InstakillPickerGUI();
+        _instakillPicker.DrawFitted(new Rect(rect.x + 2, rect.y + 2 + listHeight + Gap, rect.width - 4, pickerHeight));
+    }
+
+    private InstakillPickerGUI _instakillPicker;
 
     private void DrawWeaponRecommend(Rect rect)
     {
