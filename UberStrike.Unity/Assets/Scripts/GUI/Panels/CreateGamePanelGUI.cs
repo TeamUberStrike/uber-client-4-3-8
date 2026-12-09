@@ -330,6 +330,53 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
         GUI.EndGroup();
     }
 
+    // The number box left of a slider (max players, time limit, max kills): shows the value and can be clicked to
+    // type one. Digits only; the typed number is used right away (kept within min..max), and the box shows the
+    // final value again when it loses focus or Enter is pressed.
+    private int NumberField(int index, Rect rect, int value, int min, int max)
+    {
+        string name = "CreateGameNumber" + index;
+        bool focused = GUI.GetNameOfFocusedControl() == name;
+
+        // not being typed in, or the slider moved: show the current value
+        if (!focused || _numberText[index] == null || value != _numberValue[index])
+            _numberText[index] = value.ToString();
+
+        if (focused && Event.current.type == EventType.KeyDown &&
+            (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter))
+        {
+            GUIUtility.keyboardControl = 0;
+            _numberText[index] = value.ToString();
+        }
+
+        // no more digits than the slider's maximum has
+        GUI.SetNextControlName(name);
+        string text = Keyboard.TextField(rect, _numberText[index], BlueStonez.label_dropdown, 192 + index, false, max.ToString().Length);
+
+        string digits = string.Empty;
+        foreach (char c in text)
+        {
+            if (c >= '0' && c <= '9')
+                digits += c;
+        }
+
+        int typed;
+        if (digits.Length > 0 && int.TryParse(digits, out typed))
+        {
+            // above the slider's maximum: the box shows the maximum at once
+            if (typed > max)
+                digits = max.ToString();
+            value = Mathf.Clamp(typed, min, max);
+        }
+        _numberText[index] = digits;
+
+        _numberValue[index] = value;
+        return value;
+    }
+
+    private readonly string[] _numberText = new string[3];
+    private readonly int[] _numberValue = new int[3];
+
     private void DrawGameConfiguration(Rect rect)
     {
         if (IsModeSupported)
@@ -375,18 +422,21 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
 
                 /* Players Limit */
                 GUI.Label(new Rect(OFFSET, 70, 100, 30), LocalizedStrings.MaxPlayers, BlueStonez.label_interparkbold_18pt_left);
-                GUI.Label(new Rect(120, 73, 33, 20), Mathf.RoundToInt(settings.PlayersCurrent).ToString(), BlueStonez.label_dropdown);
+                settings.PlayersCurrent = NumberField(0, new Rect(120, 73, 33, 20), settings.PlayersCurrent, settings.PlayersMin, settings.PlayersMax);
                 settings.PlayersCurrent = (int)GUI.HorizontalSlider(new Rect(160, 77, _sliderWidth, 20), settings.PlayersCurrent, settings.PlayersMin, settings.PlayersMax);
 
                 /* Time Limit */
                 GUI.Label(new Rect(OFFSET, 70 + 30, 100, 30), LocalizedStrings.TimeLimit, BlueStonez.label_interparkbold_18pt_left);
-                GUI.Label(new Rect(120, 103, 33, 20), Mathf.RoundToInt((settings.TimeCurrent / 60)).ToString("N0"), BlueStonez.label_dropdown);
+                int minutes = Mathf.RoundToInt(settings.TimeCurrent / 60);
+                int typedMinutes = NumberField(1, new Rect(120, 103, 33, 20), minutes, Mathf.CeilToInt(settings.TimeMin / 60f), settings.TimeMax / 60);
+                if (typedMinutes != minutes)
+                    settings.TimeCurrent = Mathf.Clamp(typedMinutes * 60, settings.TimeMin, settings.TimeMax);
                 settings.TimeCurrent = (int)GUI.HorizontalSlider(new Rect(160, 77 + 30, _sliderWidth, 20), settings.TimeCurrent, settings.TimeMin, settings.TimeMax);
                 //settings.TimeCurrent = settings.TimeCurrent - (settings.TimeCurrent % 60);
 
                 /* Splat Limit */
                 GUI.Label(new Rect(OFFSET, 70 + 62, 100, 30), (_modeSelection.Current == GameModeType.EliminationMode) ? LocalizedStrings.MaxRounds : LocalizedStrings.MaxKills, BlueStonez.label_interparkbold_18pt_left); //LOCALE
-                GUI.Label(new Rect(120, 135, 33, 20), Mathf.RoundToInt(settings.KillsCurrent).ToString(), BlueStonez.label_dropdown);
+                settings.KillsCurrent = NumberField(2, new Rect(120, 135, 33, 20), settings.KillsCurrent, settings.KillsMin, settings.KillsMax);
                 settings.KillsCurrent = (int)GUI.HorizontalSlider(new Rect(160, 77 + 62, _sliderWidth, 20), settings.KillsCurrent, settings.KillsMin, settings.KillsMax);
 
                 /* Competitive: suicides score for the enemy team (Team Deathmatch only) */
