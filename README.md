@@ -3,6 +3,9 @@
 ## License
   This project is licensed under the GNU General Public License v3.0 (GPL-3.0). See the LICENSE file for details.
 
+  Third-party assets:
+  - Sky of Spaceport Alpha and Sky Garden (`Assets/Texture2D/Sky/ESO_MilkyWay.jpg`): "The Milky Way panorama", ESO/S. Brunier, licensed under CC BY 4.0 (https://www.eso.org/public/images/eso0932a/).
+
 ## Setup
 - Install Unity Hub -> https://unity.com/download
 - Add the repository in Unity Hub
