@@ -74,12 +74,13 @@ class SceneGuiController : MonoBehaviour
             _guiPageTabs[i] = new GUIContent(_guiPages[i].Title);
         }
 
-        // Instakill end of match: only the scoreboard page (with the lance picker) and the chat
+        // Instakill end of match: the classic tabs without Loadout & Shop (Game Lobby with the lance picker,
+        // Personal Stats, Chat)
         var endPages = new System.Collections.Generic.List<int>();
         for (int i = 0; i < _guiPages.Length; i++)
         {
             if (_guiPages[i] is EndOfRoundPageGUI) _isEndOfMatchPanel = true;
-            if (_guiPages[i] is EndOfRoundPageGUI || _guiPages[i] is InGameChatPageGUI) endPages.Add(i);
+            if (!(_guiPages[i] is ShopPageGUI)) endPages.Add(i);
         }
         _instakillEndPages = endPages.ToArray();
         _instakillEndTabs = new GUIContent[_instakillEndPages.Length];
@@ -140,8 +141,7 @@ class SceneGuiController : MonoBehaviour
         get { return Instakill.IsActive && _isEndOfMatchPanel; }
     }
 
-    // Instakill end of match: tabs only for the scoreboard and the chat (another page shown falls back to the
-    // scoreboard).
+    // Instakill end of match: no Loadout & Shop tab (if it was showing, the first tab is shown instead).
     private void DrawInstakillEndTabs()
     {
         int selected = System.Array.IndexOf(_instakillEndPages, _currentGuiPageIndex);
