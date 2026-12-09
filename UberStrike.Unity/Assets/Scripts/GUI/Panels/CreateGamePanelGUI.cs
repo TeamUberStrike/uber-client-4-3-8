@@ -16,7 +16,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
         _dmDescMsg = LocalizedStrings.DMModeDescriptionMsg;
         _tdmDescMsg = LocalizedStrings.TDMModeDescriptionMsg;
         _elmDescMsg = LocalizedStrings.ELMModeDescriptionMsg;
-        _instakillDescMsg = "One hit kills. Everyone picks the Particle Lance or Fusion Lance (or the Particle Lance Dragon if they own it) and plays with only that gun and spring grenades.";
+        _instakillDescMsg = "One hit kills. Grab your Lance and prove you're the legendary aimking, just like the OG Quake days.";
 
         _modeSelection.Add(GameModeType.TeamDeathMatch, new GUIContent(LocalizedStrings.TeamDeathMatch));
         _modeSelection.Add(GameModeType.EliminationMode, new GUIContent(LocalizedStrings.TeamElimination));
@@ -395,10 +395,9 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 /* Instakill: Deathmatch, or Team Deathmatch when ticked */
                 if (_instakill)
                 {
-                    bool teams = GUI.Toggle(new Rect(OFFSET, optionY, 260, 20),
+                    bool teams = OptionToggle(new Rect(OFFSET, optionY, 260, 20),
                         _instakillTeams,
-                        new GUIContent(" Team Deathmatch", "Play Instakill in two teams instead of everyone against everyone."),
-                        BlueStonez.toggle);
+                        new GUIContent(" Team Deathmatch", "Play Instakill in two teams instead of everyone against everyone."));
                     if (teams != _instakillTeams && _mapSelected.IsGameModeSupported(teams ? GameModeType.TeamDeathMatch : GameModeType.DeathMatch))
                     {
                         _instakillTeams = teams;
