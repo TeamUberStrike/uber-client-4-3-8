@@ -29,9 +29,9 @@ public class QuickItemController : Singleton<QuickItemController>
         Clear();
 
         // Instakill: no quick items from the loadout, only free spring grenades in the first slot (they are not
-        // taken from the inventory). Head Hunt: no quick items at all.
+        // taken from the inventory). Head Hunt: the same with "Enable SG", otherwise no quick items at all.
         bool freeGrenadesOnly = Instakill.IsLimitedLoadout;
-        bool noQuickItems = HeadOnly.IsActive;
+        bool noQuickItems = HeadOnly.IsActive && !HeadOnly.GrenadesEnabled;
 
         for (int i = 0; i < LoadoutManager.QuickSlots.Length; i++)
         {
