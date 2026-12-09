@@ -16,6 +16,49 @@ public class AirBalloon : MonoBehaviour
         _animation = GetComponent<Animation>();
         _state = _animation[_animation.clip.name];
         _platforms = GetComponentsInChildren<MovingPlatform>(true);
+        foreach (MovingPlatform platform in _platforms)
+            if (platform != null) platform.Owner = this;
+        ComputeRideBounds();
+    }
+
+    // The whole balloon rides along, not just the basket: standing on its frame or on
+    // the very top of the envelope carries the player too.
+    private const float RideHeight = 3f; // jumps above the balloon keep the ride
+    private Bounds _rideBounds;           // the balloon's solid parts, relative to transform.position
+    private bool _hasRideBounds;
+
+    private void ComputeRideBounds()
+    {
+        foreach (Collider c in GetComponentsInChildren<Collider>())
+        {
+            if (c.isTrigger || !c.enabled) continue;
+            Bounds b = c.bounds;
+            if (b.size.x > 40f || b.size.y > 40f || b.size.z > 40f) continue; // not part of the balloon itself
+            if (!_hasRideBounds) { _rideBounds = b; _hasRideBounds = true; }
+            else _rideBounds.Encapsulate(b);
+        }
+        if (!_hasRideBounds) return;
+        _rideBounds.center -= transform.position;
+        _rideBounds.SetMinMax(_rideBounds.min - new Vector3(0.5f, 0f, 0.5f), _rideBounds.max + new Vector3(0.5f, RideHeight, 0.5f));
+    }
+
+    // True if a world position is on or just above the balloon (basket, frame or envelope).
+    public bool InRideZone(Vector3 worldPosition)
+    {
+        return _hasRideBounds && _rideBounds.Contains(worldPosition - transform.position);
+    }
+
+    // True if the ground right under the player is part of this balloon.
+    public bool IsStandingOn(Transform player)
+    {
+        float nearest = float.MaxValue;
+        Collider ground = null;
+        foreach (RaycastHit hit in Physics.RaycastAll(player.position, Vector3.down, 2.5f, UberstrikeLayerMasks.CrouchMask, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.collider.transform.IsChildOf(player)) continue;
+            if (hit.distance < nearest) { nearest = hit.distance; ground = hit.collider; }
+        }
+        return ground != null && ground.transform.IsChildOf(transform);
     }
 
     private void Update()
@@ -88,9 +131,11 @@ public class AirBalloon : MonoBehaviour
         {
             if (balloon == null || balloon._platforms == null) continue;
             Vector3 moved = balloon.transform.position - balloon.PositionAt(serverMs);
+            Vector3 shifted = position + moved;
+            if (balloon.InRideZone(shifted)) return shifted;
             foreach (MovingPlatform platform in balloon._platforms)
-                if (platform != null && platform.Contains(position + moved))
-                    return position + moved;
+                if (platform != null && platform.Contains(shifted))
+                    return shifted;
         }
         return position;
     }

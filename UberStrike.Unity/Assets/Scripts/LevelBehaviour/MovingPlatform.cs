@@ -15,6 +15,14 @@ public class MovingPlatform : MonoBehaviour
     private Vector3 _lastPosition;
     private BoxCollider _box;
 
+    // The balloon this platform belongs to: the ride covers all of it (frame, envelope top).
+    public AirBalloon Owner { get; set; }
+
+    private bool OnBoard(Vector3 worldPosition)
+    {
+        return Contains(worldPosition) || (Owner != null && Owner.InRideZone(worldPosition));
+    }
+
     private void Awake()
     {
         _lastPosition = transform.position;
@@ -42,7 +50,7 @@ public class MovingPlatform : MonoBehaviour
     {
         // A jump inside the basket leaves the trigger but not the ride.
         if (c.tag == "Player" && GameState.LocalPlayer != null && GameState.LocalPlayer.MoveController.Platform == this
-            && !Contains(GameState.LocalPlayer.transform.position))
+            && !OnBoard(GameState.LocalPlayer.transform.position))
             GameState.LocalPlayer.MoveController.Platform = null;
     }
 
@@ -53,18 +61,20 @@ public class MovingPlatform : MonoBehaviour
 
         if (GameState.LocalPlayer == null) return;
         CharacterMoveController mover = GameState.LocalPlayer.MoveController;
-        bool onBoard = Contains(GameState.LocalPlayer.transform.position);
+        Transform player = GameState.LocalPlayer.transform;
 
-        // Board when standing in the basket. The trigger alone is not enough: on the
-        // orange balloon it sits too low for the player's capsule to touch it.
+        // Board when standing in the basket or anywhere else on the balloon (its frame,
+        // the top of the envelope). The trigger alone is not enough: on the orange
+        // balloon it sits too low for the player's capsule to touch it.
         if (mover.Platform != this)
         {
-            if (!onBoard || !mover.IsGrounded) return;
+            if (!mover.IsGrounded) return;
+            if (!Contains(player.position) && (Owner == null || !Owner.IsStandingOn(player))) return;
             mover.Platform = this;
         }
-        else if (!onBoard)
+        else if (!OnBoard(player.position))
         {
-            mover.Platform = null; // jumped off (over the fence)
+            mover.Platform = null; // jumped or fell off the balloon
             return;
         }
 
