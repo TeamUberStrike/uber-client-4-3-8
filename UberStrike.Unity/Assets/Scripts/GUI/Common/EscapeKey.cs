@@ -5,7 +5,7 @@ using UnityEngine;
 // 1. a popup with a Cancel button (Leaving Game, Quit, ...): Cancel
 // 2. an open panel (Options, Create Game, Help, Buy, ...): closed; Options like its OK button (settings saved).
 //    Login, sign-up and name change panels stay.
-// 3. in a match, paused: Continue at once (the first Esc still pauses, see LocalPlayer)
+// 3. in a match: Esc while playing asks "Leaving Game?" (Leave / Cancel, see LocalPlayer); paused: Continue at once
 // 4. menus: Play goes from the game list back to the region list, every other page back to Home.
 // A key being bound in Options, an open Options drop-down or a focused text field takes the Esc itself.
 public class EscapeKey : MonoBehaviour
@@ -83,6 +83,16 @@ public class EscapeKey : MonoBehaviour
                 MenuPageManager.Instance.LoadPage(PageType.Home);
                 break;
         }
+    }
+
+    // Esc while playing: the "Leaving Game" question (desktop). Leave goes to Home; Cancel, or Esc again, continues at once.
+    public static void AskLeaveGame()
+    {
+        if (ApplicationDataManager.IsMobile) return;
+        _lastFrame = Time.frameCount;   // this Esc is used up
+        PopupSystem.ShowMessage(LocalizedStrings.LeavingGame, LocalizedStrings.LeaveGameWarningMsg, PopupSystem.AlertType.OKCancel,
+            () => GameStateController.Instance.UnloadLevelAndLoadPage(PageType.Home), LocalizedStrings.LeaveCaps,
+            ContinueNow, LocalizedStrings.CancelCaps, PopupSystem.ActionType.Negative);
     }
 
     // Continue at once: the player can move and aim in the same frame (mouse locked, input on) while the side panel
