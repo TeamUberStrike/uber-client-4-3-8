@@ -1,0 +1,109 @@
+using UnityEngine;
+
+// Esc works like the Back / Cancel button of whatever is in front (desktop only: on Android, Esc is the system
+// Back button and keeps its own handling). One step per press, top first:
+// 1. a popup with a Cancel button (Leaving Game, Quit, ...): Cancel
+// 2. an open panel (Options, Create Game, Help, Buy, ...): closed; Options like its OK button (settings saved).
+//    Login, sign-up and name change panels stay.
+// 3. in a match, paused: Continue (same as the Continue button; the first Esc still pauses, see LocalPlayer)
+// 4. menus: Play goes from the game list back to the region list, every other page back to Home.
+// A key being bound in Options, an open Options drop-down or a focused text field takes the Esc itself.
+public class EscapeKey : MonoBehaviour
+{
+    private static EscapeKey _instance;
+    private static int _lastFrame = -1;
+
+    // Boots itself (like FpsOverlayHud): one DontDestroyOnLoad host for the session.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Bootstrap()
+    {
+        if (_instance != null) return;
+        GameObject go = new GameObject("EscapeKey");
+        DontDestroyOnLoad(go);
+        _instance = go.AddComponent<EscapeKey>();
+    }
+
+    // Menus (no match) only. In a match LocalPlayer calls Back() itself, so the Esc that pauses the game is not also
+    // the Esc that continues it.
+    private void Update()
+    {
+        if (GameState.HasCurrentGame || !Input.GetKeyDown(KeyCode.Escape)) return;
+        Back();
+    }
+
+    public static void Back()
+    {
+        if (ApplicationDataManager.IsMobile || _lastFrame == Time.frameCount) return;
+        _lastFrame = Time.frameCount;
+
+        if (InputManager.Instance.IsSettingKeymap || OptionsTheme.IsDropDownOpen) return;
+
+        if (PopupSystem.IsAnyPopupOpen)
+        {
+            BasePopupDialog popup = PopupSystem.CurrentPopup as BasePopupDialog;
+            if (popup != null) popup.CancelByEscape();
+            return;
+        }
+
+        if (PanelManager.IsAnyPanelOpen)
+        {
+            ClosePanel();
+            return;
+        }
+
+        if (GameState.HasCurrentGame)
+        {
+            PlayerStateMsgHud hud = PlayerStateMsgHud.Instance;
+            if (GameState.LocalPlayer != null && GameState.LocalPlayer.IsGamePaused && hud.ButtonEnabled &&
+                hud.ButtonCaption == LocalizedStrings.Continue && hud.OnButtonClicked != null)
+            {
+                hud.OnButtonClicked();
+            }
+            return;
+        }
+
+        // a focused text field (chat, search): the first Esc only leaves the field
+        if (GUIUtility.keyboardControl != 0)
+        {
+            GUIUtility.keyboardControl = 0;
+            return;
+        }
+
+        switch (MenuPageManager.GetCurrentPage())
+        {
+            case PageType.Play:
+                PlayPageGUI.Instance.BackByEscape();
+                break;
+            case PageType.Stats:
+            case PageType.Shop:
+            case PageType.Inbox:
+            case PageType.Clans:
+            case PageType.Training:
+            case PageType.Chat:
+                MenuPageManager.Instance.LoadPage(PageType.Home);
+                break;
+        }
+    }
+
+    private static void ClosePanel()
+    {
+        PanelManager panels = PanelManager.Instance;
+        if (panels.IsPanelOpen(PanelType.Options))
+        {
+            OptionsPanelGUI options = FindObjectOfType<OptionsPanelGUI>();
+            if (options != null) options.CloseByEscape();
+            return;
+        }
+
+        PanelType[] closable =
+        {
+            PanelType.CreateGame, PanelType.Help, PanelType.ReportPlayer, PanelType.Moderation, PanelType.BuyItem,
+            PanelType.ClanRequest, PanelType.FriendRequest, PanelType.SendMessage
+        };
+        foreach (PanelType panel in closable)
+        {
+            if (panels.IsPanelOpen(panel))
+                panels.ClosePanel(panel);
+        }
+    }
+}

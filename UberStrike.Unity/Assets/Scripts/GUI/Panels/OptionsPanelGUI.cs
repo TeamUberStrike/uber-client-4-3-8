@@ -1489,6 +1489,16 @@ public class OptionsPanelGUI : PanelGuiBase
         ApplicationDataManager.ApplicationOptions.VideoAntiAliasing = QualitySettings.antiAliasing;
     }
 
+    // Esc: like the OK button (settings saved, panel closed), but not while the "keep this resolution?" countdown or
+    // the water quality menu is up.
+    public void CloseByEscape()
+    {
+        if (_screenResChangeDelay > 0 || _showWaterModeMenu) return;
+
+        ApplicationDataManager.ApplicationOptions.SaveApplicationOptions();
+        PanelManager.Instance.ClosePanel(PanelType.Options);
+    }
+
     public override void Show()
     {
         base.Show();

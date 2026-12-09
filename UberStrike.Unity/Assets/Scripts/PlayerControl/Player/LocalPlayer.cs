@@ -105,9 +105,13 @@ public class LocalPlayer : MonoBehaviour
             if (!IsGamePaused)
             {
                 Pause();
+                if (GlobalUIRibbon.Exists) GlobalUIRibbon.Instance.Show();
             }
-
-            if (GlobalUIRibbon.Exists) GlobalUIRibbon.Instance.Show();
+            else
+            {
+                // paused: Esc works like Back / Cancel / Continue (see EscapeKey)
+                EscapeKey.Back();
+            }
         }
         //check all special key commands here
         else if (!InGameChatHud.Instance.CanInput)
