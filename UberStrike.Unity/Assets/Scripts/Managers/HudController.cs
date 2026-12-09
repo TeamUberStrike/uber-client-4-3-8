@@ -55,7 +55,8 @@ public class HudController : MonoSingleton<HudController>
         {
             HpApHud.Instance.Draw();
         }
-        if (IsDrawFlagEnabled(HudDrawFlags.Ammo))
+        // Instakill: unlimited ammo, so no ammo counter (switched off in UpdateHudVisibilityByFlag too)
+        if (IsDrawFlagEnabled(HudDrawFlags.Ammo) && !Instakill.IsActive)
         {
             AmmoHud.Instance.Draw();
             TemporaryWeaponHud.Instance.Draw();
@@ -83,7 +84,20 @@ public class HudController : MonoSingleton<HudController>
         }
         if (IsDrawFlagEnabled(HudDrawFlags.InGameHelp))
         {
-            InGameHelpHud.Instance.Draw();
+            // Instakill: while dead the lance picker instead of the key hints, so the next life's lance can be
+            // picked right away (an open side panel shows the picker itself).
+            if (Instakill.IsActive)
+            {
+                if (!SceneGuiController.IsPanelOpen)
+                {
+                    if (_instakillPicker == null) _instakillPicker = new InstakillPickerGUI();
+                    _instakillPicker.Draw();
+                }
+            }
+            else
+            {
+                InGameHelpHud.Instance.Draw();
+            }
         }
 
         // all the temporary messages
@@ -115,7 +129,10 @@ public class HudController : MonoSingleton<HudController>
 
         if (IsDrawFlagEnabled(HudDrawFlags.InGameHelp))
         {
-            InGameHelpHud.Instance.Update();
+            if (Instakill.IsActive)
+                InstakillWeaponRenders.EnsureRendered();
+            else
+                InGameHelpHud.Instance.Update();
         }
         if (IsDrawFlagEnabled(HudDrawFlags.InGameChat))
         {
@@ -125,17 +142,19 @@ public class HudController : MonoSingleton<HudController>
         HudUtil.Instance.Update();
     }
 
+    private InstakillPickerGUI _instakillPicker;
+
     private void UpdateHudVisibilityByFlag()
     {
         HpApHud.Instance.Enabled = enabled && IsDrawFlagEnabled(HudDrawFlags.HealthArmor);
-        AmmoHud.Instance.Enabled = enabled && IsDrawFlagEnabled(HudDrawFlags.Ammo);
+        AmmoHud.Instance.Enabled = enabled && IsDrawFlagEnabled(HudDrawFlags.Ammo) && !Instakill.IsActive;
         XpPtsHud.Instance.Enabled = enabled && IsDrawFlagEnabled(HudDrawFlags.XpPoints);
         WeaponsHud.Instance.SetEnabled(enabled && IsDrawFlagEnabled(HudDrawFlags.Weapons));
         EventStreamHud.Instance.Enabled = enabled && IsDrawFlagEnabled(HudDrawFlags.EventStream);
         MatchStatusHud.Instance.IsScoreEnabled = enabled && IsDrawFlagEnabled(HudDrawFlags.Score);
         MatchStatusHud.Instance.IsClockEnabled = enabled && IsDrawFlagEnabled(HudDrawFlags.RoundTime);
         MatchStatusHud.Instance.IsRemainingKillEnabled = enabled && IsDrawFlagEnabled(HudDrawFlags.RemainingKill);
-        InGameHelpHud.Instance.Enabled = enabled && IsDrawFlagEnabled(HudDrawFlags.InGameHelp);
+        InGameHelpHud.Instance.Enabled = enabled && IsDrawFlagEnabled(HudDrawFlags.InGameHelp) && !Instakill.IsActive;
         ReticleHud.Instance.Enabled = enabled && IsDrawFlagEnabled(HudDrawFlags.Reticle);
         InGameChatHud.Instance.Enabled = enabled && IsDrawFlagEnabled(HudDrawFlags.InGameChat);
 
