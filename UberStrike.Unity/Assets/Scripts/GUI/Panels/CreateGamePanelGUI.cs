@@ -447,7 +447,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                     {
                         _headOnlyGrenades = false;
                         GUI.enabled = false;
-                        GUI.color = new Color(1f, 1f, 1f, 0.4f);
+                        GUI.color = new Color(1f, 1f, 1f, 0.75f);
                     }
                     bool grenades = OptionToggle(new Rect(OFFSET + 130, optionY, 130, 20),
                         _headOnlyGrenades,
