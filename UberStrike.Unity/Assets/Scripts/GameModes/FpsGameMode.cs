@@ -67,6 +67,15 @@ public abstract class FpsGameMode : ClientGameMode
         return data != null && (data.GameModifierFlags & (int)CompetitiveFlag) != 0;
     }
 
+    // "Full House" (Team Deathmatch): nobody can move or shoot until every slot of the room is
+    // taken, then a 5-4-3-2-1 countdown starts the fight (see FullHouse).
+    public const GameFlags.GAME_FLAGS FullHouseFlag = (GameFlags.GAME_FLAGS)0x40;
+
+    public static bool IsFullHouse(GameMetaData data)
+    {
+        return data != null && (data.GameModifierFlags & (int)FullHouseFlag) != 0;
+    }
+
     public static string GetGameFlagText(GameMetaData data)
     {
         string str = string.Empty;
@@ -84,6 +93,8 @@ public abstract class FpsGameMode : ClientGameMode
 
         if (IsCompetitive(data))
             str = string.IsNullOrEmpty(str) ? "Competitive" : str + ", Competitive";
+        if (IsFullHouse(data))
+            str = string.IsNullOrEmpty(str) ? "Full House" : str + ", Full House";
 
         return str;
     }

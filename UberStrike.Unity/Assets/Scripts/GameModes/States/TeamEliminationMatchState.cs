@@ -43,6 +43,7 @@ class TeamEliminationMatchState : IState
         CmuneEventHandler.AddListener<OnChangeTeamFailEvent>(TeamGameModeUtil.OnChangeTeamFail);
         CmuneEventHandler.AddListener<OnPlayerChangeTeamEvent>(OnPlayerChangeTeam);
 
+        FullHouse.Reset();
         _stateMachine.SetState((int)GameStateId.PregameLoadout);
     }
 
@@ -62,6 +63,7 @@ class TeamEliminationMatchState : IState
         CmuneEventHandler.RemoveListener<OnChangeTeamFailEvent>(TeamGameModeUtil.OnChangeTeamFail);
         CmuneEventHandler.RemoveListener<OnPlayerChangeTeamEvent>(OnPlayerChangeTeam);
 
+        FullHouse.Reset();
         GameModeUtil.OnExitGameMode();
         _teamEliminationMatchGameMode = null;
     }
@@ -80,6 +82,7 @@ class TeamEliminationMatchState : IState
         {
             _ingameCountdown.Stop();
         }
+        FullHouse.UpdateElimination(_teamEliminationMatchGameMode);
         _stateMachine.Update();
     }
 
@@ -140,6 +143,7 @@ class TeamEliminationMatchState : IState
 
     private void OnGraceTimeCountdown(OnGraceTimeCountdownEvent ev)
     {
+        FullHouse.OnEliminationGrace();
         _stateMachine.SetState((int)GameStateId.GraceCountdown);
     }
 
@@ -147,6 +151,7 @@ class TeamEliminationMatchState : IState
     {
         QuickItemController.Instance.Restriction.RenewRoundUses();
         HudUtil.Instance.ClearAllFeedbackHud();
+        FullHouse.OnEliminationRoundStart();
 
         _ingameCountdown.EndTime = ev.RoundEndServerTicks;
         if (PlayerSpectatorControl.Instance.IsEnabled)
