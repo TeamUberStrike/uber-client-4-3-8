@@ -70,6 +70,8 @@ public class ApplicationOptions
     public float AudioEffectsVolume = 0.7f;
     public float AudioMusicVolume = 0.3f;
     public float AudioMasterVolume = 0.5f;
+    // Menu music: false = UberStrike 4.3 (SeletronRadio), true = Steam (4.7.1 home scene music).
+    public bool AudioSteamMenuMusic = false;
 
     public void Initialize()
     {
@@ -161,6 +163,7 @@ public class ApplicationOptions
         AudioEffectsVolume = CmunePrefs.ReadKey(CmunePrefs.Key.Options_AudioEffectsVolume, 0.7f);
         AudioMusicVolume = CmunePrefs.ReadKey(CmunePrefs.Key.Options_AudioMusicVolume, 0.3f);
         AudioMasterVolume = CmunePrefs.ReadKey(CmunePrefs.Key.Options_AudioMasterVolume, 0.5f);
+        AudioSteamMenuMusic = CmunePrefs.ReadKey(CmunePrefs.Key.Options_AudioSteamMenuMusic, false);
 
         if (isReset) SaveApplicationOptions();
     }
@@ -215,5 +218,6 @@ public class ApplicationOptions
         CmunePrefs.WriteKey(CmunePrefs.Key.Options_AudioEffectsVolume, AudioEffectsVolume);
         CmunePrefs.WriteKey(CmunePrefs.Key.Options_AudioMusicVolume, AudioMusicVolume);
         CmunePrefs.WriteKey(CmunePrefs.Key.Options_AudioMasterVolume, AudioMasterVolume);
+        CmunePrefs.WriteKey(CmunePrefs.Key.Options_AudioSteamMenuMusic, AudioSteamMenuMusic);
     }
 }

@@ -578,14 +578,16 @@ public class OptionsPanelGUI : PanelGuiBase
 
     private void DoAudioGroup()
     {
-        float height = 130;
+        // One more row than 4.3.8: the menu music choice.
+        float groupHeight = 160;
+        float height = groupHeight + 20;
         float width = (_rect.height - 55 - 46) < height ? _rect.width - 65 : _rect.width - 50;
         _scrollControls = GUITools.BeginScrollView(new Rect(1, 1, _rect.width - 33, _rect.height - 55 - 46), _scrollControls, new Rect(0, 0, _rect.width - 50, height));
         {
-            DrawGroupControl(new Rect(GroupMarginX, 20, width, 130), LocalizedStrings.Volume, BlueStonez.label_group_interparkbold_18pt);
-            GUI.BeginGroup(new Rect(GroupMarginX, 20, width, 130));
+            DrawGroupControl(new Rect(GroupMarginX, 20, width, groupHeight), LocalizedStrings.Volume, BlueStonez.label_group_interparkbold_18pt);
+            GUI.BeginGroup(new Rect(GroupMarginX, 20, width, groupHeight));
             {
-                ApplicationDataManager.ApplicationOptions.AudioEnabled = !GUI.Toggle(new Rect(15, 105, 100, 30), !ApplicationDataManager.ApplicationOptions.AudioEnabled, LocalizedStrings.Mute, BlueStonez.toggle);
+                ApplicationDataManager.ApplicationOptions.AudioEnabled = !GUI.Toggle(new Rect(15, 135, 100, 30), !ApplicationDataManager.ApplicationOptions.AudioEnabled, LocalizedStrings.Mute, BlueStonez.toggle);
                 if (GUI.changed)
                 {
                     GUI.changed = false;
@@ -625,11 +627,30 @@ public class OptionsPanelGUI : PanelGuiBase
                 }
                 GUI.Label(new Rect(320, 70, 100, 30), (ApplicationDataManager.ApplicationOptions.AudioEffectsVolume * 100).ToString("f0") + " %", BlueStonez.label_interparkbold_11pt_left);
 
+                DoMenuMusicChoice(100);
+
                 GUITools.PopGUIState();
             }
             GUI.EndGroup();
         }
         GUITools.EndScrollView();
+    }
+
+    // Menu music: UberStrike 4.3 or Steam. Saved right away, so it is kept after a restart.
+    private void DoMenuMusicChoice(float y)
+    {
+        ApplicationOptions options = ApplicationDataManager.ApplicationOptions;
+        GUI.Label(new Rect(15, y, 100, 30), "Menu Music:", BlueStonez.label_interparkbold_11pt_left);
+        bool steam = options.AudioSteamMenuMusic;
+        if (GUI.Toggle(new Rect(115, y + 3, 120, 30), !steam, "UberStrike 4.3", BlueStonez.toggle) && steam) steam = false;
+        if (GUI.Toggle(new Rect(245, y + 3, 120, 30), steam, "Steam", BlueStonez.toggle) && !steam) steam = true;
+        GUI.changed = false;
+        if (steam == options.AudioSteamMenuMusic) return;
+
+        options.AudioSteamMenuMusic = steam;
+        CmunePrefs.WriteKey(CmunePrefs.Key.Options_AudioSteamMenuMusic, steam);
+        PlayerPrefs.Save();
+        BackgroundMusicPlayer.Instance.UpdateTrack();
     }
 
     private void DoControlsGroup()
