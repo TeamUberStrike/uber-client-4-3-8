@@ -45,6 +45,8 @@ public class ApplicationOptions
     // Gameplay
     public bool GameplayAutoPickupEnabled = true;
     public bool GameplayAutoEquipEnabled = false;
+    // Old 4.3 look for the Options and Create Game panels.
+    public bool LegacyHud = false;
 
     // Camera
     public float CameraFovMax = 65;
@@ -157,6 +159,7 @@ public class ApplicationOptions
         // Gameplay
         GameplayAutoPickupEnabled = CmunePrefs.ReadKey(CmunePrefs.Key.Options_GameplayAutoPickupEnabled, true);
         GameplayAutoEquipEnabled = CmunePrefs.ReadKey(CmunePrefs.Key.Options_GameplayAutoEquipEnabled, false);
+        LegacyHud = CmunePrefs.ReadKey(CmunePrefs.Key.Options_LegacyHud, false);
 
         // Audio
         AudioEnabled = CmunePrefs.ReadKey(CmunePrefs.Key.Options_AudioEnabled, true);
@@ -212,6 +215,7 @@ public class ApplicationOptions
         // Gameplay
         CmunePrefs.WriteKey(CmunePrefs.Key.Options_GameplayAutoPickupEnabled, GameplayAutoPickupEnabled);
         CmunePrefs.WriteKey(CmunePrefs.Key.Options_GameplayAutoEquipEnabled, GameplayAutoEquipEnabled);
+        CmunePrefs.WriteKey(CmunePrefs.Key.Options_LegacyHud, LegacyHud);
 
         // Audio
         CmunePrefs.WriteKey(CmunePrefs.Key.Options_AudioEnabled, AudioEnabled);
