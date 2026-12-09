@@ -5,7 +5,7 @@ using UnityEngine;
 // 1. a popup with a Cancel button (Leaving Game, Quit, ...): Cancel
 // 2. an open panel (Options, Create Game, Help, Buy, ...): closed; Options like its OK button (settings saved).
 //    Login, sign-up and name change panels stay.
-// 3. in a match, paused: Continue (same as the Continue button; the first Esc still pauses, see LocalPlayer)
+// 3. in a match, paused: Continue at once (the first Esc still pauses, see LocalPlayer)
 // 4. menus: Play goes from the game list back to the region list, every other page back to Home.
 // A key being bound in Options, an open Options drop-down or a focused text field takes the Esc itself.
 public class EscapeKey : MonoBehaviour
@@ -55,9 +55,9 @@ public class EscapeKey : MonoBehaviour
         {
             PlayerStateMsgHud hud = PlayerStateMsgHud.Instance;
             if (GameState.LocalPlayer != null && GameState.LocalPlayer.IsGamePaused && hud.ButtonEnabled &&
-                hud.ButtonCaption == LocalizedStrings.Continue && hud.OnButtonClicked != null)
+                hud.ButtonCaption == LocalizedStrings.Continue)
             {
-                hud.OnButtonClicked();
+                ContinueNow();
             }
             return;
         }
@@ -83,6 +83,16 @@ public class EscapeKey : MonoBehaviour
                 MenuPageManager.Instance.LoadPage(PageType.Home);
                 break;
         }
+    }
+
+    // Continue at once: the player can move and aim in the same frame (mouse locked, input on) while the side panel
+    // slides out. The on-screen Continue button waits for the slide (0.3 s), so its own click cannot fire a shot.
+    private static void ContinueNow()
+    {
+        GUIUtility.keyboardControl = 0;   // the chat field lets go of the keyboard
+        if (!SceneGuiController.ClosePanel(null))
+            GamePageManager.Instance.UnloadCurrentPage();
+        GameState.LocalPlayer.UnPausePlayer();
     }
 
     private static void ClosePanel()
