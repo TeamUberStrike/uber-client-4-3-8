@@ -91,6 +91,16 @@ public class Reticle
 
     public void Draw(Rect position)
     {
+        Draw(position, false);
+    }
+
+    /// <summary>
+    /// <paramref name="keepMatrix"/>: put GUI.matrix back as it was (for drawing inside a scaled panel, e.g. the
+    /// crosshair preview in the options) instead of resetting it to identity like the in-game HUD always did.
+    /// </summary>
+    public void Draw(Rect position, bool keepMatrix)
+    {
+        Matrix4x4 reset = keepMatrix ? GUI.matrix : Matrix4x4.identity;
         Vector2 center = new Vector2(position.x + position.width * 0.5f, position.y + position.height * 0.5f);
 
         // rotate
@@ -99,7 +109,7 @@ public class Reticle
             GUIUtility.RotateAroundPivot(_currentAngle, center);
             GUI.DrawTexture(position, _texRotate);
             //GUIUtility.RotateAroundPivot(-_currentAngle, center);
-            GUI.matrix = Matrix4x4.identity;
+            GUI.matrix = reset;
         }
 
         // scale
@@ -108,7 +118,7 @@ public class Reticle
             GUIUtility.ScaleAroundPivot(new Vector2(_currentInnerRatio, _currentInnerRatio), center);
             GUI.DrawTexture(position, _texScale1);
             //GUIUtility.ScaleAroundPivot(new Vector2(1 / _currentInnerRatio, 1 / _currentInnerRatio), center);
-            GUI.matrix = Matrix4x4.identity;
+            GUI.matrix = reset;
         }
 
         if (_texScale2)
@@ -116,7 +126,7 @@ public class Reticle
             GUIUtility.ScaleAroundPivot(new Vector2(_currentOutterRatio, _currentOutterRatio), center);
             GUI.DrawTexture(position, _texScale2);
             //GUIUtility.ScaleAroundPivot(new Vector2(1 / _currentOutterRatio, 1 / _currentOutterRatio), center);
-            GUI.matrix = Matrix4x4.identity;
+            GUI.matrix = reset;
         }
 
         // translate
@@ -136,7 +146,7 @@ public class Reticle
             GUI.DrawTexture(position, _texTranslate);
             GUIUtility.RotateAroundPivot(-90, center);
 
-            GUI.matrix = Matrix4x4.identity;
+            GUI.matrix = reset;
         }
     }
 

@@ -28,6 +28,9 @@ public static class CrispMenuFonts
         public Font Slot;
         public Font Source;
         public Font Crisp;
+        // Copies for other scales (see For), by scale * 100; cleared when the glyph atlas is rebuilt.
+        public Dictionary<int, Font> ByScale;
+        public int ByScaleGeneration;
     }
 
     // Original menu font -> entry, and any crisp copy (current or older) -> its original.
@@ -41,6 +44,7 @@ public static class CrispMenuFonts
     private static float _nextScan;
     private static bool _rebuilt;
     private static bool _hooked;
+    private static int _generation;
 
     /// <summary>Called from MobileMenuScale.Begin with the current menu scale. Cheap when nothing changed.</summary>
     public static void Ensure(float scale)
@@ -102,6 +106,62 @@ public static class CrispMenuFonts
         }
         _built = scale;
     }
+
+    /// <summary>
+    /// A sharp copy of a menu font for drawing at <paramref name="scale"/> (independent of the menu scale), for panels
+    /// with their own scale. Returns the original font when there is nothing to do. Call it every frame: the copy is
+    /// replaced when the shared glyph atlas is rebuilt (the old copy would then show the wrong glyphs).
+    /// </summary>
+    public static Font For(Font font, float scale)
+    {
+        if (font == null) return null;
+        Font original = OriginalOf(font);
+        Entry entry;
+        if (scale < 1.01f || !_entries.TryGetValue(original, out entry) || entry.Original == null) return original;
+        if (entry.ByScale == null || entry.ByScaleGeneration != _generation)
+        {
+            entry.ByScale = new Dictionary<int, Font>();
+            entry.ByScaleGeneration = _generation;
+        }
+        int key = Mathf.RoundToInt(scale * 100f);
+        Font crisp;
+        if (entry.ByScale.TryGetValue(key, out crisp) && crisp != null) return crisp;
+
+        if (!_hooked)
+        {
+            _hooked = true;
+            Font.textureRebuilt += OnTextureRebuilt;
+        }
+        if (entry.Source == null) entry.Source = entry.Original.name.Contains("Medium") ? LoadMedium() : LoadBold();
+        if (entry.Source == null) return original;
+        float s = key / 100f;
+        for (int tries = 0; tries < 4; tries++)
+        {
+            int before = _generation;
+            entry.Source.RequestCharactersInTexture(Characters(entry), Size(entry, s), FontStyle.Normal);
+            if (_generation == before) break;
+        }
+        // A rebuild while requesting outdated the other copies; this one is made after the glyphs settled.
+        if (entry.ByScaleGeneration != _generation)
+        {
+            entry.ByScale = new Dictionary<int, Font>();
+            entry.ByScaleGeneration = _generation;
+        }
+        crisp = MakeCrisp(entry, s);
+        _originalOf[crisp] = entry.Original;
+        entry.ByScale[key] = crisp;
+        return crisp;
+    }
+
+    /// <summary>The original menu font behind a sharp copy (or the font itself).</summary>
+    public static Font OriginalOf(Font font)
+    {
+        Font original;
+        return font != null && _originalOf.TryGetValue(font, out original) ? original : font;
+    }
+
+    /// <summary>Counts glyph atlas rebuilds; a change means copies made before it are outdated.</summary>
+    public static int Generation { get { return _generation; } }
 
     private static Font MakeCrisp(Entry entry, float scale)
     {
@@ -177,6 +237,7 @@ public static class CrispMenuFonts
     {
         if (font != _bold && font != _medium) return;
         _rebuilt = true;
+        _generation++;
         // Glyphs moved: rebuild the copies on the next Ensure (Build itself reads positions only after
         // its requests settle).
         _built = -1f;
