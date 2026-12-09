@@ -48,6 +48,8 @@ public class ApplicationOptions
     // Gameplay
     public bool GameplayAutoPickupEnabled = true;
     public bool GameplayAutoEquipEnabled = false;
+    // Old 4.3 look for the Options and Create Game panels.
+    public bool LegacyHud = false;
 
     // Camera
     public float CameraFovMax = 65;
@@ -76,6 +78,8 @@ public class ApplicationOptions
     // One slider for the sounds placed in the map (ambience, jump pads, doors) and the
     // spin-up/run-down of spinning guns.
     public float AudioWorldVolume = 1f;
+    // Menu music: false = UberStrike 4.3 (SeletronRadio), true = Steam (4.7.1 home scene music).
+    public bool AudioSteamMenuMusic = false;
 
     public void Initialize()
     {
@@ -163,6 +167,7 @@ public class ApplicationOptions
         // Gameplay
         GameplayAutoPickupEnabled = CmunePrefs.ReadKey(CmunePrefs.Key.Options_GameplayAutoPickupEnabled, true);
         GameplayAutoEquipEnabled = CmunePrefs.ReadKey(CmunePrefs.Key.Options_GameplayAutoEquipEnabled, false);
+        LegacyHud = CmunePrefs.ReadKey(CmunePrefs.Key.Options_LegacyHud, false);
 
         // Audio
         AudioEnabled = CmunePrefs.ReadKey(CmunePrefs.Key.Options_AudioEnabled, true);
@@ -170,6 +175,7 @@ public class ApplicationOptions
         AudioMusicVolume = CmunePrefs.ReadKey(CmunePrefs.Key.Options_AudioMusicVolume, 0.3f);
         AudioMasterVolume = CmunePrefs.ReadKey(CmunePrefs.Key.Options_AudioMasterVolume, 0.5f);
         AudioWorldVolume = CmunePrefs.ReadKey(CmunePrefs.Key.Options_AudioWorldVolume, 1f);
+        AudioSteamMenuMusic = CmunePrefs.ReadKey(CmunePrefs.Key.Options_AudioSteamMenuMusic, false);
 
         if (isReset) SaveApplicationOptions();
     }
@@ -220,6 +226,7 @@ public class ApplicationOptions
         // Gameplay
         CmunePrefs.WriteKey(CmunePrefs.Key.Options_GameplayAutoPickupEnabled, GameplayAutoPickupEnabled);
         CmunePrefs.WriteKey(CmunePrefs.Key.Options_GameplayAutoEquipEnabled, GameplayAutoEquipEnabled);
+        CmunePrefs.WriteKey(CmunePrefs.Key.Options_LegacyHud, LegacyHud);
 
         // Audio
         CmunePrefs.WriteKey(CmunePrefs.Key.Options_AudioEnabled, AudioEnabled);
@@ -227,5 +234,6 @@ public class ApplicationOptions
         CmunePrefs.WriteKey(CmunePrefs.Key.Options_AudioMusicVolume, AudioMusicVolume);
         CmunePrefs.WriteKey(CmunePrefs.Key.Options_AudioMasterVolume, AudioMasterVolume);
         CmunePrefs.WriteKey(CmunePrefs.Key.Options_AudioWorldVolume, AudioWorldVolume);
+        CmunePrefs.WriteKey(CmunePrefs.Key.Options_AudioSteamMenuMusic, AudioSteamMenuMusic);
     }
 }

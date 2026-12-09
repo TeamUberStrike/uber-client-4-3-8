@@ -247,7 +247,8 @@ public enum SoundEffectType
     UIMysteryBoxMusic,
     UIMysteryBoxWin,
 
-    BGMSeletronRadio
+    BGMSeletronRadio,
+    BGMSteamHome
 }
 
 /// <summary>

@@ -58,7 +58,7 @@ public class ReticleHud : Singleton<ReticleHud>
         {
             if (_reticle.Secondary != null)
             {
-                _reticle.Secondary.Draw(new Rect((Screen.width - 64) * 0.5f, (Screen.height - 64) * 0.5f, 64, 64));
+                DrawReticle(_reticle.Secondary);
             }
             else if (!WeaponFeedbackManager.Instance.IsIronSighted)
             {
@@ -93,22 +93,47 @@ public class ReticleHud : Singleton<ReticleHud>
                 // overlay is intentional — you don't want a big scope overlay
                 // on a weapon that already renders iron sights in the model —
                 // but "no overlay" shouldn't also mean "no crosshair".
-                _reticle.Primary.Draw(new Rect((Screen.width - 64) * 0.5f, (Screen.height - 64) * 0.5f, 64, 64));
+                DrawReticle(_reticle.Primary);
             }
         }
         else
         {
             if (_reticle.Primary != null)
             {
-                _reticle.Primary.Draw(new Rect((Screen.width - 64) * 0.5f, (Screen.height - 64) * 0.5f, 64, 64));
+                DrawReticle(_reticle.Primary);
             }
         }
 
         GUI.color = Color.white;
     }
 
+    // The weapon's legacy UberStrike reticle, or the player's custom crosshair (Options > Crosshair).
+    private void DrawReticle(Reticle reticle)
+    {
+        CrosshairSettings settings = CrosshairSettings.Current;
+        // The custom crosshair is used for every weapon (shotguns too); the legacy switch brings back all the old reticles.
+        if (settings.Legacy)
+        {
+            reticle.Draw(new Rect((Screen.width - 64) * 0.5f, (Screen.height - 64) * 0.5f, 64, 64));
+            return;
+        }
+
+        // Same hit feedback as the legacy reticle: green on a teammate, red after hitting an enemy.
+        Color? hitColor = null;
+        if (settings.HitColors && _curState == ReticleState.Friend)
+            hitColor = Color.green;
+        else if (settings.HitColors && _isDisplayingEnemyReticle)
+            hitColor = Color.red;
+
+        Color prev = GUI.color;
+        GUI.color = Color.white;
+        CustomCrosshair.DrawOnScreen(settings, hitColor);
+        GUI.color = prev;
+    }
+
     public void Update()
     {
+        CustomCrosshair.Update();
         if (_isDisplayingEnemyReticle && Time.time > _enemyReticleHideTime)
         {
             _isDisplayingEnemyReticle = false;
@@ -124,6 +149,7 @@ public class ReticleHud : Singleton<ReticleHud>
         if (reticle != null)
         {
             reticle.Trigger();
+            CustomCrosshair.Trigger();
         }
         else
         {
