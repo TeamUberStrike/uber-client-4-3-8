@@ -16,6 +16,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
         _dmDescMsg = LocalizedStrings.DMModeDescriptionMsg;
         _tdmDescMsg = LocalizedStrings.TDMModeDescriptionMsg;
         _elmDescMsg = LocalizedStrings.ELMModeDescriptionMsg;
+        _instakillDescMsg = "One hit kills. Grab your Lance and prove you're the legendary aimking, just like the OG Quake days.";
 
         _modeSelection.Add(GameModeType.TeamDeathMatch, new GUIContent(LocalizedStrings.TeamDeathMatch));
         _modeSelection.Add(GameModeType.EliminationMode, new GUIContent(LocalizedStrings.TeamElimination));
@@ -165,6 +166,11 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
     {
         _mapSelected = map;
 
+        // Instakill stays selected when the new map has its room mode.
+        if (_instakill && _mapSelected.IsGameModeSupported(InstakillRoomMode))
+            return;
+        _instakill = false;
+
         // update GameMode restriction per map
         foreach (GameModeType mode in _modeSelection.Items)
         {
@@ -224,10 +230,11 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 GUI.enabled = false;
             }
 
-            if (GUI.Toggle(new Rect(0, i * 20, rect.width, 20), (i == _modeSelection.Index), _modeSelection.GuiContent[i], BlueStonez.tab_medium))
+            if (GUI.Toggle(new Rect(0, i * 20, rect.width, 20), (i == _modeSelection.Index && !_instakill), _modeSelection.GuiContent[i], BlueStonez.tab_medium))
             {
-                if (_modeSelection.Index != i)
+                if (_modeSelection.Index != i || _instakill)
                 {
+                    _instakill = false;
                     _modeSelection.SetIndex(i);
 
                     if (GUI.changed)
@@ -240,7 +247,36 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
             GUI.enabled = true;
             GUITools.PopGUIState();
         }
+
+        // Instakill: its own mode tab; the room is a Deathmatch (or Team Deathmatch) with the Instakill flag.
+        GUITools.PushGUIState();
+        if (_mapSelected != null && !_mapSelected.IsGameModeSupported(InstakillRoomMode))
+            GUI.enabled = false;
+
+        if (GUI.Toggle(new Rect(0, _modeSelection.Items.Length * 20, rect.width, 20), _instakill, new GUIContent(GameModes.InstakillName), BlueStonez.tab_medium))
+        {
+            if (!_instakill)
+            {
+                _instakill = true;
+                _modeSelection.Select(InstakillRoomMode);
+
+                if (GUI.changed)
+                {
+                    GUI.changed = false;
+                    SfxManager.Play2dAudioClip(SoundEffectType.UICreateGame);
+                }
+            }
+        }
+        GUI.enabled = true;
+        GUITools.PopGUIState();
+
         GUI.EndGroup();
+    }
+
+    // The room mode of an Instakill game: Deathmatch, or Team Deathmatch with the "Team Deathmatch" option.
+    private GameModeType InstakillRoomMode
+    {
+        get { return _instakillTeams ? GameModeType.TeamDeathMatch : GameModeType.DeathMatch; }
     }
 
     private void DrawGameDescription(Rect rect)
@@ -259,6 +295,9 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 modeDesc = _elmDescMsg;
                 break;
         }
+
+        if (_instakill)
+            modeDesc = _instakillDescMsg;
 
         GUI.BeginGroup(rect);
 
@@ -350,6 +389,48 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 GUI.Label(new Rect(120, 135, 33, 20), Mathf.RoundToInt(settings.KillsCurrent).ToString(), BlueStonez.label_dropdown);
                 settings.KillsCurrent = (int)GUI.HorizontalSlider(new Rect(160, 77 + 62, _sliderWidth, 20), settings.KillsCurrent, settings.KillsMin, settings.KillsMax);
 
+                /* Competitive: suicides score for the enemy team (Team Deathmatch only) */
+                int optionY = 172;
+
+                /* Instakill: Deathmatch, or Team Deathmatch when ticked */
+                if (_instakill)
+                {
+                    bool teams = OptionToggle(new Rect(OFFSET, optionY, 260, 20),
+                        _instakillTeams,
+                        new GUIContent(" Team Deathmatch", "Play Instakill in two teams instead of everyone against everyone."));
+                    if (teams != _instakillTeams && _mapSelected.IsGameModeSupported(teams ? GameModeType.TeamDeathMatch : GameModeType.DeathMatch))
+                    {
+                        _instakillTeams = teams;
+                        _modeSelection.Select(InstakillRoomMode);
+                    }
+                    optionY += 22;
+                }
+
+                if (CanBeCompetitive)
+                {
+                    _competitive = OptionToggle(new Rect(OFFSET, optionY, 260, 20),
+                        _competitive,
+                        new GUIContent(" Competitive", "A suicide or a fall off the map gives the enemy team a point."));
+                    optionY += 22;
+                }
+
+                /* Full House: the match waits until the room is full, then counts down 5..1 */
+                if (CanBeFullHouse)
+                {
+                    _fullHouse = OptionToggle(new Rect(OFFSET, optionY, 260, 20),
+                        _fullHouse,
+                        new GUIContent(" Full House", "Nobody can move or shoot until every player has joined."));
+                    optionY += 22;
+                }
+
+                /* Head only: only headshots do damage, snipers only */
+                if (CanBeHeadOnly)
+                {
+                    _headOnly = OptionToggle(new Rect(OFFSET, optionY, 260, 20),
+                        _headOnly,
+                        new GUIContent(" Head Only", "Only headshots do damage. Only the sniper rifles of your loadout can be used, plus free spring grenades."));
+                }
+
                 //ToggleGameFlag(GameFlags.GAME_FLAGS.LowGravity, 206, LocalizedStrings.LowGravity);
                 //ToggleGameFlag(GameFlags.GAME_FLAGS.Instakill, 226, LocalizedStrings.Instakill);
                 //ToggleGameFlag(GameFlags.GAME_FLAGS.NinjaArena, 246, LocalizedStrings.NinjaArena);
@@ -362,6 +443,61 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
         {
             GUI.Label(rect, "Unsupported Game Mode!", BlueStonez.label_interparkbold_18pt);
         }
+    }
+
+    // Competitive is a team-score rule, so only Team Deathmatch (Elimination counts rounds).
+    private bool CanBeCompetitive
+    {
+        get { return _modeSelection.Current == GameModeType.TeamDeathMatch && !_instakill; }
+    }
+
+    // Full House: the team modes (Team Deathmatch and Team Elimination) and Instakill.
+    private bool CanBeFullHouse
+    {
+        get { return _instakill || _modeSelection.Current == GameModeType.TeamDeathMatch || _modeSelection.Current == GameModeType.EliminationMode; }
+    }
+
+    // Head only: Deathmatch, Team Deathmatch and Team Elimination (not Instakill).
+    private bool CanBeHeadOnly
+    {
+        get
+        {
+            return !_instakill && (_modeSelection.Current == GameModeType.DeathMatch ||
+                _modeSelection.Current == GameModeType.TeamDeathMatch || _modeSelection.Current == GameModeType.EliminationMode);
+        }
+    }
+
+    // The flags sent with a new game: the arena flag plus Instakill, Competitive (TDM), Full House (TDM, Elimination,
+    // Instakill) and Head only (DM, TDM, Elimination).
+    private GameFlags.GAME_FLAGS SelectedFlags
+    {
+        get
+        {
+            GameFlags.GAME_FLAGS flags = _gameFlags;
+            if (_instakill)
+                flags |= GameFlags.GAME_FLAGS.Instakill;
+            if (_competitive && CanBeCompetitive)
+                flags |= FpsGameMode.CompetitiveFlag;
+            if (_fullHouse && CanBeFullHouse)
+                flags |= FpsGameMode.FullHouseFlag;
+            if (_headOnly && CanBeHeadOnly)
+                flags |= FpsGameMode.HeadOnlyFlag;
+            return flags;
+        }
+    }
+
+    // A game option checkbox: only the box of the toggle style, with the text as a plain label next to it
+    // (the full style stretches a grey bar behind the text). Clicking the text toggles too.
+    private static bool OptionToggle(Rect rect, bool value, GUIContent content)
+    {
+        string tooltip = content.tooltip;
+        value = GUI.Toggle(new Rect(rect.x, rect.y, 17, 17), value, new GUIContent(string.Empty, tooltip), BlueStonez.toggle);
+        GUIContent text = new GUIContent(content.text.Trim(), tooltip);
+        GUIStyle style = BlueStonez.label_interparkbold_11pt_left;
+        Rect label = new Rect(rect.x + 23, rect.y, Mathf.Min(rect.width - 23, style.CalcSize(text).x + 4), 17);
+        GUI.Label(label, text, style);
+        if (GUI.Button(label, GUIContent.none, GUIStyle.none)) value = !value;
+        return value;
     }
 
     private void ToggleGameFlag(GameFlags.GAME_FLAGS flag, int y, string content)
@@ -421,7 +557,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
 
                 var settings = _mapSelected.View.Settings[_modeSelection.Current];
                 _gameName = TextUtilities.Trim(_gameName);
-                GameLoader.Instance.CreateGame(_mapSelected, _gameName, _password, settings.TimeCurrent, settings.KillsCurrent, settings.PlayersCurrent, _modeSelection.Current, _gameFlags);
+                GameLoader.Instance.CreateGame(_mapSelected, _gameName, _password, settings.TimeCurrent, settings.KillsCurrent, settings.PlayersCurrent, _modeSelection.Current, SelectedFlags);
             }
             GUITools.PopGUIState();
         }
@@ -486,7 +622,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 PanelManager.Instance.ClosePanel(PanelType.CreateGame);
 
                 var settings = _mapSelected.View.Settings[_modeSelection.Current];
-                GameLoader.Instance.CreateGame(_mapSelected, _gameName, _password, settings.TimeCurrent, settings.KillsCurrent, settings.PlayersCurrent, _modeSelection.Current, _gameFlags);
+                GameLoader.Instance.CreateGame(_mapSelected, _gameName, _password, settings.TimeCurrent, settings.KillsCurrent, settings.PlayersCurrent, _modeSelection.Current, SelectedFlags);
             }
             GUITools.PopGUIState();
         }
@@ -545,6 +681,11 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
     //private bool _cannonArena = false;
 
     private GameFlags.GAME_FLAGS _gameFlags = GameFlags.GAME_FLAGS.None;
+    private bool _competitive;
+    private bool _fullHouse;
+    private bool _headOnly;
+    private bool _instakill;
+    private bool _instakillTeams;
 
     /* Map */
     private UberstrikeMap _mapSelected = null;
@@ -563,5 +704,6 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
     private string _dmDescMsg = string.Empty;
     private string _tdmDescMsg = string.Empty;
     private string _elmDescMsg = string.Empty;
+    private string _instakillDescMsg = string.Empty;
     #endregion
-}
+}

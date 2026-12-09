@@ -37,6 +37,7 @@ class TeamDeathMatchState : IState
         CmuneEventHandler.AddListener<OnChangeTeamFailEvent>(TeamGameModeUtil.OnChangeTeamFail);
         CmuneEventHandler.AddListener<OnPlayerChangeTeamEvent>(OnPlayerChangeTeam);
 
+        FullHouse.Reset();
         _stateMachine.SetState((int)GameStateId.PregameLoadout);
     }
 
@@ -52,6 +53,7 @@ class TeamDeathMatchState : IState
         CmuneEventHandler.RemoveListener<OnChangeTeamFailEvent>(TeamGameModeUtil.OnChangeTeamFail);
         CmuneEventHandler.RemoveListener<OnPlayerChangeTeamEvent>(OnPlayerChangeTeam);
 
+        FullHouse.Reset();
         GameModeUtil.OnExitGameMode();
         _teamDeathMatchGameMode = null;
     }
@@ -69,6 +71,7 @@ class TeamDeathMatchState : IState
         {
             _ingameCountdown.Stop();
         }
+        FullHouse.Update(_teamDeathMatchGameMode);
         _stateMachine.Update();
     }
 

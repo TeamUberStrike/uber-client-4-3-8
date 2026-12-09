@@ -484,6 +484,29 @@ public class LocalPlayer : MonoBehaviour
         IUnityItem w2 = LoadoutManager.Instance.GetItemOnSlot(LoadoutSlotType.WeaponPrimary).Item;
         IUnityItem w3 = LoadoutManager.Instance.GetItemOnSlot(LoadoutSlotType.WeaponSecondary).Item;
         IUnityItem w4 = LoadoutManager.Instance.GetItemOnSlot(LoadoutSlotType.WeaponTertiary).Item;
+
+        // Instakill: the picked lance only. Head only: the loadout's sniper rifles only.
+        // Both: the free spring grenades as the only quick item.
+        if (Instakill.IsActive)
+        {
+            w1 = Instakill.GetSlotWeapon(0);
+            w2 = Instakill.GetSlotWeapon(1);
+            w3 = Instakill.GetSlotWeapon(2);
+            w4 = Instakill.GetSlotWeapon(3);
+        }
+        else if (HeadOnly.IsActive)
+        {
+            if (!HeadOnly.IsSniper(w1)) w1 = null;
+            if (!HeadOnly.IsSniper(w2)) w2 = null;
+            if (!HeadOnly.IsSniper(w3)) w3 = null;
+            if (!HeadOnly.IsSniper(w4)) w4 = null;
+        }
+        if (Instakill.IsLimitedLoadout)
+        {
+            QuickItem grenade = Instakill.GetSpringGrenade();
+            info.QuickItems[0] = grenade != null ? grenade.ItemId : 0;
+            info.QuickItems[1] = info.QuickItems[2] = 0;
+        }
         info.Weapons.SetWeaponSlot(WeaponInfo.SlotType.Melee, (w1 != null) ? w1.ItemId : 0, (w1 != null) ? w1.ItemClass : 0);
         info.Weapons.SetWeaponSlot(WeaponInfo.SlotType.Primary, (w2 != null) ? w2.ItemId : 0, (w2 != null) ? w2.ItemClass : 0);
         info.Weapons.SetWeaponSlot(WeaponInfo.SlotType.Secondary, (w3 != null) ? w3.ItemId : 0, (w3 != null) ? w3.ItemClass : 0);
@@ -802,7 +825,7 @@ public class LocalPlayer : MonoBehaviour
     }
     public bool IsWalkingEnabled
     {
-        get { return _isWalkingEnabled && InputManager.Instance.IsInputEnabled; }
+        get { return _isWalkingEnabled && InputManager.Instance.IsInputEnabled && !FullHouse.Holding; }
         set
         {
             _isWalkingEnabled = value;
