@@ -146,7 +146,7 @@ public class CharacterConfig : MonoBehaviour, IShootable
                     {
                         Vector3 position = Decorator.transform.position + Vector3.up;
 
-                        //Drop the latest weapon of the player on DIE (not in Instakill / Head only)
+                        //Drop the latest weapon of the player on DIE (not in Instakill / Head Hunt)
                         if (_playerDropWeapon != null && !IsLocal && _state.Info.CurrentWeaponSlot != 4 && !Instakill.IsLimitedLoadout)
                         {
                             PlayerDropPickupItem drop = GameObject.Instantiate(_playerDropWeapon, position, Quaternion.identity) as PlayerDropPickupItem;
@@ -179,7 +179,7 @@ public class CharacterConfig : MonoBehaviour, IShootable
     {
         _lastShotInfo = d;
 
-        // Head only: a hit on another player anywhere but the head does nothing (no damage, no hit feedback)
+        // Head Hunt: a hit on another player anywhere but the head does nothing (no damage, no hit feedback)
         if (!IsLocal && HeadOnly.IgnoresHit(d.BodyPart))
             return;
 
