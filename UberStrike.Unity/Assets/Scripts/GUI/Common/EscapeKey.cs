@@ -12,6 +12,8 @@ public class EscapeKey : MonoBehaviour
 {
     private static EscapeKey _instance;
     private static int _lastFrame = -1;
+    private static float _ribbonHideAt = -1f;
+    private const float RibbonKeepSeconds = 0.6f;
 
     // Boots itself (like FpsOverlayHud): one DontDestroyOnLoad host for the session.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -23,10 +25,11 @@ public class EscapeKey : MonoBehaviour
         _instance = go.AddComponent<EscapeKey>();
     }
 
-    // Menus (no match) only. In a match LocalPlayer calls Back() itself, so the Esc that pauses the game is not also
-    // the Esc that continues it.
+    // Esc keys: menus (no match) only. In a match LocalPlayer calls Back() itself, so the Esc that pauses the game is not
+    // also the Esc that continues it.
     private void Update()
     {
+        HideRibbonWhenDue();
         if (GameState.HasCurrentGame || !Input.GetKeyDown(KeyCode.Escape)) return;
         Back();
     }
@@ -113,6 +116,24 @@ public class EscapeKey : MonoBehaviour
         PopupSystem.ShowMessage(LocalizedStrings.LeavingGame, LocalizedStrings.LeaveGameWarningMsg, PopupSystem.AlertType.OKCancel,
             () => GameStateController.Instance.UnloadLevelAndLoadPage(PageType.Home), LocalizedStrings.LeaveCaps,
             ContinueNow, LocalizedStrings.CancelCaps, PopupSystem.ActionType.Negative);
+    }
+
+    // Back in the game by Esc (this frame): the top bar stays down a moment instead of going away at once. Mashing Esc
+    // (Leaving Game, back, Leaving Game, ...) then finds it still there, so it slides in only on the first press.
+    public static bool KeepRibbonForEsc()
+    {
+        if (_lastFrame != Time.frameCount || !GlobalUIRibbon.Exists || !GlobalUIRibbon.Instance.enabled) return false;
+        _ribbonHideAt = Time.realtimeSinceStartup + RibbonKeepSeconds;
+        return true;
+    }
+
+    private static void HideRibbonWhenDue()
+    {
+        if (_ribbonHideAt < 0f || Time.realtimeSinceStartup < _ribbonHideAt) return;
+        _ribbonHideAt = -1f;
+        // still playing (not paused again by the next Esc, not left)
+        if (GameState.HasCurrentGame && GameState.LocalPlayer != null && !GameState.LocalPlayer.IsGamePaused && GlobalUIRibbon.Exists)
+            GlobalUIRibbon.Instance.Hide();
     }
 
     // Continue at once: the player can move and aim in the same frame (mouse locked, input on) while the side panel
