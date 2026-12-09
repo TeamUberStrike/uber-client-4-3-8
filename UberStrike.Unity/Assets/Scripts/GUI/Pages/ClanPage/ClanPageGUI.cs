@@ -23,11 +23,16 @@ public class ClanPageGUI : MonoBehaviour
 
     private void OnGUI()
     {
+        Matrix4x4 scaleMatrix = MobileMenuScale.Begin();
+
         GUI.depth = (int)GuiDepth.Page;
         GUI.skin = BlueStonez.Skin;
 
-        Rect rect = new Rect(0, GlobalUIRibbon.Instance.GetHeight(), GUITools.ScreenWidth, GUITools.ScreenHeight - GlobalUIRibbon.Instance.GetHeight());
-        GUI.BeginGroup(rect, BlueStonez.box_grey31);
+        // Anchor the page panel against the virtual (scaled) screen size for the mobile menu scale.
+        Rect rect = new Rect(0, GlobalUIRibbon.Instance.GetHeight(), MobileMenuScale.VirtualWidth, MobileMenuScale.VirtualHeight - GlobalUIRibbon.Instance.GetHeight());
+        // Background reaches the real screen edges; content stays inside the safe menu area.
+        MobileMenuScale.DrawBackground(rect, BlueStonez.box_grey31);
+        GUI.BeginGroup(rect);
         {
             GUI.enabled = PlayerDataManager.IsPlayerLoggedIn && IsNoPopupOpen() && !ClanDataManager.Instance.IsProcessingWebservice;
 
@@ -59,6 +64,8 @@ public class ClanPageGUI : MonoBehaviour
             GUI.enabled = true;
         }
         GUI.EndGroup();
+
+        MobileMenuScale.End(scaleMatrix);
     }
 
     /// <summary>
@@ -137,7 +144,7 @@ public class ClanPageGUI : MonoBehaviour
             // draw actual clan members
             int i = 0;
             int height = PlayerDataManager.Instance.ClanMembersCount * 50;
-            _clanMembersScrollView = GUI.BeginScrollView(new Rect(0, 25, rect.width, rect.height - 25), _clanMembersScrollView, new Rect(0, 0, rect.width - 20, height));
+            _clanMembersScrollView = GUITools.BeginScrollView(new Rect(0, 25, rect.width, rect.height - 25), _clanMembersScrollView, new Rect(0, 0, rect.width - 20, height));
             {
                 _onlineMemberCount = 0;
                 foreach (var m in PlayerDataManager.Instance.ClanMembers)
@@ -145,7 +152,7 @@ public class ClanPageGUI : MonoBehaviour
                     DrawClanMembers(new Rect(0, 50 * i++, rect.width - 20, 50), m);
                 }
             }
-            GUI.EndScrollView();
+            GUITools.EndScrollView();
         }
         GUI.EndGroup();
     }
@@ -340,7 +347,8 @@ public class ClanPageGUI : MonoBehaviour
     /// </summary>
     private void UpdateColumnWidth()
     {
-        int maxWidth = GUITools.ScreenWidth;
+        // VirtualWidth is float; this feeds an int width used to size the panel columns.
+        int maxWidth = (int)MobileMenuScale.VirtualWidth;
         int spaceLeft = maxWidth - _indicatorWidth - _positionWidth - _joinDateWidth;
 
         _nameWidth = Mathf.Clamp(Mathf.RoundToInt(spaceLeft * 0.5f), 200, 300);
@@ -439,9 +447,9 @@ public class ClanPageGUI : MonoBehaviour
             GUI.Label(new Rect(labelCol, tagRow, 100, 20), LocalizedStrings.Tag, BlueStonez.label_interparkbold_18pt_left);
             GUI.Label(new Rect(labelCol, mottoRow, 100, 20), LocalizedStrings.Motto, BlueStonez.label_interparkbold_18pt_left);
 
-            _newClanName = GUI.TextField(new Rect(textCol, nameRow, textWidth, 24), _newClanName, BlueStonez.textField);
-            _newClanTag = GUI.TextField(new Rect(textCol, tagRow, textWidth, 24), _newClanTag, BlueStonez.textField);
-            _newClanMotto = GUI.TextField(new Rect(textCol, mottoRow, textWidth, 24), _newClanMotto, BlueStonez.textField);
+            _newClanName = Keyboard.TextField(new Rect(textCol, nameRow, textWidth, 24), _newClanName, BlueStonez.textField, 110);
+            _newClanTag = Keyboard.TextField(new Rect(textCol, tagRow, textWidth, 24), _newClanTag, BlueStonez.textField, 111);
+            _newClanMotto = Keyboard.TextField(new Rect(textCol, mottoRow, textWidth, 24), _newClanMotto, BlueStonez.textField, 112);
 
             GUI.Label(new Rect(textCol, nameRow + 25, 300, 20), LocalizedStrings.ThisIsTheOfficialNameOfYourClan, BlueStonez.label_interparkmed_10pt_left);
             GUI.Label(new Rect(textCol, tagRow + 25, 300, 20), LocalizedStrings.ThisTagGetsDisplayedNextToYourName, BlueStonez.label_interparkmed_10pt_left);

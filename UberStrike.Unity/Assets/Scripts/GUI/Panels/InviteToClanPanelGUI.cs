@@ -18,7 +18,13 @@ public class InviteToClanPanelGUI : PanelGuiBase
 
     void OnGUI()
     {
-        DrawInvitePlayerMessage(new Rect(0, GlobalUIRibbon.Instance.GetHeight(), GUITools.ScreenWidth, GUITools.ScreenHeight - GlobalUIRibbon.Instance.GetHeight()));
+        // Both-sides safe area, so the panel is centred on the screen.
+        Matrix4x4 scaleMatrix = MobileMenuScale.BeginBothSides();
+
+        // size against the virtual screen for mobile menu scale (window is centred within this rect)
+        DrawInvitePlayerMessage(new Rect(0, GlobalUIRibbon.Instance.GetHeight(), MobileMenuScale.VirtualWidth, MobileMenuScale.VirtualHeight - GlobalUIRibbon.Instance.GetHeight()));
+
+        MobileMenuScale.EndBothSides(scaleMatrix);
     }
 
     /// <summary>
@@ -50,7 +56,7 @@ public class InviteToClanPanelGUI : PanelGuiBase
 
             GUI.SetNextControlName("Message Receiver");
             GUI.enabled = !_fixReceiver;
-            _name = GUI.TextField(new Rect(textCol, subRow, textWidth, 24), _name, BlueStonez.textField);
+            _name = Keyboard.TextField(new Rect(textCol, subRow, textWidth, 24), _name, BlueStonez.textField, 150);
             if (string.IsNullOrEmpty(_name) && !GUI.GetNameOfFocusedControl().Equals("Message Receiver"))
             {
                 GUI.color = new Color(1, 1, 1, 0.3f);
@@ -121,7 +127,7 @@ public class InviteToClanPanelGUI : PanelGuiBase
             {
                 int j = 0;
                 int i = 0;
-                _friendListScroll = GUI.BeginScrollView(new Rect(0, 0, rect.width, rect.height), _friendListScroll, new Rect(0, 0, rect.width - 20, PlayerDataManager.Instance.FriendsCount * 24));
+                _friendListScroll = GUITools.BeginScrollView(new Rect(0, 0, rect.width, rect.height), _friendListScroll, new Rect(0, 0, rect.width - 20, PlayerDataManager.Instance.FriendsCount * 24));
                 foreach (var friend in PlayerDataManager.Instance.FriendList)
                 {
                     if (_name.Length > 0 && !friend.Name.ToLower().Contains(_name.ToLower()))
@@ -158,7 +164,7 @@ public class InviteToClanPanelGUI : PanelGuiBase
                     j++;
                 }
 
-                GUI.EndScrollView();
+                GUITools.EndScrollView();
             }
             else
             {

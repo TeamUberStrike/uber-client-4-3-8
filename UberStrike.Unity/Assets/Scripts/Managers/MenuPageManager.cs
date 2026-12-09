@@ -35,10 +35,16 @@ public class MenuPageManager : MonoSingleton<MenuPageManager>
 
     private void OnGUI()
     {
-        int width = MenuConfiguration.Exists ? MenuConfiguration.Instance.GetPagePanelWidth(_currentPageType) : 0;
+        float width = MenuConfiguration.Exists ? GetPanelPixelWidth(_currentPageType) : 0;
+
+        // The side panel can also move without a page change (phone turned so the notch changes side,
+        // screen edge margin changed): follow it. A page change animates the camera itself.
+        bool panelMoved = _currentPageType == _lastPanelPage && !Mathf.Approximately(width, _lastPanelWidth);
+        _lastPanelPage = _currentPageType;
+        _lastPanelWidth = width;
 
         // Make sure camera pixel rect is always correct if window gets resized
-        if (GameState.HasCurrentSpace && IsScreenResolutionChanged() )
+        if (GameState.HasCurrentSpace && (IsScreenResolutionChanged() || panelMoved))
             GameState.CurrentSpace.Camera.pixelRect = new Rect(0, 0, Screen.width - width, Screen.height);
     }
 
@@ -94,16 +100,33 @@ public class MenuPageManager : MonoSingleton<MenuPageManager>
     {
         float t = 0;
         float oldCameraWidth = GameState.CurrentSpace.Camera.pixelWidth;
-        int panelWidth = MenuConfiguration.Instance.GetPagePanelWidth(type);
 
         while (t < time && type == _currentPageType)
         {
             t += Time.deltaTime;
+            // Read every frame: LoadPage can run inside another GUI's both-sides block (ribbon tab, popup
+            // button), where the insets differ from the ones the side panel is drawn with.
+            float panelWidth = GetPanelPixelWidth(type);
             GameState.CurrentSpace.Camera.pixelRect = new Rect(0, 0, Mathf.Lerp(oldCameraWidth, Screen.width - panelWidth, (t / time) * (t / time)), Screen.height);
             yield return new WaitForEndOfFrame();
         }
 
-        GameState.CurrentSpace.Camera.pixelRect = new Rect(0, 0, Screen.width - MenuConfiguration.Instance.GetPagePanelWidth(_currentPageType), Screen.height);
+        GameState.CurrentSpace.Camera.pixelRect = new Rect(0, 0, Screen.width - GetPanelPixelWidth(_currentPageType), Screen.height);
+    }
+
+    /// <summary>
+    /// Width in screen pixels of a page's side panel, which the camera viewport leaves free so the avatar
+    /// stays centred in the visible part of the scene. Panel widths are authored in menu units; on
+    /// mobile the panels are drawn under MobileMenuScale, so this is everything right of the panel's left
+    /// edge: the scaled panel plus the right safe-area strip its background covers. Pages without a
+    /// panel keep the full screen. PC: unchanged.
+    /// </summary>
+    private static float GetPanelPixelWidth(PageType type)
+    {
+        float width = MenuConfiguration.Instance.GetPagePanelWidth(type);
+        if (!MobileMenuScale.Active || width <= 0)
+            return width;
+        return Screen.width - MobileMenuScale.MenuToScreenX(MobileMenuScale.VirtualWidth - width);
     }
 
     #endregion
@@ -142,9 +165,9 @@ public class MenuPageManager : MonoSingleton<MenuPageManager>
     /// </summary>
     /// <param name="pageType"></param>
     /// <param name="forceReload">If true the page will reload and replay the camera animation eventhough we are already on that page</param>
-    public void LoadPage(PageType pageType, bool forceReload = false)
-    {
-        if (GameState.HasCurrentGame)
+     public void LoadPage(PageType pageType, bool forceReload = false)
+     {
+         if (GameState.HasCurrentGame)
         {
             ShowLeaveGameWarning(pageType);
         }
@@ -215,6 +238,8 @@ public class MenuPageManager : MonoSingleton<MenuPageManager>
 
     private int _lastScreenWidth;
     private int _lastScreenHeight;
+    private PageType _lastPanelPage = PageType.None;
+    private float _lastPanelWidth;
 
     #endregion
 }

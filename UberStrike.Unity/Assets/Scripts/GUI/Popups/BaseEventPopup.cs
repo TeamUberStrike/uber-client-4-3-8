@@ -46,27 +46,25 @@ public abstract class BaseEventPopup : IPopupDialog
 
     public void OnGUI()
     {
+        // Both-sides safe area, so the popup is centred on the screen.
+        Matrix4x4 scaleMatrix = MobileMenuScale.BeginBothSides();
+
         //on the first draw call we set the start time
         if (_startTime == 0) _startTime = Time.time;
 
         GUI.color = Color.white.SetAlpha(Scale);
-        float offsetX = (Screen.width - Width) * 0.5f;
-        float offsetY = GlobalUIRibbon.HEIGHT + (Screen.height - GlobalUIRibbon.HEIGHT - Height) * 0.5f;
+        //center against the virtual (scaled) screen
+        float offsetX = (MobileMenuScale.VirtualWidth - Width) * 0.5f;
+        float offsetY = GlobalUIRibbon.HEIGHT + (MobileMenuScale.VirtualHeight - GlobalUIRibbon.HEIGHT - Height) * 0.5f;
         Rect rect = new Rect(offsetX, offsetY, Width, 64 + Height - (64 * Scale));
 
-        GUI.Label(new Rect(0, 0, 200, 20), offsetX + " " + offsetY);
         GUI.Box(new Rect(offsetX - 1, offsetY - 1, rect.width + 2, rect.height + 2), GUIContent.none, BlueStonez.window);
         GUI.BeginGroup(rect);
         {
             //always guarantee the exit through 'x'
             if (GUI.Button(new Rect(rect.width - 20, 0, 20, 20), "X", BlueStonez.friends_hidden_button))
             {
-                PopupSystem.HideMessage(this);
-
-                if (_onCloseButtonClicked != null)
-                {
-                    _onCloseButtonClicked();
-                }
+                Close();
             }
 
             //draw content
@@ -78,11 +76,24 @@ public abstract class BaseEventPopup : IPopupDialog
         //if clicked anything that is not a button, we exit
         if (ClickAnywhereToExit && Event.current.type == EventType.MouseDown && !rect.Contains(Event.current.mousePosition))
         {
-            PopupSystem.HideMessage(this);
+            Event.current.Use();
+            Close();
         }
 
         OnAfterGUI();
+
+        MobileMenuScale.EndBothSides(scaleMatrix);
     }
 
     public virtual void OnAfterGUI() { }
+
+    private void Close()
+    {
+        PopupSystem.HideMessage(this);
+
+        if (_onCloseButtonClicked != null)
+        {
+            _onCloseButtonClicked();
+        }
+    }
 }

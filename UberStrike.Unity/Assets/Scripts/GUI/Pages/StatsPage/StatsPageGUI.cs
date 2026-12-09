@@ -58,6 +58,8 @@ public class StatsPageGUI : MonoBehaviour
     private Vector2 _scrollGeneral;
     private Vector2 _filterScroll;
 
+    private const int StatsWidth = 490;
+
     private Rect statsPage;
     private int _selectedStatsTab = 0;
     private int _playerCurrentLevelXpReq;
@@ -97,7 +99,7 @@ public class StatsPageGUI : MonoBehaviour
         while (t < time)
         {
             t += Time.deltaTime;
-            statsPositionX = Mathf.Lerp(0, 490, (t / time) * (t / time));
+            statsPositionX = Mathf.Lerp(0, StatsWidth, (t / time) * (t / time));
             yield return new WaitForEndOfFrame();
         }
     }
@@ -134,13 +136,23 @@ public class StatsPageGUI : MonoBehaviour
 
     private void OnGUI()
     {
+        Matrix4x4 scaleMatrix = MobileMenuScale.Begin();
+        // Keep drag-to-rotate off the panel (its list scrolls); set every frame so it follows the panel.
+        MouseOrbit.Instance.MaxX = MobileMenuScale.MenuToScreenX(MobileMenuScale.VirtualWidth - StatsWidth);
+
         GUI.depth = (int)GuiDepth.Page;
         GUI.skin = BlueStonez.Skin;
 
-        statsPage = new Rect(Screen.width - statsPositionX, GlobalUIRibbon.Instance.GetHeight(), statsPositionX, Screen.height - GlobalUIRibbon.Instance.GetHeight());
+        // Right-anchor the page panel against the virtual (scaled) screen size for the mobile menu scale.
+        statsPage = new Rect(MobileMenuScale.VirtualWidth - statsPositionX, GlobalUIRibbon.Instance.GetHeight(), statsPositionX, MobileMenuScale.VirtualHeight - GlobalUIRibbon.Instance.GetHeight());
 
         //Stats GUI Panel
-        GUI.BeginGroup(statsPage, GUIContent.none, BlueStonez.window_standard_grey38);
+        // The backgrounds (panel, title strip, content window) run on to the real right screen edge;
+        // content stays inside the safe menu area.
+        MobileMenuScale.DrawBackground(statsPage, BlueStonez.window_standard_grey38);
+        MobileMenuScale.DrawBleed(new Rect(statsPage.x, statsPage.y, statsPage.width, 56), BlueStonez.tab_strip);
+        MobileMenuScale.DrawBleed(new Rect(statsPage.x, statsPage.y + 55, statsPage.width, statsPage.height - 55), BlueStonez.window_standard_grey38);
+        GUI.BeginGroup(statsPage);
         {
             GUI.Label(new Rect(0, 0, statsPage.width, 56), LocalizedStrings.YourProfileCaps, BlueStonez.tab_strip);
 
@@ -174,6 +186,8 @@ public class StatsPageGUI : MonoBehaviour
             GUI.EndGroup();
         }
         GUI.EndGroup();
+
+        MobileMenuScale.End(scaleMatrix);
     }
 
     private void OnEnable()
@@ -182,6 +196,11 @@ public class StatsPageGUI : MonoBehaviour
         StartCoroutine(ScrollStatsFromRight(0.25f));
 
         UpdateWeaponStatList();
+    }
+
+    private void OnDisable()
+    {
+        MouseOrbit.Instance.MaxX = Screen.width;
     }
 
     private void DrawWeaponsStatsTab(Rect rect)
@@ -212,7 +231,7 @@ public class StatsPageGUI : MonoBehaviour
         }
 
         //draw Weapon Stats
-        _scrollGeneral = GUI.BeginScrollView(new Rect(0, 26, rect.width - 2, rect.height - 26), _scrollGeneral, new Rect(0, 0, 340, 680));
+        _scrollGeneral = GUITools.BeginScrollView(new Rect(0, 26, rect.width - 2, rect.height - 26), _scrollGeneral, new Rect(0, 0, 340, 680));
         {
             DrawGroupControl(new Rect(14, 16, rect.width - 40, 646), title, BlueStonez.label_group_interparkbold_18pt);
 
@@ -226,7 +245,7 @@ public class StatsPageGUI : MonoBehaviour
                 i++;
             }
         }
-        GUI.EndScrollView();
+        GUITools.EndScrollView();
         GUI.enabled = guiEnabled;
 
         //DoDropDownList(new Rect(0, 0, statsPage.width, 22));
@@ -315,7 +334,7 @@ public class StatsPageGUI : MonoBehaviour
 
     private void DrawPersonalStatsTab(Rect rect)
     {
-        _scrollGeneral = GUI.BeginScrollView(rect, _scrollGeneral, new Rect(0, 0, 340, 915));
+        _scrollGeneral = GUITools.BeginScrollView(rect, _scrollGeneral, new Rect(0, 0, 340, 915));
         {
             int columnWidth = Mathf.RoundToInt((rect.width - 80) * 0.5f);
 
@@ -355,7 +374,7 @@ public class StatsPageGUI : MonoBehaviour
             DrawPersonalStat(36 + columnWidth, 745, columnWidth, LocalizedStrings.MostSniperRifleKills, stats.MostSniperSplats.ToString(), _mostSniperSplatsIcon);
             DrawPersonalStat(36 + columnWidth, 821, columnWidth, LocalizedStrings.MostLauncherKills, stats.MostLauncherSplats.ToString(), _mostLauncherSplatsIcon);
         }
-        GUI.EndScrollView();
+        GUITools.EndScrollView();
     }
 
     private void DrawAccountStatsTab(Rect rect)
@@ -379,7 +398,7 @@ public class StatsPageGUI : MonoBehaviour
         {
             Rect rect = new Rect(position.x, position.y + position.height, position.width - position.height, ((_selectionsToShow.Length) * 20) + 1);
             GUI.Box(rect, string.Empty, BlueStonez.window_standard_grey38);
-            _filterScroll = GUI.BeginScrollView(rect, _filterScroll, new Rect(0, 0, rect.width - 20, (_selectionsToShow.Length) * 20));
+            _filterScroll = GUITools.BeginScrollView(rect, _filterScroll, new Rect(0, 0, rect.width - 20, (_selectionsToShow.Length) * 20));
 
             //Other Filters
             for (int i = 0; i < _selectionsToShow.Length; i++)
@@ -392,7 +411,7 @@ public class StatsPageGUI : MonoBehaviour
                     UpdateWeaponStatList();
                 }
             }
-            GUI.EndScrollView();
+            GUITools.EndScrollView();
         }
         else
         {

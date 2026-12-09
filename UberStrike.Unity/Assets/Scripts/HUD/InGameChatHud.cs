@@ -17,6 +17,27 @@ public class InGameChatHud : Singleton<InGameChatHud>
         get { return _canInput; }
     }
 
+    public void OpenChat(bool showHudInput)
+    {
+        _canInput = showHudInput;
+        BeginChat(showHudInput);
+    }
+
+    public void CancelChat()
+    {
+        _canInput = false;
+        _inputContent = string.Empty;
+        GUIUtility.keyboardControl = 0;
+        EndChat();
+    }
+
+    public void PushMessage(string input)
+    {
+        _inputContent = input;
+
+        EndChat();
+    }
+
     public void Update()
     {
         // click away: close on release, else click hits gun
@@ -38,7 +59,7 @@ public class InGameChatHud : Singleton<InGameChatHud>
 
                 if (_canInput)
                 {
-                    BeginChat();
+                    BeginChat(true);
                 }
                 else
                 {
@@ -80,7 +101,10 @@ public class InGameChatHud : Singleton<InGameChatHud>
 
         EnsureStyles();
 
-        GUI.BeginGroup(Px(MsgPosition));
+        // Drawn in screen pixels (see Px); on mobile shift right by the safe-area inset, like the menus.
+        Rect group = Px(MsgPosition);
+        if (MobileMenuScale.Active) group.x += Mathf.Round(MobileMenuScale.InsetLeftPixels);
+        GUI.BeginGroup(group);
         {
             DoChatMessages();
 
@@ -318,9 +342,9 @@ public class InGameChatHud : Singleton<InGameChatHud>
     }
 
     #region Private
-    private void BeginChat()
+    private void BeginChat(bool focusHud)
     {
-        _doFocusOnChat = true;
+        _doFocusOnChat = focusHud;
         _skipEnterUp = true;
         _closeOnMouseUp = false;
         _inputFocused = true;
@@ -373,7 +397,7 @@ public class InGameChatHud : Singleton<InGameChatHud>
 
     private float Scale
     {
-        get { return Mathf.Max(1f, Screen.height / 1080f) * 1.2f; }
+        get { return MobileMenuScale.Active ? MobileMenuScale.Scale : Mathf.Max(1f, Screen.height / 1080f) * 1.2f; }
     }
 
     // Shadow offset in whole pixels: a fractional offset smears the shadow and makes the text look soft.
