@@ -99,19 +99,18 @@ public class InGameChatHud : Singleton<InGameChatHud>
 
         if (TabScreenPanelGUI.Enabled) return;
 
-        // Mobile: the menus' scale and safe-area shift. PC: its own scale as before.
-        Matrix4x4 matrix = GUI.matrix;
-        if (MobileMenuScale.Active)
-            MobileMenuScale.Begin();
-        else
-            GUI.matrix = Matrix4x4.Scale(new Vector3(Scale, Scale, 1)) * matrix;
+        EnsureStyles();
 
         // the chat lines get a few pixels of room on the sides, so outline and glow are not cut off
-        GUI.BeginGroup(new Rect(MsgPosition.x - LineMargin, MsgPosition.y, MsgPosition.width + 2 * LineMargin, MsgPosition.height));
+        Rect lines = Px(MsgPosition);
+        // mobile: shift right by the safe-area inset, like the menus
+        if (MobileMenuScale.Active) lines.x += Mathf.Round(MobileMenuScale.InsetLeftPixels);
+        float lineMargin = Mathf.Round(LineMargin * Scale);
+        GUI.BeginGroup(new Rect(lines.x - lineMargin, lines.y, lines.width + 2 * lineMargin, lines.height));
         DoChatMessages();
         GUI.EndGroup();
 
-        GUI.BeginGroup(MsgPosition);
+        GUI.BeginGroup(lines);
         {
             if (ClientCommCenter.IsPlayerMuted)
                 DoMuteMessage();
@@ -121,8 +120,6 @@ public class InGameChatHud : Singleton<InGameChatHud>
                 DoChatInput();
         }
         GUI.EndGroup();
-
-        GUI.matrix = matrix;
 
         if (_doFocusOnChat)
         {
@@ -181,8 +178,9 @@ public class InGameChatHud : Singleton<InGameChatHud>
         for (int i = 0; i < _chatMsgs.Count; i++)
         {
             ChatMessage msg = _chatMsgs[i];
-            Rect rect = new Rect(msg.Position.x + LineMargin, msg.Position.y, msg.Position.width, msg.Position.height);
-            DrawChatText(rect, msg.Sender + ": " + msg.Content, msg.Color, Mathf.Clamp01(msg.Timer));
+            Rect p = Px(msg.Position);
+            float lineMargin = Mathf.Round(LineMargin * Scale);
+            DrawChatText(new Rect(p.x + lineMargin, p.y, p.width, p.height), msg.Sender + ": " + msg.Content, msg.Color, Mathf.Clamp01(msg.Timer));
         }
         MsgStyle.wordWrap = false;
         GUI.color = Color.white;
@@ -192,12 +190,12 @@ public class InGameChatHud : Singleton<InGameChatHud>
     {
         GUIStyle style = ChatLineStyle;
 
-        // Just the color and one small, light shadow right behind it: 1 screen pixel down right (2 at 4K), in whole
-        // pixels so it stays sharp. The chat is drawn through a GUI.matrix scaled by Scale, so one screen pixel is
-        // 1 / Scale here. Reads like a soft edge on bright maps, without the heavy look of an outline.
-        float s = Mathf.Max(1f, Mathf.Round(Scale / 1.6f)) / Scale;
+        // Just the color and one small, light shadow right behind it, down right, in whole screen pixels so it stays
+        // sharp (the chat is drawn at screen resolution). It grows with the text: 1 px at 1080p, 2 px at 1440p, 3 px
+        // at 4K. Reads like a soft edge on bright maps, without the heavy look of an outline.
+        float s = Mathf.Max(1f, Mathf.Floor(Scale * 1.25f + 0.01f));
         GUI.color = new Color(0, 0, 0, alpha * 0.5f);
-        GUI.Label(Offset(r, s, s), text, style);
+        GUI.Label(new Rect(r.x + s, r.y + s, r.width, r.height), text, style);
 
         GUI.color = color.SetAlpha(alpha);
         GUI.Label(r, text, style);
@@ -208,19 +206,15 @@ public class InGameChatHud : Singleton<InGameChatHud>
     {
         get
         {
-            if (_chatLineStyle == null)
+            if (_chatLineStyle == null || _chatLineSource != MsgStyle)
             {
+                _chatLineSource = MsgStyle;
                 _chatLineStyle = new GUIStyle(MsgStyle);
                 _chatLineStyle.normal.textColor = Color.Lerp(MsgStyle.normal.textColor, Color.white, 0.5f);
             }
             _chatLineStyle.wordWrap = true;
             return _chatLineStyle;
         }
-    }
-
-    private static Rect Offset(Rect r, float x, float y)
-    {
-        return new Rect(r.x + x, r.y + y, r.width, r.height);
     }
 
     // In-game chat colors by staff role; players are white.
@@ -239,25 +233,22 @@ public class InGameChatHud : Singleton<InGameChatHud>
 
     private void DoChatInput()
     {
-        Rect pos = new Rect(44, MsgPosition.height - InputHeight, MsgPosition.width - 44, InputHeight);
+        Rect pos = Px(new Rect(44, MsgPosition.height - InputHeight, MsgPosition.width - 44, InputHeight));
 
         if (Event.current.rawType == EventType.MouseDown &&
-            !new Rect(0, pos.y, MsgPosition.width, InputHeight).Contains(Event.current.mousePosition))
+            !Px(new Rect(0, MsgPosition.height - InputHeight, MsgPosition.width, InputHeight)).Contains(Event.current.mousePosition))
         {
             _closeOnMouseUp = true;
         }
 
         GUI.color = Color.white;
         GUI.SetNextControlName("input");
-        _inputContent = GUI.TextField(pos, _inputContent, _maxMessageLength, _textFieldStyle);
+        _inputContent = GUI.TextField(pos, _inputContent, _maxMessageLength, TextFieldStyle);
         if (Event.current.type == EventType.Repaint)
             _inputFocused = GUI.GetNameOfFocusedControl() == "input";
         _inputContent = _inputContent.Trim(new char[] { '\n', '\t' });
 
-        GUI.color = Color.black;
-        GUI.Label(new Rect(1, MsgPosition.height - InputHeight + 1, MsgPosition.width, InputHeight), LocalizedStrings.Chat + ":", MsgStyle);
-        GUI.color = Color.white;
-        GUI.Label(new Rect(0, MsgPosition.height - InputHeight, MsgPosition.width, InputHeight), LocalizedStrings.Chat + ":", MsgStyle);
+        DrawInputLineLabel(LocalizedStrings.Chat + ":", Color.black, Color.white);
 
         if (Event.current.isKey && Event.current.keyCode == KeyCode.Return &&
             Event.current.type == EventType.KeyUp)
@@ -291,28 +282,30 @@ public class InGameChatHud : Singleton<InGameChatHud>
     {
         if (_muteTimer <= 0) return;
 
-        GUI.color = Color.red;
-        GUI.Label(new Rect(1, MsgPosition.height - InputHeight + 1, MsgPosition.width, InputHeight), _muteMessage, MsgStyle);
-        GUI.color = Color.white;
-        GUI.Label(new Rect(0, MsgPosition.height - InputHeight, MsgPosition.width, InputHeight), _muteMessage, MsgStyle);
+        DrawInputLineLabel(_muteMessage, Color.red, Color.white);
 
         _muteTimer -= Time.deltaTime;
     }
 
     private void DoSpamMessage()
     {
-        GUI.color = Color.red;
-        GUI.Label(new Rect(1, MsgPosition.height - InputHeight + 1, MsgPosition.width, InputHeight), _spamMessage, MsgStyle);
-        GUI.color = Color.white;
-        GUI.Label(new Rect(0, MsgPosition.height - InputHeight, MsgPosition.width, InputHeight), _spamMessage, MsgStyle);
+        DrawInputLineLabel(_spamMessage, Color.red, Color.white);
+    }
+
+    private void DrawInputLineLabel(string text, Color shadow, Color color)
+    {
+        Rect r = Px(new Rect(0, MsgPosition.height - InputHeight, MsgPosition.width, InputHeight));
+        GUI.color = shadow;
+        GUI.Label(new Rect(r.x + ShadowOffset, r.y + ShadowOffset, r.width, r.height), text, MsgStyle);
+        GUI.color = color;
+        GUI.Label(r, text, MsgStyle);
     }
 
     public void AddChatMessage(string sender, string message, MemberAccessLevel accessLevel)
     {
-        MsgStyle.wordWrap = true;
         string senderStr = sender + ": ";
         string contentStr = senderStr + message;
-        int height = Mathf.CeilToInt(MsgStyle.CalcHeight(new GUIContent(contentStr), MsgPosition.width));
+        int height = MessageHeight(contentStr);
 
         ChatMessage msg = new ChatMessage()
         {
@@ -448,14 +441,91 @@ public class InGameChatHud : Singleton<InGameChatHud>
         get { return MobileMenuScale.Active ? MobileMenuScale.Scale : Mathf.Max(1f, Screen.height / 1080f) * 1.2f; }
     }
 
+    // Shadow offset in whole pixels: a fractional offset smears the shadow and makes the text look soft.
+    private float ShadowOffset
+    {
+        get { return Mathf.Max(1f, Mathf.Round(Scale)); }
+    }
+
+    // Chat is drawn at screen resolution with a dynamic font sized by Scale, instead of a 17 px bitmap font stretched by GUI.matrix.
+    // Rects are snapped to whole pixels so the glyphs land on the pixel grid.
+    private Rect Px(Rect r)
+    {
+        float s = Scale;
+        float x = Mathf.Round(r.x * s);
+        float y = Mathf.Round(r.y * s);
+        return new Rect(x, y, Mathf.Round((r.x + r.width) * s) - x, Mathf.Round((r.y + r.height) * s) - y);
+    }
+
     private GUIStyle MsgStyle
     {
         get
         {
-            if (_msgStyleCache == null)
-                _msgStyleCache = BlueStonez.label_ingamechat;
+            EnsureStyles();
             return _msgStyleCache;
         }
+    }
+
+    private GUIStyle TextFieldStyle
+    {
+        get
+        {
+            EnsureStyles();
+            if (_textFieldStyleCache == null || _textFieldStyleSource != _textFieldStyle)
+            {
+                _textFieldStyleSource = _textFieldStyle;
+                _textFieldStyleCache = ScaledStyle(_textFieldStyle, _styleScale);
+            }
+            return _textFieldStyleCache;
+        }
+    }
+
+    private void EnsureStyles()
+    {
+        float scale = Scale;
+        if (_msgStyleCache != null && scale == _styleScale) return;
+
+        _styleScale = scale;
+        _msgStyleCache = ScaledStyle(BlueStonez.label_ingamechat, scale);
+        _textFieldStyleCache = null;
+
+        foreach (var msg in _chatMsgs)
+        {
+            msg.Height = MessageHeight(msg.Sender + ": " + msg.Content);
+            msg.Position.height = msg.Height;
+        }
+        UpdateMessagePosition();
+    }
+
+    private GUIStyle ScaledStyle(GUIStyle source, float scale)
+    {
+        if (_chatFont == null) _chatFont = Resources.Load<Font>("InterparkGothicBold_Dynamic");
+
+        var style = new GUIStyle(source);
+        int baseSize = source.fontSize > 0 ? source.fontSize : (source.font != null ? source.font.fontSize : 17);
+        if (_chatFont != null && source.font != null && source.font.name.StartsWith("InterparkGothicBold")) style.font = _chatFont;
+        style.fontSize = Mathf.RoundToInt(baseSize * scale);
+        style.padding = ScaledOffset(source.padding, scale);
+        style.margin = ScaledOffset(source.margin, scale);
+        style.overflow = ScaledOffset(source.overflow, scale);
+        style.contentOffset = source.contentOffset * scale;
+        style.fixedWidth = source.fixedWidth * scale;
+        style.fixedHeight = source.fixedHeight * scale;
+        return style;
+    }
+
+    private static RectOffset ScaledOffset(RectOffset o, float scale)
+    {
+        return new RectOffset(Mathf.RoundToInt(o.left * scale), Mathf.RoundToInt(o.right * scale), Mathf.RoundToInt(o.top * scale), Mathf.RoundToInt(o.bottom * scale));
+    }
+
+    // Height in layout units (before Scale), as the message list is laid out unscaled.
+    private int MessageHeight(string content)
+    {
+        MsgStyle.wordWrap = true;
+        float pixels = MsgStyle.CalcHeight(new GUIContent(content), MsgPosition.width * _styleScale);
+        MsgStyle.wordWrap = false;
+        return Mathf.CeilToInt(pixels / _styleScale);
     }
 
     private bool _canInput = false;
@@ -470,8 +540,13 @@ public class InGameChatHud : Singleton<InGameChatHud>
     private string _muteMessage = "You are not allowed to chat!";
     private string _spamMessage = "Don't spam!";
     private GUIStyle _msgStyleCache;
+    private GUIStyle _textFieldStyleCache;
+    private GUIStyle _textFieldStyleSource;
+    private float _styleScale;
+    private Font _chatFont;
     private GUIStyle _chatLineStyle;
     private const float LineMargin = 4f;
+    private GUIStyle _chatLineSource;
     private bool _paused;
     private bool _doFocusOnChat;
     private bool _skipEnterUp;
