@@ -142,6 +142,8 @@ public class EndOfRoundPageScene : PageScene
                     _readyButtonStyle.onActive.background = StormFront.ButtonGray.normal.background;
                     _readyButtonStyle.onFocused.background = StormFront.ButtonGray.normal.background;
                 }
+                // Font again from the skin: CrispMenuFonts swaps it when the glyph atlas is rebuilt (else scrambled text).
+                _readyButtonStyle.font = StormFront.ButtonGray.font;
 
                 bool b = GUI.Toggle(new Rect(rect.width / 2 - 70, rect.height / 2 - 23, 140, 45), GameState.IsReadyForNextGame, caption, _readyButtonStyle);
 
