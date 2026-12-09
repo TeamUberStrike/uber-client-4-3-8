@@ -190,12 +190,12 @@ public class InGameChatHud : Singleton<InGameChatHud>
     {
         GUIStyle style = ChatLineStyle;
 
-        // Just the color and one small, light shadow right behind it: 1 screen pixel down right (2 at 4K), in whole
-        // pixels so it stays sharp (the chat is drawn at screen resolution). Reads like a soft edge on bright maps,
-        // without the heavy look of an outline.
-        float s = Mathf.Max(1f, Mathf.Round(Scale / 1.6f));
+        // Just the color and one small, light shadow right behind it, down right, in whole screen pixels so it stays
+        // sharp (the chat is drawn at screen resolution). It grows with the text: 1 px at 1080p, 2 px at 1440p, 3 px
+        // at 4K. Reads like a soft edge on bright maps, without the heavy look of an outline.
+        float s = Mathf.Max(1f, Mathf.Floor(Scale * 1.25f + 0.01f));
         GUI.color = new Color(0, 0, 0, alpha * 0.5f);
-        GUI.Label(Offset(r, s, s), text, style);
+        GUI.Label(new Rect(r.x + s, r.y + s, r.width, r.height), text, style);
 
         GUI.color = color.SetAlpha(alpha);
         GUI.Label(r, text, style);
@@ -215,17 +215,6 @@ public class InGameChatHud : Singleton<InGameChatHud>
             _chatLineStyle.wordWrap = true;
             return _chatLineStyle;
         }
-    }
-
-    // Offset in layout units, turned into whole screen pixels (the chat is drawn at screen resolution).
-    private Rect Offset(Rect r, float x, float y)
-    {
-        return new Rect(r.x + ToPixels(x), r.y + ToPixels(y), r.width, r.height);
-    }
-
-    private float ToPixels(float v)
-    {
-        return v == 0 ? 0 : Mathf.Sign(v) * Mathf.Max(1f, Mathf.Round(Mathf.Abs(v) * Scale));
     }
 
     // In-game chat colors by staff role; players are white.
