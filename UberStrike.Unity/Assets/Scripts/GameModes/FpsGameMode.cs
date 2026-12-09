@@ -75,7 +75,7 @@ public abstract class FpsGameMode : ClientGameMode
         return data != null && (data.GameModifierFlags & (int)FullHouseFlag) != 0;
     }
 
-    // "Head only" (Deathmatch, Team Deathmatch, Team Elimination): only headshots do damage and only
+    // "Head Hunt" (Deathmatch, Team Deathmatch, Team Elimination): only headshots do damage and only
     // sniper rifles can be used (see HeadOnly). The client applies the rule; the server keeps the flag.
     public const GameFlags.GAME_FLAGS HeadOnlyFlag = (GameFlags.GAME_FLAGS)0x80;
 
@@ -112,7 +112,7 @@ public abstract class FpsGameMode : ClientGameMode
         if (IsFullHouse(data))
             str = string.IsNullOrEmpty(str) ? "Full House" : str + ", Full House";
         if (IsHeadOnly(data))
-            str = string.IsNullOrEmpty(str) ? "Head Only" : str + ", Head Only";
+            str = string.IsNullOrEmpty(str) ? HeadOnly.Name : str + ", " + HeadOnly.Name;
 
         return str;
     }

@@ -94,7 +94,7 @@ public class GameModeObjectiveHud : Singleton<GameModeObjectiveHud>
                 : "One hit kills. Get as many kills as you can before the time runs out.");
         }
 
-        // Head only rooms: the objective starts with the rule
+        // Head Hunt rooms: the objective starts with the rule
         if (HeadOnly.IsActive)
         {
             if (gameMode == GameMode.DeathMatch)
