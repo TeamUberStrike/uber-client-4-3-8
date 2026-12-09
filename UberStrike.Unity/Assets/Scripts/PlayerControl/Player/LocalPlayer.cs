@@ -769,7 +769,8 @@ public class LocalPlayer : MonoBehaviour
         InputManager.Instance.IsInputEnabled = true;
         Screen.lockCursor = true;
 
-        if (GlobalUIRibbon.Exists) GlobalUIRibbon.Instance.Hide();
+        // back by Esc: EscapeKey hides the top bar a moment later (no slide-in again on every press when mashing Esc)
+        if (GlobalUIRibbon.Exists && !EscapeKey.KeepRibbonForEsc()) GlobalUIRibbon.Instance.Hide();
 
         UpdateWeaponController();
 
