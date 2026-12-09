@@ -73,6 +73,8 @@ public class QuickItemGroupHud
             return;
         }
 #endif
+        foreach (QuickItemHud slot in _quickItemSlots)
+            if (!slot.IsEmpty) slot.HideKeyLabelWhenCollapsed();
         _quickItemsGroup.Draw();
     }
 
