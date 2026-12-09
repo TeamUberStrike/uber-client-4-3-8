@@ -47,6 +47,10 @@ public static class GuiManager
     private const float TooltipTextHeight = 16f;
 
     private static GUIStyle _tooltipStyle;
+    // The menu style the tooltip font comes from. Its font is read again on every draw: with sharp menu fonts
+    // (CrispMenuFonts) the skin styles get a new font copy when the glyph atlas is rebuilt, and the old copy would
+    // show scrambled glyphs.
+    private static GUIStyle _tooltipFontStyle;
     private static int _tooltipStyleWidth;
     private static int _tooltipStyleHeight;
     private static float _tooltipScale = 1f;     // font size / the old 11 px font (bubble edge, spacing)
@@ -67,18 +71,23 @@ public static class GuiManager
                 _tooltipDrawScale = 1f;
                 return BlueStonez.tooltip;
             }
-            if (_tooltipStyle != null && _tooltipStyleWidth == Screen.width && _tooltipStyleHeight == Screen.height) return _tooltipStyle;
+            if (_tooltipStyle != null && _tooltipStyleWidth == Screen.width && _tooltipStyleHeight == Screen.height)
+            {
+                if (_tooltipFontStyle != null && _tooltipFontStyle.font != null) _tooltipStyle.font = _tooltipFontStyle.font;
+                return _tooltipStyle;
+            }
 
             _tooltipStyleWidth = Screen.width;
             _tooltipStyleHeight = Screen.height;
             float target = TooltipTextHeight * DesktopMenuScale;
             Font font = BlueStonez.tooltip.font;
+            _tooltipFontStyle = BlueStonez.tooltip;
             float bestDiff = float.MaxValue;
             foreach (GUIStyle s in new[] { BlueStonez.label_interparkbold_13pt, BlueStonez.label_interparkbold_16pt, BlueStonez.label_interparkbold_18pt, BlueStonez.label_interparkbold_32pt })
             {
                 if (s == null || s.font == null || s.font.fontSize <= 0) continue;
                 float diff = Mathf.Abs(s.font.fontSize - target);
-                if (diff < bestDiff) { bestDiff = diff; font = s.font; }
+                if (diff < bestDiff) { bestDiff = diff; font = s.font; _tooltipFontStyle = s; }
             }
 
             int fontSize = Mathf.Max(1, font.fontSize);
