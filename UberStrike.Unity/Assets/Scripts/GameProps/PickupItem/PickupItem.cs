@@ -81,7 +81,7 @@ public class PickupItem : MonoBehaviour
 
     private void OnTriggerEnter(Collider c)
     {
-        if (IsAvailable && c.tag == "Player")
+        if (IsAvailable && !_hiddenByInstakill && c.tag == "Player")
         {
             if (GameState.HasCurrentPlayer && GameState.LocalCharacter.IsAlive)
             {
@@ -145,15 +145,19 @@ public class PickupItem : MonoBehaviour
 
     public void SetItemAvailable(bool isVisible)
     {
-        // on respawn
-        if (isVisible)
+        // no sparkles where Instakill hides the pickups
+        if (!_hiddenByInstakill)
         {
-            ParticleEffectController.ShowPickUpEffect(_pickupItem.position, 5);
-        }
-        // on pickup
-        else if (IsAvailable)
-        {
-            ParticleEffectController.ShowPickUpEffect(_pickupItem.position, 100);
+            // on respawn
+            if (isVisible)
+            {
+                ParticleEffectController.ShowPickUpEffect(_pickupItem.position, 5);
+            }
+            // on pickup
+            else if (IsAvailable)
+            {
+                ParticleEffectController.ShowPickUpEffect(_pickupItem.position, 100);
+            }
         }
 
         foreach (Renderer r in _renderers)
@@ -165,6 +169,37 @@ public class PickupItem : MonoBehaviour
         }
 
         IsAvailable = isVisible;
+    }
+
+    // Instakill: a clean map. Every pickup (health, armor, ammo, weapons) is hidden, with its lights and effects,
+    // and cannot be picked up. The room is Instakill or not for its whole life, so this switches once.
+    private bool _hiddenByInstakill;
+    private List<Behaviour> _hiddenLights;
+    private List<Renderer> _hiddenRenderers;
+
+    private void LateUpdate()
+    {
+        bool hide = Instakill.IsActive;
+        if (hide == _hiddenByInstakill) return;
+        _hiddenByInstakill = hide;
+
+        if (hide)
+        {
+            _hiddenRenderers = new List<Renderer>();
+            foreach (Renderer r in GetComponentsInChildren<Renderer>(false))
+                if (r.enabled) { r.enabled = false; _hiddenRenderers.Add(r); }
+            _hiddenLights = new List<Behaviour>();
+            foreach (Light l in GetComponentsInChildren<Light>(false))
+                if (l.enabled) { l.enabled = false; _hiddenLights.Add(l); }
+        }
+        else
+        {
+            if (_hiddenRenderers != null) foreach (Renderer r in _hiddenRenderers) if (r) r.enabled = true;
+            if (_hiddenLights != null) foreach (Behaviour l in _hiddenLights) if (l) l.enabled = true;
+            _hiddenRenderers = null;
+            _hiddenLights = null;
+        }
+        if (_pickupItem) _pickupItem.gameObject.SetActive(!hide);
     }
 
     protected virtual bool OnPlayerPickup() { return true; }

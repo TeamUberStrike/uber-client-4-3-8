@@ -134,6 +134,9 @@ public static class AmmoDepot
 
     public static bool HasAmmoOfClass(UberstrikeItemClass t)
     {
+        // Instakill: unlimited ammo
+        if (Instakill.IsActive) return true;
+
         AmmoType type;
 
         return t == UberstrikeItemClass.WeaponMelee || (TryGetAmmoType(t, out type) && HasAmmoOfType(type));
@@ -199,6 +202,9 @@ public static class AmmoDepot
 
     public static bool UseAmmoOfClass(UberstrikeItemClass t)
     {
+        // Instakill: unlimited ammo, nothing is used up
+        if (Instakill.IsActive) return true;
+
         AmmoType type;
         if (TryGetAmmoType(t, out type))
             return UseAmmoOfType(type);
