@@ -65,8 +65,6 @@ public class CrosshairSettings
     // Off: a shot pushes the lines out to the spread distance from the center (lines further out than that don't move).
     // On: the spread is added on top of the line offset, so every line with firing error moves.
     public bool OverrideFiringErrorOffset;
-    // Off: shotguns keep their UberStrike reticle (it shows the pellet spread). On: every weapon uses this crosshair.
-    public bool OverrideAllPrimary;
     public CrosshairLines Inner = new CrosshairLines();
     public CrosshairLines Outer = new CrosshairLines();
 
@@ -98,7 +96,6 @@ public class CrosshairSettings
         CenterDotOpacity = 1f;
         CenterDotThickness = 2;
         OverrideFiringErrorOffset = true;
-        OverrideAllPrimary = false;
         // Same defaults as Valorant, so its crosshair codes (which leave defaults out) come out right here.
         SetLines(Inner, true, 0.8f, 6, 2, 3, false, 1f, true, 1f);
         SetLines(Outer, true, 0.35f, 2, 2, 10, true, 1f, true, 1f);
@@ -160,7 +157,6 @@ public class CrosshairSettings
         Code(t, "z", CenterDotThickness, d.CenterDotThickness);
         Code(t, "a", CenterDotOpacity, d.CenterDotOpacity);
         Code(t, "f", OverrideFiringErrorOffset, d.OverrideFiringErrorOffset);
-        Code(t, "m", OverrideAllPrimary, d.OverrideAllPrimary);
         // UberStrike only (Valorant has no hit colors).
         Code(t, "k", HitColors, d.HitColors);
         CodeLines(t, "0", Inner, d.Inner);
@@ -247,7 +243,7 @@ public class CrosshairSettings
             case "z": CenterDotThickness = CodeInt(value, CenterDotThickness, 1, MaxCenterDotThickness); break;
             case "a": CenterDotOpacity = CodeFloat(value, CenterDotOpacity, 0f, 1f); break;
             case "f": OverrideFiringErrorOffset = value == "1"; break;
-            case "m": OverrideAllPrimary = value == "1"; break;
+            // "m" (Valorant: override all primary crosshairs) is ignored: the crosshair is used for every weapon.
             case "k": HitColors = value == "1"; break;
         }
     }
@@ -337,7 +333,6 @@ public class CrosshairSettings
         Put(sb, "dotOpacity", CenterDotOpacity);
         Put(sb, "dotThickness", CenterDotThickness);
         Put(sb, "fireOffset", OverrideFiringErrorOffset);
-        Put(sb, "allPrimary", OverrideAllPrimary);
         PutLines(sb, "inner", Inner);
         PutLines(sb, "outer", Outer);
         return sb.ToString();
@@ -393,7 +388,6 @@ public class CrosshairSettings
         CenterDotOpacity = Get(v, "dotOpacity", CenterDotOpacity, 0f, 1f);
         CenterDotThickness = Get(v, "dotThickness", CenterDotThickness, 1, MaxCenterDotThickness);
         OverrideFiringErrorOffset = Get(v, "fireOffset", OverrideFiringErrorOffset);
-        OverrideAllPrimary = Get(v, "allPrimary", OverrideAllPrimary);
         GetLines(v, "inner", Inner, MaxInnerOffset);
         GetLines(v, "outer", Outer, MaxOuterOffset);
     }

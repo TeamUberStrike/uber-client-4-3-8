@@ -102,52 +102,52 @@ public class Reticle
     {
         Matrix4x4 reset = keepMatrix ? GUI.matrix : Matrix4x4.identity;
         Vector2 center = new Vector2(position.x + position.width * 0.5f, position.y + position.height * 0.5f);
+        // The pivot in the coordinates GUI.matrix is applied to (inside groups too). Unity's RotateAroundPivot and
+        // ScaleAroundPivot use this point but apply the turn after the matrix, which puts the parts in the wrong place
+        // under a scaled matrix (the crosshair preview in the options is drawn at 2x at 1440p).
+        GUI.matrix = Matrix4x4.identity;
+        Vector2 pivot = GUIUtility.GUIToScreenPoint(center);
+        GUI.matrix = reset;
 
         // rotate
         if (_texRotate)
         {
-            GUIUtility.RotateAroundPivot(_currentAngle, center);
+            GUI.matrix = reset * AroundPivot(pivot, _currentAngle, 1f);
             GUI.DrawTexture(position, _texRotate);
-            //GUIUtility.RotateAroundPivot(-_currentAngle, center);
             GUI.matrix = reset;
         }
 
         // scale
         if (_texScale1)
         {
-            GUIUtility.ScaleAroundPivot(new Vector2(_currentInnerRatio, _currentInnerRatio), center);
+            GUI.matrix = reset * AroundPivot(pivot, 0f, _currentInnerRatio);
             GUI.DrawTexture(position, _texScale1);
-            //GUIUtility.ScaleAroundPivot(new Vector2(1 / _currentInnerRatio, 1 / _currentInnerRatio), center);
             GUI.matrix = reset;
         }
 
         if (_texScale2)
         {
-            GUIUtility.ScaleAroundPivot(new Vector2(_currentOutterRatio, _currentOutterRatio), center);
+            GUI.matrix = reset * AroundPivot(pivot, 0f, _currentOutterRatio);
             GUI.DrawTexture(position, _texScale2);
-            //GUIUtility.ScaleAroundPivot(new Vector2(1 / _currentOutterRatio, 1 / _currentOutterRatio), center);
             GUI.matrix = reset;
         }
 
-        // translate
+        // translate: the same piece four times, turned a quarter each time
         if (_texTranslate)
         {
             position.x += _currentDistance;
-
-            GUI.DrawTexture(position, _texTranslate);
-            GUIUtility.RotateAroundPivot(-90, center);
-
-            GUI.DrawTexture(position, _texTranslate);
-            GUIUtility.RotateAroundPivot(-90, center);
-
-            GUI.DrawTexture(position, _texTranslate);
-            GUIUtility.RotateAroundPivot(-90, center);
-
-            GUI.DrawTexture(position, _texTranslate);
-            GUIUtility.RotateAroundPivot(-90, center);
-
+            for (int i = 0; i < 4; i++)
+            {
+                GUI.matrix = reset * AroundPivot(pivot, -90f * i, 1f);
+                GUI.DrawTexture(position, _texTranslate);
+            }
             GUI.matrix = reset;
         }
+    }
+
+    private static Matrix4x4 AroundPivot(Vector2 pivot, float angle, float scale)
+    {
+        return Matrix4x4.TRS(pivot, Quaternion.Euler(0f, 0f, angle), new Vector3(scale, scale, 1f)) * Matrix4x4.TRS(-pivot, Quaternion.identity, Vector3.one);
     }
 
     private Texture _texRotate;

@@ -22,7 +22,6 @@ public class ReticleHud : Singleton<ReticleHud>
 
     public void ConfigureReticle(WeaponItemConfiguration weapon)
     {
-        _itemClass = weapon.ItemClass;
         var reticle = ReticleRepository.Instance.GetReticle(weapon.ItemClass);
 
         _reticle = new ReticleConfiguration()
@@ -105,9 +104,8 @@ public class ReticleHud : Singleton<ReticleHud>
     private void DrawReticle(Reticle reticle)
     {
         CrosshairSettings settings = CrosshairSettings.Current;
-        // Shotguns keep their own reticle (it shows the spread) unless the profile overrides all of them.
-        bool ownReticle = _itemClass == UberstrikeItemClass.WeaponShotgun && !settings.OverrideAllPrimary;
-        if (settings.Legacy || ownReticle)
+        // The custom crosshair is used for every weapon (shotguns too); the legacy switch brings back all the old reticles.
+        if (settings.Legacy)
         {
             reticle.Draw(new Rect((Screen.width - 64) * 0.5f, (Screen.height - 64) * 0.5f, 64, 64));
             return;
@@ -190,7 +188,6 @@ public class ReticleHud : Singleton<ReticleHud>
     }
 
     private ReticleConfiguration _reticle;
-    private UberstrikeItemClass _itemClass;
     private ReticleState _curState;
     private bool _isDisplayingEnemyReticle;
     private float _enemyReticleHideTime;

@@ -641,8 +641,8 @@ public static class OptionsTheme
     private static GUIStyle Scrollbar(GUIStyle source, bool vertical)
     {
         GUIStyle s = new GUIStyle(source);
-        SetBackground(s, Rounded(8, 8, 3.5f, FieldBg, FieldBorder, 1f), 4);
-        if (vertical) s.fixedWidth = 8; else s.fixedHeight = 8;
+        SetBackground(s, Rounded(10, 10, 4.5f, FieldBg, FieldBorder, 1f), 5);
+        if (vertical) s.fixedWidth = 10; else s.fixedHeight = 10;
         s.padding = new RectOffset(1, 1, 1, 1);
         return s;
     }
@@ -662,9 +662,10 @@ public static class OptionsTheme
     private static GUIStyle ScrollThumb(GUIStyle source, bool vertical)
     {
         GUIStyle s = new GUIStyle(source);
-        SetBackground(s, Rounded(6, 6, 2.5f, AccentDark, AccentDark, 0f), 3);
-        s.hover.background = s.active.background = Rounded(6, 6, 2.5f, Accent, Accent, 0f);
-        if (vertical) s.fixedWidth = 6; else s.fixedHeight = 6;
+        // Same colors as the buttons: blue fill, light blue edge, lighter while hovered or dragged.
+        SetBackground(s, Rounded(8, 8, 3.5f, AccentDark, Accent, 1f), 4);
+        s.hover.background = s.active.background = Rounded(8, 8, 3.5f, Color.Lerp(AccentDark, Accent, 0.45f), AccentHover, 1f);
+        if (vertical) s.fixedWidth = 8; else s.fixedHeight = 8;
         return s;
     }
 

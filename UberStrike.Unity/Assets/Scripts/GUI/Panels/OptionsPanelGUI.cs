@@ -213,6 +213,8 @@ public class OptionsPanelGUI : PanelGuiBase
 
         // Do Tabs
         GUI.BeginGroup(new Rect(OptionsTheme.Margin, 55, InnerWidth, ContentHeight), string.Empty, OptionsTheme.Content);
+        // Every tab draws its scroll view with the theme skin (blue scrollbar), not only the ones that set it themselves.
+        GUI.skin = OptionsTheme.Skin;
         switch (_selectedOptionsTab)
         {
             case TAB_GENERAL:
@@ -480,7 +482,6 @@ public class OptionsPanelGUI : PanelGuiBase
                 graphicsChanged = true;
             }
 
-            GUI.Label(new Rect(GroupMarginX, 90, width, 30), new GUIContent(string.Empty, "This setting will take effect after reloading"));
             if (HorizontalScrollbar(new Rect(GroupMarginX, 90, width, 30), "Texture Quality:", ref _textureQuality, 0, MasterTextureLimit))
             {
                 graphicsChanged = true;
@@ -1021,12 +1022,23 @@ public class OptionsPanelGUI : PanelGuiBase
         DoCrosshairProfiles(w);
         s = CrosshairSettings.Current;
 
-        const int crosshairRows = 11;
+        const int crosshairRows = 10;
         const int lineRows = 10;
         float crosshairHeight = crosshairRows * CrosshairRowHeight + 20;
         float linesHeight = lineRows * CrosshairRowHeight + 20;
         float contentHeight = 20 + crosshairHeight + 30 + linesHeight + 30 + linesHeight + 10;
         float width = w - 20 - GroupMarginX;
+
+        // The mouse wheel scrolls the settings anywhere on the tab (over the preview and profile bar too). Handled here,
+        // before the scroll view, so it works whatever is under the mouse.
+        Event wheel = Event.current;
+        if (!_crosshairImportOpen && wheel.type == EventType.ScrollWheel && new Rect(0, 0, w, ContentHeight).Contains(wheel.mousePosition))
+        {
+            OptionsTheme.CloseDropdown();
+            float maxScroll = Mathf.Max(0, contentHeight - (ContentHeight - CrosshairScrollTop - 2));
+            _scrollCrosshair.y = Mathf.Clamp(_scrollCrosshair.y + wheel.delta.y * 20f, 0, maxScroll);
+            wheel.Use();
+        }
 
         if (_crosshairImportOpen)
         {
@@ -1055,7 +1067,6 @@ public class OptionsPanelGUI : PanelGuiBase
                 s.CenterDotOpacity = SliderRow("Center Dot Opacity", s.CenterDotOpacity, 0, 1, 0.01f, 1, custom && s.CenterDot);
                 s.CenterDotThickness = IntSliderRow("Center Dot Thickness", s.CenterDotThickness, 1, CrosshairSettings.MaxCenterDotThickness, 1, custom && s.CenterDot);
                 s.OverrideFiringErrorOffset = OnOffRow("Override Firing Error Offset With Crosshair Offset", s.OverrideFiringErrorOffset, 0, custom);
-                s.OverrideAllPrimary = OnOffRow("Override All Primary Crosshairs With My Primary Crosshair", s.OverrideAllPrimary, 0, custom);
             }
             GUI.EndGroup();
             y += crosshairHeight + 30;
@@ -1064,6 +1075,8 @@ public class OptionsPanelGUI : PanelGuiBase
             y += linesHeight + 30;
             DoCrosshairLines("Outer Lines", "Outer Line", s.Outer, CrosshairSettings.MaxOuterOffset, y, width, linesHeight, !s.Legacy);
         }
+        // A greyed-out last row must not leave the scroll view disabled.
+        GUI.enabled = _crosshairEnabled;
         GUITools.EndScrollView();
 
         GUI.enabled = _crosshairEnabled;
