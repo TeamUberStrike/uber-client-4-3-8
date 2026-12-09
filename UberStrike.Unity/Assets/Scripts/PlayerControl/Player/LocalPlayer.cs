@@ -486,7 +486,8 @@ public class LocalPlayer : MonoBehaviour
         IUnityItem w4 = LoadoutManager.Instance.GetItemOnSlot(LoadoutSlotType.WeaponTertiary).Item;
 
         // Instakill: the picked lance only, and the free spring grenades as the only quick item.
-        // Head Hunt: the loadout's sniper rifles only (the basic Sniper Rifle without any), and no quick items.
+        // Head Hunt: the loadout's sniper rifles only (the basic Sniper Rifle without any), and no quick items
+        // (the free spring grenades with "Enable SG").
         if (Instakill.IsActive)
         {
             w1 = Instakill.GetSlotWeapon(0);
@@ -503,7 +504,7 @@ public class LocalPlayer : MonoBehaviour
         }
         if (Instakill.IsLimitedLoadout)
         {
-            QuickItem grenade = Instakill.IsActive ? Instakill.GetSpringGrenade() : null;
+            QuickItem grenade = Instakill.IsActive || HeadOnly.GrenadesEnabled ? Instakill.GetSpringGrenade() : null;
             info.QuickItems[0] = grenade != null ? grenade.ItemId : 0;
             info.QuickItems[1] = info.QuickItems[2] = 0;
         }

@@ -5,7 +5,8 @@ using UberStrike.Realtime.Common;
 // - only headshots hurt other players (normal headshot damage); a hit anywhere else does nothing.
 // - players keep only the sniper rifles of their own loadout; a loadout without any sniper rifle gets the basic
 //   Sniper Rifle as its primary weapon (owned or not).
-// - no quick items at all (no spring grenades), no weapon pickups and no dropped weapons.
+// - no quick items from the loadout, no weapon pickups and no dropped weapons; with "Enable SG" free spring
+//   grenades (like Instakill), otherwise no quick items at all.
 // The player's own loadout and inventory are not changed.
 public static class HeadOnly
 {
@@ -20,6 +21,12 @@ public static class HeadOnly
     public static bool IsActive
     {
         get { return GameState.HasCurrentGame && FpsGameMode.IsHeadOnly(GameState.CurrentGame.GameData); }
+    }
+
+    // "Enable SG": free spring grenades in the first quick slot.
+    public static bool GrenadesEnabled
+    {
+        get { return GameState.HasCurrentGame && FpsGameMode.IsHeadOnlyGrenades(GameState.CurrentGame.GameData); }
     }
 
     public static bool IsSniper(IUnityItem item)
