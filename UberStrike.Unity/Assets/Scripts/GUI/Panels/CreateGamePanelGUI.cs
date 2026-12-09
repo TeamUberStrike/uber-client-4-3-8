@@ -511,7 +511,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                     }
                     bool grenades = OptionToggle(new Rect(OFFSET + 130, optionY, 130, 20),
                         _headOnlyGrenades,
-                        new GUIContent(" Enable SG", "Need some chaos in your games too? Enable spring grenades!"));
+                        new GUIContent(" Enable SG", "Need some more chaos? Enable spring grenades!"));
                     if (_headOnly)
                         _headOnlyGrenades = grenades;
                     GUI.color = oldColor;
