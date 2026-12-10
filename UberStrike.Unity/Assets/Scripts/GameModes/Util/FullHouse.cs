@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// "Full House" (Team Deathmatch / Team Elimination game option, FpsGameMode.FullHouseFlag).
+// "Full House" (Team Deathmatch / Team Elimination / Instakill game option, FpsGameMode.FullHouseFlag).
 // Players join a team and spawn as usual, but nobody can move, jump, shoot or use quick items
 // until every slot of the room is taken. Mouse look and the Tab screen keep working.
 // When the room is full: "Match Starts In 5, 4, 3, 2, 1, Fight" and the match is on.
@@ -26,14 +26,45 @@ public static class FullHouse
     // leaves, and not for the next match or round either).
     public static void Update(TeamDeathMatchGameMode mode)
     {
-        if (_started || mode == null || !FpsGameMode.IsFullHouse(mode.GameData))
+        if (mode == null)
+        {
+            Holding = false;
+            return;
+        }
+        Update(mode, mode.BlueTeamPlayerCount + mode.RedTeamPlayerCount, mode.BlueTeamSplat + mode.RedTeamSplat > 0);
+    }
+
+    // Deathmatch (the Instakill rooms): everyone who has joined counts, a kill means the match is on.
+    public static void UpdateDeathMatch(DeathMatchGameMode mode)
+    {
+        if (mode == null)
+        {
+            Holding = false;
+            return;
+        }
+
+        bool played = false;
+        foreach (UberStrike.Realtime.Common.CharacterInfo player in mode.Players.Values)
+        {
+            if (player.Kills > 0)
+            {
+                played = true;
+                break;
+            }
+        }
+        Update(mode, mode.Players.Count, played);
+    }
+
+    private static void Update(FpsGameMode mode, int joined, bool played)
+    {
+        if (_started || !FpsGameMode.IsFullHouse(mode.GameData))
         {
             Holding = false;
             return;
         }
 
         // joined a match that is already being played (somebody left and we took the slot)
-        if (!IsCountingDown && mode.BlueTeamSplat + mode.RedTeamSplat > 0)
+        if (!IsCountingDown && played)
         {
             Start();
             return;
@@ -54,7 +85,6 @@ public static class FullHouse
             return;
         }
 
-        int joined = mode.BlueTeamPlayerCount + mode.RedTeamPlayerCount;
         int max = mode.GameData.MaxPlayers;
 
         if (joined >= max)
