@@ -88,7 +88,7 @@ public class HudController : MonoSingleton<HudController>
             // picked right away (an open side panel shows the picker itself).
             if (Instakill.IsActive)
             {
-                if (!SceneGuiController.IsPanelOpen)
+                if (!SceneGuiController.IsPanelOpen && GamePageManager.IsCurrentPage(PageType.None))
                 {
                     if (_instakillPicker == null) _instakillPicker = new InstakillPickerGUI();
                     _instakillPicker.Draw();
