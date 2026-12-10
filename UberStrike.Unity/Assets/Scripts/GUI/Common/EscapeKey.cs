@@ -5,7 +5,8 @@ using UnityEngine;
 // 1. a popup with a Cancel button (Leaving Game, Quit, ...): Cancel
 // 2. an open panel (Options, Create Game, Help, Buy, ...): closed; Options like its OK button (settings saved).
 //    Login, sign-up and name change panels stay.
-// 3. in a match: Esc while playing asks "Leaving Game?" (Leave / Cancel, see LocalPlayer); paused: Continue at once
+// 3. in a match: Esc while playing pauses with the top bar (LocalPlayer); Esc again asks "Leaving Game?" (Leave / Cancel,
+//    Cancel or Esc goes straight back into the game); paused with a side panel (chat, Loadout): Continue at once
 // 4. menus: Play goes from the game list back to the region list, every other page back to Home.
 // A key being bound in Options, an open Options drop-down or a focused text field takes the Esc itself.
 public class EscapeKey : MonoBehaviour
@@ -76,6 +77,14 @@ public class EscapeKey : MonoBehaviour
 
         if (GameState.HasCurrentGame)
         {
+            // paused by Esc (no side panel, alive): the second Esc asks "Leaving Game?"
+            if (GameState.LocalPlayer != null && GameState.LocalPlayer.IsGamePaused && GameState.HasCurrentPlayer &&
+                GameState.LocalCharacter.IsAlive && GamePageManager.IsCurrentPage(PageType.None))
+            {
+                AskLeaveGame();
+                return;
+            }
+
             PlayerStateMsgHud hud = PlayerStateMsgHud.Instance;
             if (GameState.LocalPlayer != null && GameState.LocalPlayer.IsGamePaused && hud.ButtonEnabled &&
                 hud.ButtonCaption == LocalizedStrings.Continue)
@@ -106,6 +115,12 @@ public class EscapeKey : MonoBehaviour
                 MenuPageManager.Instance.LoadPage(PageType.Home);
                 break;
         }
+    }
+
+    // This frame's Esc has been handled (by the key in LocalPlayer); its GUI event does nothing more.
+    public static void MarkUsed()
+    {
+        _lastFrame = Time.frameCount;
     }
 
     // Esc while playing: the "Leaving Game" question (desktop). Leave goes to Home; Cancel, or Esc again, continues at once.

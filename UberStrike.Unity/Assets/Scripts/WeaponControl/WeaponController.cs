@@ -46,6 +46,25 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
         ShowWeapon(_slotTypes[i]);
     }
 
+    // Another weapon than the one in the hands to switch to (none in hand: any weapon counts).
+    private bool HasOtherWeapon
+    {
+        get
+        {
+            if (_weapon == null) return true;
+            for (int i = 0; i < _weapons.Length; i++)
+                if (_weapons[i] != null && _weapons[i] != _weapon) return true;
+            return false;
+        }
+    }
+
+    // Scroll wheel with only one weapon (Instakill): no switch to the same weapon (name, sound, loadout bar again and
+    // again). While zoomed the wheel still zooms.
+    private bool OnlyWeaponNotZoomed
+    {
+        get { return _weapon != null && !HasOtherWeapon && _weapon.InputHandler != null && _weapon.InputHandler.CanChangeWeapon(); }
+    }
+
     public void ShowFirstWeapon()
     {
         _currentSlotID.Reset();
@@ -684,6 +703,7 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
 
     private void PrevWeaponCallback(InputChangeEvent ev, LoadoutSlotType slotType)
     {
+        if (OnlyWeaponNotZoomed) return;
         //if (slotType != LoadoutSlotType.None)
         {
             if ((_weapon == null || ev.IsDown && _weapon.InputHandler.CanChangeWeapon()) && GUITools.SaveClickIn(0.2f))
@@ -701,6 +721,7 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
 
     private void NextWeaponCallback(InputChangeEvent ev, LoadoutSlotType slotType)
     {
+        if (OnlyWeaponNotZoomed) return;
         if ((_weapon == null || ev.IsDown && _weapon.InputHandler.CanChangeWeapon()) && GUITools.SaveClickIn(0.2f))
         {
             GUITools.Clicked();
