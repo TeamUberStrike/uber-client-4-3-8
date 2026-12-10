@@ -18,8 +18,10 @@ class ScreenshotHud : Singleton<ScreenshotHud>
 
     public void Draw()
     {
+        // not while typing (a chat field has the keyboard) or paused (side panel, e.g. the chat opened with L)
         if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.P 
-            && GameState.CurrentGame.IsMatchRunning && GameState.LocalCharacter.IsAlive)
+            && GameState.CurrentGame.IsMatchRunning && GameState.LocalCharacter.IsAlive
+            && GUIUtility.keyboardControl == 0 && !InGameChatHud.Instance.CanInput && !GameState.LocalPlayer.IsGamePaused)
         {
             HudDrawFlagGroup.Instance.IsScreenshotMode = !HudDrawFlagGroup.Instance.IsScreenshotMode;
         }
