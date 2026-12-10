@@ -254,6 +254,8 @@ class SceneGuiController : MonoBehaviour
             }
         }
         GUI.EndGroup();
+        // sliding out after Continue / Esc: the game already runs, so the chat field must not catch the movement keys
+        if (_closing) GUIUtility.keyboardControl = 0;
         _guiPages[_currentGuiPageIndex].DrawGUI(new Rect(_rect.x, _rect.y + 57, _rect.width, _rect.height - 56));
 
         MobileMenuScale.End(scaleMatrix);

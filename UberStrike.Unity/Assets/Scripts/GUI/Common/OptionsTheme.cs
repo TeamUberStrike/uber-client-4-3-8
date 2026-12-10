@@ -301,6 +301,12 @@ public static class OptionsTheme
 
     private const float DropdownRow = 20f;
     private static string _ddId, _ddPickedId;
+
+    // A drop-down list is open (Esc closes it, not the panel).
+    public static bool IsDropDownOpen
+    {
+        get { return _ddId != null; }
+    }
     private static Rect _ddList;
     private static string[] _ddItems;
     private static int _ddSelected, _ddPicked = -1;

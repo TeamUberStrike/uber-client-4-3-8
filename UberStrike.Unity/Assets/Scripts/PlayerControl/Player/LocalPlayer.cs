@@ -102,12 +102,22 @@ public class LocalPlayer : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (!IsGamePaused)
+            if (InGameChatHud.Instance.CanInput)
             {
-                Pause();
+                // typing a chat line: Esc only closes it (InGameChatHud)
             }
-
-            if (GlobalUIRibbon.Exists) GlobalUIRibbon.Instance.Show();
+            else if (!IsGamePaused)
+            {
+                // playing: Esc pauses with the top bar (Options in reach); Esc again asks "Leaving Game?" (EscapeKey)
+                Pause();
+                if (GlobalUIRibbon.Exists) GlobalUIRibbon.Instance.Show();
+                EscapeKey.MarkUsed();   // the same press must not also reach the second step (EscapeKey.OnGUI)
+            }
+            else
+            {
+                // paused: Esc works like Back / Cancel / Continue (see EscapeKey)
+                EscapeKey.Back();
+            }
         }
         //check all special key commands here
         else if (!InGameChatHud.Instance.CanInput)
@@ -757,7 +767,8 @@ public class LocalPlayer : MonoBehaviour
         InputManager.Instance.IsInputEnabled = true;
         Screen.lockCursor = true;
 
-        if (GlobalUIRibbon.Exists) GlobalUIRibbon.Instance.Hide();
+        // back by Esc: EscapeKey hides the top bar a moment later (no slide-in again on every press when mashing Esc)
+        if (GlobalUIRibbon.Exists && !EscapeKey.KeepRibbonForEsc()) GlobalUIRibbon.Instance.Hide();
 
         UpdateWeaponController();
 
