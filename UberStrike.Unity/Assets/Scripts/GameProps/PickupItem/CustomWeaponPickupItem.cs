@@ -18,7 +18,7 @@ public class CustomWeaponPickupItem : PickupItem
 
             LayerUtil.SetLayerRecursively(decorator.transform, UberstrikeLayer.Default);
 
-            _renderers = decorator.GetComponentsInChildren<MeshRenderer>(true);
+            CacheWeaponRenderers(decorator.transform);
         }
         else
         {
