@@ -430,6 +430,32 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                     _fullHouse = OptionToggle(new Rect(OFFSET, optionY, 260, 20),
                         _fullHouse,
                         new GUIContent(" Full House", "Nobody can move or shoot until every player has joined."));
+                    optionY += 22;
+                }
+
+                /* Head Hunt: only headshots do damage, snipers only */
+                if (CanBeHeadOnly)
+                {
+                    _headOnly = OptionToggle(new Rect(OFFSET, optionY, 260, 20),
+                        _headOnly,
+                        new GUIContent(" " + HeadOnly.Name, "Need some fun in your games? Sure. Headshot only it is!"));
+
+                    /* Enable SG: spring grenades in Head Hunt; grey and locked until Head Hunt is ticked */
+                    GUITools.PushGUIState();
+                    Color oldColor = GUI.color;
+                    if (!_headOnly)
+                    {
+                        _headOnlyGrenades = false;
+                        GUI.enabled = false;
+                        GUI.color = new Color(1f, 1f, 1f, 0.75f);
+                    }
+                    bool grenades = OptionToggle(new Rect(OFFSET + 130, optionY, 130, 20),
+                        _headOnlyGrenades,
+                        new GUIContent(" Enable SG", "Need some more chaos? Enable spring grenades!"));
+                    if (_headOnly)
+                        _headOnlyGrenades = grenades;
+                    GUI.color = oldColor;
+                    GUITools.PopGUIState();
                 }
 
                 //ToggleGameFlag(GameFlags.GAME_FLAGS.LowGravity, 206, LocalizedStrings.LowGravity);
@@ -463,7 +489,18 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
         }
     }
 
-    // The flags sent with a new game: the arena flag plus Instakill, Competitive (TDM) and Full House (TDM, Elimination, Instakill).
+    // Head Hunt: Deathmatch, Team Deathmatch and Team Elimination (not Instakill).
+    private bool CanBeHeadOnly
+    {
+        get
+        {
+            return !_instakill && (_modeSelection.Current == GameModeType.DeathMatch ||
+                _modeSelection.Current == GameModeType.TeamDeathMatch || _modeSelection.Current == GameModeType.EliminationMode);
+        }
+    }
+
+    // The flags sent with a new game: the arena flag plus Instakill, Competitive (TDM), Full House (TDM, Elimination,
+    // Instakill) and Head Hunt (DM, TDM, Elimination).
     private GameFlags.GAME_FLAGS SelectedFlags
     {
         get
@@ -475,6 +512,10 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 flags |= FpsGameMode.CompetitiveFlag;
             if (_fullHouse && CanBeFullHouse)
                 flags |= FpsGameMode.FullHouseFlag;
+            if (_headOnly && CanBeHeadOnly)
+                flags |= FpsGameMode.HeadOnlyFlag;
+            if (_headOnly && _headOnlyGrenades && CanBeHeadOnly)
+                flags |= FpsGameMode.HeadOnlyGrenadesFlag;
             return flags;
         }
     }
@@ -676,6 +717,8 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
     private GameFlags.GAME_FLAGS _gameFlags = GameFlags.GAME_FLAGS.None;
     private bool _competitive;
     private bool _fullHouse;
+    private bool _headOnly;
+    private bool _headOnlyGrenades;
     private bool _instakill;
     private bool _instakillTeams;
 
