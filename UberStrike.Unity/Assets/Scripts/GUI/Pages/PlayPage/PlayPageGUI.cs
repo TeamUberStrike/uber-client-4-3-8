@@ -38,7 +38,8 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
             LocalizedStrings.All + " Modes" , 
             LocalizedStrings.DeathMatch, 
             LocalizedStrings.TeamDeathMatch, 
-            LocalizedStrings.TeamElimination
+            LocalizedStrings.TeamElimination,
+            GameModes.InstakillName
         };
 
         List<string> allMaps = new List<string>();
@@ -1169,7 +1170,7 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
         if (_modesFilter[_currentMode] == LocalizedStrings.All + " Modes")
             selectedMode = true;
         else
-            selectedMode = GameModes.GetModeName((GameMode)game.GameMode) == _modesFilter[_currentMode];
+            selectedMode = GameModes.GetModeName(game) == _modesFilter[_currentMode];
 
         if (_gameNotFull)
             gameNotFull = !game.IsFull;
@@ -1270,7 +1271,7 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
 
                 //mode
                 x = 12 + _privateGameWidth + _moderatorInGameWidth + _gameNameWidth + _mapNameWidth - 4;
-                GUI.Label(new Rect(x, y, _gameModeWidth, 48), GameModes.GetModeName(game.GameMode), style);
+                GUI.Label(new Rect(x, y, _gameModeWidth, 48), GameModes.GetModeName(game), style);
                 GUI.Label(new Rect(x, y + 12, _gameModeWidth, 48), FpsGameMode.GetGameFlagText(game), style);
 
                 //time

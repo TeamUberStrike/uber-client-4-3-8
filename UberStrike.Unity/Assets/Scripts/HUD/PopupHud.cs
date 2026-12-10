@@ -129,27 +129,27 @@ public class RoundStartAnim : PopupAnim
             int countdown = 6 - Mathf.CeilToInt(Time.time - StartTime);
             if (countdown == 5 && _countdown5 == false)
             {
-                OnRoundStartCountdown("Round Starts In 5", SoundEffectType.GameMatchEndingCountdown5);
+                OnRoundStartCountdown(Prefix + " 5", SoundEffectType.GameMatchEndingCountdown5);
                 _countdown5 = true;
             }
             else if (countdown == 4 && _countdown4 == false)
             {
-                OnRoundStartCountdown("Round Starts In 4", SoundEffectType.GameMatchEndingCountdown4);
+                OnRoundStartCountdown(Prefix + " 4", SoundEffectType.GameMatchEndingCountdown4);
                 _countdown4 = true;
             }
             else if (countdown == 3 && _countdown3 == false)
             {
-                OnRoundStartCountdown("Round Starts In 3", SoundEffectType.GameMatchEndingCountdown3);
+                OnRoundStartCountdown(Prefix + " 3", SoundEffectType.GameMatchEndingCountdown3);
                 _countdown3 = true;
             }
             else if (countdown == 2 && _countdown2 == false)
             {
-                OnRoundStartCountdown("Round Starts In 2", SoundEffectType.GameMatchEndingCountdown2);
+                OnRoundStartCountdown(Prefix + " 2", SoundEffectType.GameMatchEndingCountdown2);
                 _countdown2 = true;
             }
             else if (countdown == 1 && _countdown1 == false)
             {
-                OnRoundStartCountdown("Round Starts In 1", SoundEffectType.GameMatchEndingCountdown1);
+                OnRoundStartCountdown(Prefix + " 1", SoundEffectType.GameMatchEndingCountdown1);
                 _countdown1 = true;
             }
             else if (countdown == 0 && _countdown0 == false)
@@ -165,6 +165,9 @@ public class RoundStartAnim : PopupAnim
         _popupText.Text = textStr;
         SfxManager.Play2dAudioClip(sound);
     }
+
+    // "Round Starts In" (Elimination) or "Match Starts In" (Full House)
+    public string Prefix = "Round Starts In";
 
     //private int _remainingSeconds;
     private bool _countdown5;
@@ -203,6 +206,13 @@ public class PopupHud : Singleton<PopupHud>
 
     public void PopupRoundStart()
     {
+        PopupRoundStart("Round Starts In");
+    }
+
+    // same 5..1 "Fight" countdown with another text, e.g. "Match Starts In"
+    public void PopupRoundStart(string prefix)
+    {
+        _roundStartPrefix = prefix;
         PopupType type = PopupType.RoundStart;
         DoPopup(type);
     }
@@ -265,7 +275,7 @@ public class PopupHud : Singleton<PopupHud>
         if (type == PopupType.RoundStart)
         {
             anim = new RoundStartAnim(_popupGroup, _glowBlur, _popupText, _spawnPosition,
-                _destBlurScale, _destTextScale, _displayTime, _fadeOutTime, _sound);
+                _destBlurScale, _destTextScale, _displayTime, _fadeOutTime, _sound) { Prefix = _roundStartPrefix };
         }
         else
         {
@@ -329,7 +339,7 @@ public class PopupHud : Singleton<PopupHud>
                 _fadeOutTime = 5.0f;
                 break;
             case PopupType.RoundStart:
-                _popupText.Text = "Round Starts In";
+                _popupText.Text = _roundStartPrefix;
                 _displayTime = 5.0f;
                 break;
             case PopupType.GameOver:
@@ -423,6 +433,7 @@ public class PopupHud : Singleton<PopupHud>
     private MeshGUIText _popupText;
     private Animatable2DGroup _popupGroup;
 
+    private string _roundStartPrefix = "Round Starts In";
     private Vector2 _spawnPosition;
     private float _scaleEnlargeFactor;
     private Vector2 _doubleKillScale;

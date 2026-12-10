@@ -484,6 +484,30 @@ public class LocalPlayer : MonoBehaviour
         IUnityItem w2 = LoadoutManager.Instance.GetItemOnSlot(LoadoutSlotType.WeaponPrimary).Item;
         IUnityItem w3 = LoadoutManager.Instance.GetItemOnSlot(LoadoutSlotType.WeaponSecondary).Item;
         IUnityItem w4 = LoadoutManager.Instance.GetItemOnSlot(LoadoutSlotType.WeaponTertiary).Item;
+
+        // Instakill: the picked lance only, and the free spring grenades as the only quick item.
+        // Head Hunt: the loadout's sniper rifles only (the basic Sniper Rifle without any), and no quick items
+        // (the free spring grenades with "Enable SG").
+        if (Instakill.IsActive)
+        {
+            w1 = Instakill.GetSlotWeapon(0);
+            w2 = Instakill.GetSlotWeapon(1);
+            w3 = Instakill.GetSlotWeapon(2);
+            w4 = Instakill.GetSlotWeapon(3);
+        }
+        else if (HeadOnly.IsActive)
+        {
+            w1 = HeadOnly.GetSlotWeapon(0, w1);
+            w2 = HeadOnly.GetSlotWeapon(1, w2);
+            w3 = HeadOnly.GetSlotWeapon(2, w3);
+            w4 = HeadOnly.GetSlotWeapon(3, w4);
+        }
+        if (Instakill.IsLimitedLoadout)
+        {
+            QuickItem grenade = Instakill.IsActive || HeadOnly.GrenadesEnabled ? Instakill.GetSpringGrenade() : null;
+            info.QuickItems[0] = grenade != null ? grenade.ItemId : 0;
+            info.QuickItems[1] = info.QuickItems[2] = 0;
+        }
         info.Weapons.SetWeaponSlot(WeaponInfo.SlotType.Melee, (w1 != null) ? w1.ItemId : 0, (w1 != null) ? w1.ItemClass : 0);
         info.Weapons.SetWeaponSlot(WeaponInfo.SlotType.Primary, (w2 != null) ? w2.ItemId : 0, (w2 != null) ? w2.ItemClass : 0);
         info.Weapons.SetWeaponSlot(WeaponInfo.SlotType.Secondary, (w3 != null) ? w3.ItemId : 0, (w3 != null) ? w3.ItemClass : 0);
@@ -802,7 +826,7 @@ public class LocalPlayer : MonoBehaviour
     }
     public bool IsWalkingEnabled
     {
-        get { return _isWalkingEnabled && InputManager.Instance.IsInputEnabled; }
+        get { return _isWalkingEnabled && InputManager.Instance.IsInputEnabled && !FullHouse.Holding; }
         set
         {
             _isWalkingEnabled = value;

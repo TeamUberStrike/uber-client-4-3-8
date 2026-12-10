@@ -88,31 +88,83 @@ public static class OptionsTheme
         GUI.color = prev;
     }
 
-    public static GUIStyle Window { get { Build(); return _window; } }
-    public static GUIStyle Header { get { Build(); return _header; } }
-    public static GUIStyle Tab { get { Build(); return _tab; } }
+    /// <summary>
+    /// Enable Legacy HUD (General tab): the panels get the original grey 4.3 styles (BlueStonez) instead of the
+    /// blue/black ones. Same layout, only the look changes.
+    /// </summary>
+    public static bool Legacy { get { return ApplicationDataManager.ApplicationOptions.LegacyHud; } }
+
+    public static GUIStyle Window { get { Build(); return Legacy ? Sharp(BlueStonez.window_standard_grey38) : _window; } }
+    public static GUIStyle Header { get { Build(); return Legacy ? Sharp(BlueStonez.tab_strip) : _header; } }
+    public static GUIStyle Tab { get { Build(); return Legacy ? Sharp(BlueStonez.tab_medium) : _tab; } }
     public static GUIStyle Content { get { Build(); return _content; } }
-    public static GUIStyle Group { get { Build(); return _group; } }
-    public static GUIStyle GroupTitle { get { Build(); return _groupTitle; } }
-    public static GUIStyle Label { get { Build(); return _label; } }
-    public static GUIStyle LabelSmall { get { Build(); return _labelSmall; } }
-    public static GUIStyle LabelLarge { get { Build(); return _labelLarge; } }
-    public static GUIStyle Button { get { Build(); return _button; } }
-    public static GUIStyle Choice { get { Build(); return _choice; } }
+    public static GUIStyle Group { get { Build(); return Legacy ? Sharp(BlueStonez.group_grey81) : _group; } }
+    public static GUIStyle GroupTitle { get { Build(); return Legacy ? Sharp(BlueStonez.label_group_interparkbold_18pt) : _groupTitle; } }
+    public static GUIStyle Label { get { Build(); return Legacy ? Sharp(BlueStonez.label_interparkbold_11pt_left) : _label; } }
+    public static GUIStyle LabelSmall { get { Build(); return Legacy ? Sharp(BlueStonez.label_interparkmed_10pt_left) : _labelSmall; } }
+    public static GUIStyle LabelLarge { get { Build(); return Legacy ? Sharp(BlueStonez.label_interparkbold_16pt_left) : _labelLarge; } }
+    public static GUIStyle Button { get { Build(); return Legacy ? LegacyButton : _button; } }
+    public static GUIStyle Choice { get { Build(); return Legacy ? Sharp(BlueStonez.tab_medium) : _choice; } }
+    // The old grey button with the tab text size, so "Reset Defaults" fits the bottom buttons. The font is taken again
+    // on every call (CrispMenuFonts swaps it when the glyph atlas is rebuilt).
+    private static GUIStyle _legacyButton;
+    private static GUIStyle LegacyButton
+    {
+        get
+        {
+            if (_legacyButton == null)
+            {
+                _legacyButton = new GUIStyle(BlueStonez.button);
+                _legacyButton.fontSize = BlueStonez.tab_medium.fontSize;
+                _legacyButton.fontStyle = BlueStonez.tab_medium.fontStyle;
+                _legacyButton.fixedWidth = 0;
+                _legacyButton.fixedHeight = 0;
+                _legacyButton.padding = new RectOffset(2, 2, 0, 0);
+            }
+            _legacyButton.font = SharpFont(BlueStonez.tab_medium.font);
+            return _legacyButton;
+        }
+    }
+    // Sharp copies of the old styles for the legacy look: the skin styles only get fonts for the menu scale, but the
+    // panels are drawn bigger (their own scale, see SetScale), which would stretch the letters. Each copy gets a font
+    // rendered at the panel scale, taken again on every call (it is replaced when the glyph atlas is rebuilt).
+    private static readonly Dictionary<GUIStyle, GUIStyle> _sharp = new Dictionary<GUIStyle, GUIStyle>();
+
+    public static GUIStyle Sharp(GUIStyle source)
+    {
+        if (source == null) return null;
+        GUIStyle copy;
+        if (!_sharp.TryGetValue(source, out copy))
+        {
+            copy = new GUIStyle(source);
+            _sharp[source] = copy;
+        }
+        copy.font = SharpFont(source.font != null ? source.font : BlueStonez.Skin.font);
+        return copy;
+    }
+
+    private static Font SharpFont(Font font)
+    {
+        return CrispMenuFonts.For(font, _fontScale > 0f ? _fontScale : 1f);
+    }
+
     public static GUIStyle Warning { get { Build(); return _warning; } }
     public static GUIStyle Countdown { get { Build(); return _countdown; } }
     /// <summary>Text field (and value box) look: dark field, accent border while typing.</summary>
-    public static GUIStyle Field { get { Build(); return _field; } }
+    public static GUIStyle Field { get { Build(); return Legacy ? Sharp(BlueStonez.textField) : _field; } }
     /// <summary>Label for a settings row: vertically centered in its rect.</summary>
     public static GUIStyle RowLabel { get { Build(); return _rowLabel; } }
+    /// <summary>Main text color and the dimmer one (descriptions, values), for panels that recolor their own styles.</summary>
+    public static Color TextColor { get { return Text; } }
+    public static Color TextDimColor { get { return TextDim; } }
 
     /// <summary>Two buttons side by side; the one matching the value is lit. Returns the new value.</summary>
     public static bool OnOff(Rect rect, bool value, string onText, string offText)
     {
         Build();
         float w = Mathf.Floor((rect.width - 4) * 0.5f);
-        bool on = GUI.Toggle(new Rect(rect.x, rect.y, w, rect.height), value, onText, _choice);
-        bool off = GUI.Toggle(new Rect(rect.xMax - w, rect.y, w, rect.height), !value, offText, _choice);
+        bool on = GUI.Toggle(new Rect(rect.x, rect.y, w, rect.height), value, onText, Choice);
+        bool off = GUI.Toggle(new Rect(rect.xMax - w, rect.y, w, rect.height), !value, offText, Choice);
         if (!value && on) return true;
         if (value && off) return false;
         return value;
@@ -178,7 +230,7 @@ public static class OptionsTheme
     }
 
     /// <summary>Multi-line text box (paste a code), text from the top left.</summary>
-    public static GUIStyle FieldMultiline { get { Build(); return _fieldMultiline; } }
+    public static GUIStyle FieldMultiline { get { Build(); return Legacy ? Sharp(BlueStonez.textArea) : _fieldMultiline; } }
 
     private static readonly Color TrashRed = new Color32(0xf0, 0x6b, 0x7c, 0xff);
     private static readonly Dictionary<int, Texture2D> _trash = new Dictionary<int, Texture2D>();
@@ -386,6 +438,8 @@ public static class OptionsTheme
     public static int RadioList(Rect rect, int selected, string[] items, float rowHeight)
     {
         Build();
+        if (Legacy)
+            return GUI.SelectionGrid(new Rect(rect.x, rect.y, rect.width, items.Length * rowHeight), selected, items, 1, Sharp(BlueStonez.radiobutton));
         int result = selected;
         Color prev = GUI.color;
         float a = (GUI.enabled ? 1f : 0.45f) * prev.a;
@@ -408,12 +462,14 @@ public static class OptionsTheme
     }
 
     /// <summary>BlueStonez skin with themed scrollbars, for the panel's scroll views.</summary>
-    public static GUISkin Skin { get { Build(); return _skin; } }
+    public static GUISkin Skin { get { Build(); return Legacy ? BlueStonez.Skin : _skin; } }
 
     /// <summary>Slider: dark rounded track with ticks, accent fill up to the value, accent thumb.</summary>
     public static float Slider(Rect rect, float value, float min, float max)
     {
         Build();
+        if (Legacy)
+            return GUI.HorizontalSlider(new Rect(rect.x, rect.y + 2f, rect.width, 30f), value, min, max, BlueStonez.horizontalSlider, BlueStonez.horizontalSliderThumb);
         Color prev = GUI.color;
         float a = GUI.enabled ? 1f : 0.45f;
         float cy = rect.y + 8f;
@@ -447,6 +503,13 @@ public static class OptionsTheme
     public static bool Toggle(Rect rect, bool value, string text)
     {
         Build();
+        if (Legacy)
+        {
+            // The old checkbox: with text, the box and the grey bar behind the text; without, only the box.
+            if (string.IsNullOrEmpty(text))
+                return GUI.Toggle(new Rect(rect.x, rect.y, 17f, 17f), value, GUIContent.none, BlueStonez.toggle);
+            return GUI.Toggle(new Rect(rect.x, rect.y, Mathf.Max(rect.width, BlueStonez.toggle.CalcSize(new GUIContent(text)).x + 4f), Mathf.Min(rect.height, 20f)), value, text, Sharp(BlueStonez.toggle));
+        }
         Color prev = GUI.color;
         float a = GUI.enabled ? 1f : 0.45f;
         float rowH = Mathf.Min(rect.height, 24f);

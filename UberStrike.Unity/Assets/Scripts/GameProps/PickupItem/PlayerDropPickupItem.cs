@@ -98,6 +98,10 @@ public class PlayerDropPickupItem : PickupItem
 
     protected override bool OnPlayerPickup()
     {
+        // Instakill / Head Hunt: no second weapon
+        if (Instakill.IsLimitedLoadout)
+            return false;
+
         bool weaponCheck = false;
 
         if (ApplicationDataManager.ApplicationOptions.GameplayAutoPickupEnabled)
