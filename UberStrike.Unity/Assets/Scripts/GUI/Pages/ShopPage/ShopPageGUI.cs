@@ -1610,6 +1610,9 @@ public class ShopPageGUI : PageGUI
 
     private void ApplyCurrentSorting()
     {
+        // Sorting changes index meanings without changing the list reference or count.
+        _filteredIndicesListRef = null;
+
         switch (_shopAreaSelection.Current)
         {
             case ShopArea.Inventory:
