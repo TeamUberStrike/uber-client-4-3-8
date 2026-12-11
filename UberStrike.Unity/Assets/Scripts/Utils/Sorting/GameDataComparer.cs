@@ -38,22 +38,8 @@ public class GameDataAccessComparer : IComparer<GameMetaData>
 {
     public int Compare(GameMetaData a, GameMetaData b)
     {
-        int c = 0;
-
-        if (GameDataComparer.SortAscending)
-        {
-            if (a.IsPublic && b.IsPublic) c = 2;
-            else if (a.IsPublic) c = 1;
-            else if (b.IsPublic) c = -1;
-        }
-        else
-        {
-            if (!a.IsPublic && !b.IsPublic) c = 2;
-            else if (!a.IsPublic) c = 1;
-            else if (!b.IsPublic) c = -1;
-        }
-
-        return c;
+        int c = a.IsPublic.CompareTo(b.IsPublic);
+        return GameDataComparer.SortAscending ? c : -c;
     }
 }
 
