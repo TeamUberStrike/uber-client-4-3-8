@@ -5,6 +5,8 @@
 
   Night sky photo on Spaceport Alpha and Sky Garden (`Assets/Texture2D/Sky/NightSkyClouds.jpg`): Dennis Ariel, [Pexels](https://www.pexels.com/photo/7373530/), Pexels License (free to use and modify).
 
+  Day sky photo on Gideon's Tower (`Assets/Texture2D/Sky/DaySkyClouds.jpg`): [Pexels](https://www.pexels.com/photo/5225595/), Pexels License (free to use and modify).
+
 ## Setup
 - Install Unity Hub -> https://unity.com/download
 - Add the repository in Unity Hub
