@@ -6,8 +6,8 @@
 //   around a textarea or password input (masked=1 shows bullets).
 // - The caret is drawn by the keyboard itself (custom-caret), because native
 //   carets stop rendering on iOS Safari after a few seconds.
-// - Layout picker: globe key (tap cycles, hold opens the list) or long-press
-//   space; selection persists in localStorage.
+// - Layout picker: globe key (tap cycles, hold opens the list);
+//   selection persists in localStorage.
 // - Key sounds: the real iOS / Android keyboard clicks, loaded per platform from
 //   StreamingAssets/Audio/Keyboard/{ios,android}.
 //
@@ -55,6 +55,7 @@ var UberKeyboardBridge = {
                     var panelEl = null;
                     var cancelButtonEl = null;
                     var okButtonEl = null;
+                    var popupEl = null;
                     var targetObject = "TouchInputManager";
                     var sendMethod = "OnWebGLChatSend";
                     var maskedMode = false;
@@ -111,6 +112,65 @@ var UberKeyboardBridge = {
                             ev.preventDefault();
                             ev.stopPropagation();
                         }
+                    }
+
+                    function showKeyPopup(button, label) {
+                        if (!popupEl || !button || !label) return;
+                        try {
+                            var r = button.getBoundingClientRect();
+                            if (!r || !r.width || !r.height) return;
+                            popupEl.textContent = label;
+                            popupEl.style.display = "block";
+                            popupEl.style.opacity = "0";
+                            var w = popupEl.offsetWidth;
+                            var h = popupEl.offsetHeight;
+                            popupEl.style.left = Math.max(4, r.left + r.width / 2 - w / 2) + "px";
+                            popupEl.style.top = Math.max(4, r.top - h - 6) + "px";
+                            popupEl.style.opacity = "1";
+                        } catch (e) {
+                        }
+                    }
+
+                    function hideKeyPopup() {
+                        if (!popupEl) return;
+                        popupEl.style.display = "none";
+                        popupEl.style.opacity = "0";
+                    }
+
+                    var gestureGuardsActive = false;
+
+                    function onMultiTouchMove(ev) {
+                        if (ev && ev.touches && ev.touches.length > 1) {
+                            try {
+                                ev.preventDefault();
+                            } catch (e) {
+                            }
+                        }
+                    }
+
+                    function onGestureEvent(ev) {
+                        try {
+                            ev.preventDefault();
+                        } catch (e) {
+                        }
+                    }
+
+                    function addGestureGuards() {
+                        if (gestureGuardsActive) return;
+                        gestureGuardsActive = true;
+                        document.addEventListener("touchmove", onMultiTouchMove, { passive: false });
+                        document.addEventListener("gesturestart", onGestureEvent, { passive: false });
+                        document.addEventListener("gesturechange", onGestureEvent, { passive: false });
+                        document.addEventListener("gestureend", onGestureEvent, { passive: false });
+                    }
+
+                    function removeGestureGuards() {
+                        if (!gestureGuardsActive) return;
+                        gestureGuardsActive = false;
+                        document.removeEventListener("touchmove", onMultiTouchMove, { passive: false });
+                        document.removeEventListener("gesturestart", onGestureEvent, { passive: false });
+                        document.removeEventListener("gesturechange", onGestureEvent, { passive: false });
+                        document.removeEventListener("gestureend", onGestureEvent, { passive: false });
                     }
 
                     function ensureAudio() {
@@ -310,7 +370,7 @@ var UberKeyboardBridge = {
                         playKeyClick(fallbackFreq);
                     }
 
-                    function bindPress(button, onPress, repeat, onLongPress) {
+                    function bindPress(button, label, onPress, repeat, onLongPress, onDown, onLongPressCancel, onAbort, slide) {
                         var releaseTimer = null;
                         var repeatDelayTimer = null;
                         var repeatInterval = null;
@@ -323,6 +383,8 @@ var UberKeyboardBridge = {
                         var listening = false;
                         var holdTimer = null;
                         var longPressFired = false;
+                        var armed = false;
+                        var cancelled = false;
 
                         function setPressed(pressed) {
                             button.style.transform = pressed ? "scale(0.92)" : "";
@@ -357,12 +419,6 @@ var UberKeyboardBridge = {
                             }
                         }
 
-                        function isInside(x, y) {
-                            if (x === undefined || x === null || y === undefined || y === null) return false;
-                            var rect = button.getBoundingClientRect();
-                            return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
-                        }
-
                         function findTouch(list, id) {
                             if (!list) return null;
                             for (var i = 0; i < list.length; i++) {
@@ -393,84 +449,140 @@ var UberKeyboardBridge = {
                             document.removeEventListener("visibilitychange", onVisibilityChange, true);
                         }
 
-                        function finish(commit) {
+                        function finish() {
+                            var tid = activeTouchId;
+                            detachWindowListeners();
+                            stopRepeat();
+                            clearHold();
+                            var commit = armed && !repeat && !longPressFired && !cancelled;
+                            activePointerId = null;
+                            activeTouchId = null;
+                            mouseActive = false;
+                            hideKeyPopup();
+                            if (commit) {
+                                try {
+                                    onPress();
+                                } catch (e) {
+                                }
+                            }
+                            armed = false;
+                            longPressFired = false;
+                            cancelled = false;
+                            unpress();
+                            if (tid !== null && tid !== undefined) delete activePresses[tid];
+                        }
+
+                        function abort() {
                             detachWindowListeners();
                             stopRepeat();
                             clearHold();
                             activePointerId = null;
                             activeTouchId = null;
                             mouseActive = false;
-                            if (!repeat && commit && !longPressFired) onPress();
+                            hideKeyPopup();
+                            if (onAbort) {
+                                try {
+                                    onAbort();
+                                } catch (e) {
+                                }
+                            }
+                            armed = false;
                             longPressFired = false;
+                            cancelled = false;
                             unpress();
+                        }
+
+                        function cancel() {
+                            if (cancelled) return;
+                            cancelled = true;
+                            clearHold();
+                            stopRepeat();
+                            hideKeyPopup();
+                            setPressed(false);
+                            if (onAbort) {
+                                try {
+                                    onAbort();
+                                } catch (e) {
+                                }
+                            }
                         }
 
                         function onWindowPointerUp(ev) {
                             if (activePointerId === null || ev.pointerId !== activePointerId) return;
-                            finish(isInside(ev.clientX, ev.clientY));
+                            finish();
                         }
 
                         function onWindowPointerCancel(ev) {
                             if (activePointerId === null || ev.pointerId !== activePointerId) return;
-                            finish(false);
+                            finish();
                         }
 
                         function onWindowTouchEnd(ev) {
                             if (activeTouchId === null) return;
                             var touch = findTouch(ev.changedTouches, activeTouchId);
                             if (!touch) return;
-                            finish(isInside(touch.clientX, touch.clientY));
+                            finish();
                         }
 
                         function onWindowTouchCancel(ev) {
                             if (activeTouchId === null) return;
                             if (!findTouch(ev.changedTouches, activeTouchId)) return;
-                            finish(false);
+                            finish();
                         }
 
                         function onWindowMouseUp(ev) {
                             if (!mouseActive || ev.button !== 0) return;
-                            finish(isInside(ev.clientX, ev.clientY));
+                            finish();
                         }
 
                         function onWindowBlur() {
-                            finish(false);
+                            finish();
                         }
 
                         function onVisibilityChange() {
-                            if (document.hidden) finish(false);
+                            if (document.hidden) finish();
                         }
 
-                        function begin() {
+                        function begin(touchId) {
                             pressedAt = Date.now();
                             if (releaseTimer) {
                                 clearTimeout(releaseTimer);
                                 releaseTimer = null;
                             }
                             setPressed(true);
+                            showKeyPopup(button, label);
 
                             longPressFired = false;
+                            armed = false;
+                            cancelled = false;
                             clearHold();
                             if (onLongPress) {
                                 holdTimer = setTimeout(function() {
                                     holdTimer = null;
                                     longPressFired = true;
+                                    if (onLongPressCancel) {
+                                        try {
+                                            onLongPressCancel();
+                                        } catch (e) {
+                                        }
+                                    }
                                     onLongPress();
                                 }, LONG_PRESS_MS);
                             }
 
                             if (!listening) {
                                 listening = true;
-                                if (window.PointerEvent) {
-                                    window.addEventListener("pointerup", onWindowPointerUp, true);
-                                    window.addEventListener("pointercancel", onWindowPointerCancel, true);
-                                } else {
-                                    window.addEventListener("touchend", onWindowTouchEnd, true);
-                                    window.addEventListener("touchcancel", onWindowTouchCancel, true);
-                                    window.addEventListener("mouseup", onWindowMouseUp, true);
-                                }
+                                window.addEventListener("pointerup", onWindowPointerUp, true);
+                                window.addEventListener("pointercancel", onWindowPointerCancel, true);
+                                window.addEventListener("touchend", onWindowTouchEnd, true);
+                                window.addEventListener("touchcancel", onWindowTouchCancel, true);
+                                window.addEventListener("mouseup", onWindowMouseUp, true);
                                 window.addEventListener("blur", onWindowBlur, true);
                                 document.addEventListener("visibilitychange", onVisibilityChange, true);
+                            }
+
+                            if (touchId !== null && touchId !== undefined) {
+                                activeTouchId = touchId;
                             }
 
                             if (repeat) {
@@ -484,26 +596,54 @@ var UberKeyboardBridge = {
                                         if (repeatCount > 20) onPress();
                                     }, 50);
                                 }, 400);
+                            } else {
+                                armed = true;
+                                if (onDown) {
+                                    try {
+                                        onDown();
+                                    } catch (e) {
+                                    }
+                                }
                             }
                         }
 
+                        var descriptor = {
+                            button: button,
+                            slide: !!slide,
+                            adopt: function(touchId) {
+                                if (activeTouchId !== null) finish();
+                                activePresses[touchId] = descriptor;
+                                begin(touchId);
+                            },
+                            abort: abort,
+                            cancel: cancel,
+                            reset: function() {
+                                setPressed(false);
+                            },
+                            isCancelled: function() {
+                                return cancelled;
+                            }
+                        };
+                        pressRegistry.push(descriptor);
+
+                        button.addEventListener("touchstart", function(ev) {
+                            fire(ev);
+                            var touch = ev.changedTouches && ev.changedTouches[0];
+                            if (!touch) return;
+                            ignoreMouseUntil = Date.now() + 1000;
+                            descriptor.adopt(touch.identifier);
+                        }, false);
+
                         if (window.PointerEvent) {
                             button.addEventListener("pointerdown", function(ev) {
-                                fire(ev);
-                                if (activePointerId !== null) finish(false);
+                                if (!ev || ev.pointerType === "touch") return;
+                                if (ev.pointerType === "mouse") ev.preventDefault();
+                                ev.stopPropagation();
+                                if (activePointerId !== null) finish();
                                 activePointerId = ev.pointerId;
                                 begin();
                             }, false);
                         } else {
-                            button.addEventListener("touchstart", function(ev) {
-                                fire(ev);
-                                var touch = ev.changedTouches && ev.changedTouches[0];
-                                if (!touch) return;
-                                if (activeTouchId !== null) finish(false);
-                                activeTouchId = touch.identifier;
-                                ignoreMouseUntil = Date.now() + 1000;
-                                begin();
-                            }, false);
                             button.addEventListener("mousedown", function(ev) {
                                 if (ev.button !== 0 || mouseActive) return;
                                 if (activeTouchId !== null || Date.now() < ignoreMouseUntil) return;
@@ -514,7 +654,7 @@ var UberKeyboardBridge = {
                         }
                     }
 
-                    function makeButton(label, flex, onPress, height, repeat, onLongPress) {
+                    function makeButton(label, flex, onPress, height, repeat, onLongPress, onDown, onLongPressCancel, onAbort) {
                         var button = document.createElement("button");
                         button.type = "button";
                         button.textContent = label;
@@ -523,9 +663,9 @@ var UberKeyboardBridge = {
                             ";margin:0;padding:0;outline:none;border:" + (transparentMode ? "1px solid rgba(255,255,255,0.45)" : "1px solid rgba(255,255,255,0.18)") + ";border-radius:7px;" +
                             "background:" + (transparentMode ? "rgba(51,51,51,0.35)" : "#333") + ";color:#fff;" +
                             "font:600 17px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;" +
-                            "cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;" +
+                            "cursor:pointer;touch-action:none;-webkit-touch-callout:none;" +
                             "-webkit-tap-highlight-color:transparent;transition:transform 50ms ease,filter 50ms ease,box-shadow 50ms ease;";
-                        bindPress(button, onPress, repeat, onLongPress);
+                        bindPress(button, label, onPress, repeat, onLongPress, onDown, onLongPressCancel, onAbort, true);
                         return button;
                     }
 
@@ -633,21 +773,91 @@ var UberKeyboardBridge = {
                     function makeMenuEntry(id) {
                         var label = LAYOUT_LABELS[id] || id.toUpperCase();
                         var active = keyboardLayout === id;
-                        var button = makeButton((active ? "\u2713  " : "\u2003  ") + label, 0, function() {
-                            playKeySound("standard", 1700);
-                            setLayout(id);
-                        }, "clamp(38px,7vh,48px)");
-                        button.style.flex = "none";
-                        button.style.width = "100%";
-                        button.style.fontSize = "14px";
-                        button.style.fontWeight = active ? "700" : "600";
-                        button.style.letterSpacing = "0.2px";
-                        button.style.textAlign = "left";
-                        button.style.padding = "0 12px";
-                        button.style.background = active ? (transparentMode ? "rgba(26,115,232,0.55)" : "#1a73e8") : (transparentMode ? "rgba(51,51,51,0.35)" : "#333");
+                        var button = document.createElement("button");
+                        button.type = "button";
+                        button.textContent = (active ? "\u2713  " : "\u2003  ") + label;
+                        button.style.cssText =
+                            "flex:none;width:100%;min-width:0;height:clamp(38px,7vh,48px);margin:0;padding:0 12px;" +
+                            "outline:none;border:" + (transparentMode ? "1px solid rgba(255,255,255,0.45)" : "1px solid rgba(255,255,255,0.18)") + ";border-radius:7px;" +
+                            "background:" + (active ? (transparentMode ? "rgba(26,115,232,0.55)" : "#1a73e8") : (transparentMode ? "rgba(51,51,51,0.35)" : "#333")) + ";color:#fff;" +
+                            "font:600 14px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;" +
+                            "letter-spacing:0.2px;text-align:left;cursor:pointer;" +
+                            "touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;";
                         button.setAttribute("role", "menuitemradio");
                         button.setAttribute("aria-checked", active ? "true" : "false");
+                        button.addEventListener("click", function(ev) {
+                            if (ev) ev.preventDefault();
+                            playKeySound("standard", 1700);
+                            setLayout(id);
+                        });
                         return button;
+                    }
+
+                    var pressQueue = [];
+
+                    var pressRegistry = [];
+
+                    var activePresses = {};
+
+                    function hitTestKey(x, y) {
+                        if (x === undefined || x === null || y === undefined || y === null) return null;
+                        for (var i = 0; i < pressRegistry.length; i++) {
+                            var d = pressRegistry[i];
+                            if (!d.slide || !d.button) continue;
+                            var r = d.button.getBoundingClientRect();
+                            if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return d;
+                        }
+                        return null;
+                    }
+
+                    function onWindowGlobalTouchMove(ev) {
+                        if (!root || root.style.display !== "flex") return;
+                        if (!ev || !ev.changedTouches) return;
+                        try {
+                            for (var i = 0; i < ev.changedTouches.length; i++) {
+                                var touch = ev.changedTouches[i];
+                                var press = activePresses[touch.identifier];
+                                if (!press) continue;
+                                var hit = hitTestKey(touch.clientX, touch.clientY);
+                                if (!hit) {
+                                    if (!press.isCancelled()) press.cancel();
+                                    continue;
+                                }
+                                if (hit !== press || press.isCancelled()) {
+                                    press.abort();
+                                    hit.adopt(touch.identifier);
+                                }
+                            }
+                        } catch (e) {
+                        }
+                    }
+
+                    function enqueueChar(ch) {
+                        var entry = { ch: ch, released: false };
+                        pressQueue.push(entry);
+                        return entry;
+                    }
+
+                    function releaseEntry(entry) {
+                        if (entry) entry.released = true;
+                        flushPressQueue();
+                    }
+
+                    function cancelEntry(entry) {
+                        if (!entry) return;
+                        for (var i = 0; i < pressQueue.length; i++) {
+                            if (pressQueue[i] === entry) {
+                                pressQueue.splice(i, 1);
+                                break;
+                            }
+                        }
+                    }
+
+                    function flushPressQueue() {
+                        while (pressQueue.length && pressQueue[0].released) {
+                            var e = pressQueue.shift();
+                            addChar(e.ch);
+                        }
                     }
 
                     function addChar(ch) {
@@ -679,6 +889,8 @@ var UberKeyboardBridge = {
                     function doBackspace() {
                         if (!inputEl) return;
 
+                        flushPressQueue();
+
                         var start = inputEl.selectionStart;
                         var end = inputEl.selectionEnd;
                         if (start === null || start === undefined) {
@@ -706,19 +918,46 @@ var UberKeyboardBridge = {
                     }
 
                     function makeCharKey(ch) {
+                        var entry = null;
                         return makeButton(ch, 1, function() {
-                            addChar(ch);
+                            releaseEntry(entry);
+                            entry = null;
+                        }, null, null, null, function() {
+                            entry = enqueueChar(ch);
+                        }, null, function() {
+                            cancelEntry(entry);
+                            entry = null;
+                        });
+                    }
+
+                    function makeSpaceKey(flex) {
+                        var entry = null;
+                        return makeButton("SPACE", flex, function() {
+                            releaseEntry(entry);
+                            entry = null;
+                        }, null, null, null, function() {
+                            entry = enqueueChar(" ");
+                        }, null, function() {
+                            cancelEntry(entry);
+                            entry = null;
                         });
                     }
 
                     function makeLetterKey(ch) {
                         var out = shift ? ch.toUpperCase() : ch;
+                        var entry = null;
                         return makeButton(out, 1, function() {
-                            addChar(out);
+                            releaseEntry(entry);
+                            entry = null;
                             if (shift) {
                                 shift = false;
                                 renderKeys();
                             }
+                        }, null, null, null, function() {
+                            entry = enqueueChar(out);
+                        }, null, function() {
+                            cancelEntry(entry);
+                            entry = null;
                         });
                     }
 
@@ -762,6 +1001,22 @@ var UberKeyboardBridge = {
 
                     var pendingHeightSync = false;
 
+                    var pendingCaretSync = false;
+
+                    function scheduleCaret() {
+                        if (pendingCaretSync) return;
+                        pendingCaretSync = true;
+                        if (window.requestAnimationFrame) {
+                            window.requestAnimationFrame(function() {
+                                pendingCaretSync = false;
+                                updateCaret();
+                            });
+                        } else {
+                            pendingCaretSync = false;
+                            updateCaret();
+                        }
+                    }
+
                     function applyInputHeight() {
                         if (!inputEl || inputEl === passInput) return;
                         inputEl.style.height = "auto";
@@ -789,7 +1044,7 @@ var UberKeyboardBridge = {
                             inputEl.setSelectionRange(start, end);
                         } catch (e) {
                         }
-                        updateCaret();
+                        scheduleCaret();
                     }
 
                     function updateSelectionLayer() {
@@ -905,13 +1160,55 @@ var UberKeyboardBridge = {
                             y = 1 + Math.max(0, Math.round((inputEl.clientHeight - 22) / 2));
                             h = Math.min(22, inputEl.clientHeight - 2);
                         } else {
-                            mirrorDiv.style.width = Math.max(10, inputEl.clientWidth - 22) + "px";
-                            while (mirrorDiv.firstChild) mirrorDiv.removeChild(mirrorDiv.firstChild);
-                            mirrorDiv.appendChild(document.createTextNode(inputEl.value.slice(0, pos)));
-                            mirrorDiv.appendChild(mirrorMark);
-                            x = 1 + 10 + mirrorMark.offsetLeft - inputEl.scrollLeft;
-                            y = 1 + 6 + mirrorMark.offsetTop - inputEl.scrollTop;
+                            // Caret position in the textarea's text. The mirror must be
+                            // exactly as wide as the textarea's content box, and the
+                            // character *at* the caret is measured instead of a
+                            // collapsed range: at a soft line wrap a collapsed range
+                            // reports the end of the previous line, while the textarea
+                            // draws the caret at the start of the wrapped line. Long
+                            // words that span several lines hit this on every wrap.
+                            x = 1 + 10;
+                            y = 1 + 6;
                             h = 22;
+                            var contentW = Math.max(10, inputEl.clientWidth - 20);
+                            try {
+                                var value = inputEl.value;
+                                mirrorDiv.style.width = contentW + "px";
+                                while (mirrorDiv.firstChild) mirrorDiv.removeChild(mirrorDiv.firstChild);
+                                mirrorDiv.appendChild(document.createTextNode(value.slice(0, pos)));
+
+                                var mx = 0;
+                                var my = 0;
+                                if (pos < value.length && value.charAt(pos) !== "\n") {
+                                    var after = document.createTextNode(value.slice(pos));
+                                    mirrorDiv.appendChild(after);
+                                    var mBase = mirrorDiv.getBoundingClientRect();
+                                    var nextRange = document.createRange();
+                                    nextRange.setStart(after, 0);
+                                    nextRange.setEnd(after, after.length);
+                                    var nextRects = nextRange.getClientRects();
+                                    if (nextRects.length) {
+                                        mx = nextRects[0].left - mBase.left;
+                                        my = nextRects[0].top - mBase.top;
+                                    }
+                                } else {
+                                    // Hard newline or end of text: the empty span is exact.
+                                    mirrorDiv.appendChild(mirrorMark);
+                                    mx = mirrorMark.offsetLeft;
+                                    my = mirrorMark.offsetTop;
+                                }
+
+                                x += mx - (inputEl.scrollLeft || 0);
+                                y += my - (inputEl.scrollTop || 0);
+                            } catch (ex) {
+                                // Old engine without Range rects: empty-span fallback.
+                                mirrorDiv.style.width = contentW + "px";
+                                while (mirrorDiv.firstChild) mirrorDiv.removeChild(mirrorDiv.firstChild);
+                                mirrorDiv.appendChild(document.createTextNode(inputEl.value.slice(0, pos)));
+                                mirrorDiv.appendChild(mirrorMark);
+                                x += mirrorMark.offsetLeft - (inputEl.scrollLeft || 0);
+                                y += mirrorMark.offsetTop - (inputEl.scrollTop || 0);
+                            }
                         }
 
                         if (y < -2 || y > inputEl.clientHeight + 2) {
@@ -1013,9 +1310,7 @@ var UberKeyboardBridge = {
                                 renderKeys();
                             }));
                             bottom.push(makeLayoutKey());
-                            bottom.push(makeButton("SPACE", 5, function() {
-                                addChar(" ");
-                            }, null, null, openLayoutPicker));
+                            bottom.push(makeSpaceKey(5));
                         } else {
                             bottom.push(makeButton("123", 1.5, function() {
                                 playKeySound("standard", 1700);
@@ -1025,9 +1320,7 @@ var UberKeyboardBridge = {
                             }));
                             bottom.push(makeCharKey(","));
                             bottom.push(makeLayoutKey());
-                            bottom.push(makeButton("SPACE", 4, function() {
-                                addChar(" ");
-                            }, null, null, openLayoutPicker));
+                            bottom.push(makeSpaceKey(4));
                             bottom.push(makeCharKey("."));
                             bottom.push(makeCharKey("?"));
                         }
@@ -1089,6 +1382,16 @@ var UberKeyboardBridge = {
                         if (root) root.style.display = "none";
                         if (inputEl) inputEl.value = "";
                         maskedValue = "";
+                        pressQueue.length = 0;
+                        activePresses = {};
+                        for (var pi = 0; pi < pressRegistry.length; pi++) {
+                            try {
+                                pressRegistry[pi].reset();
+                            } catch (e) {
+                            }
+                        }
+                        hideKeyPopup();
+                        removeGestureGuards();
                         layoutMenuOpen = false;
                         pausedByOrientation = false;
                         if (menuBackdrop) menuBackdrop.style.display = "none";
@@ -1121,7 +1424,7 @@ var UberKeyboardBridge = {
                             "align-items:flex-end;justify-content:center;" +
                             "background:transparent;" +
                             "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;" +
-                            "touch-action:manipulation;user-select:none;-webkit-user-select:none;" +
+                            "user-select:none;-webkit-user-select:none;" +
                             "-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;";
 
                         panelEl = document.createElement("div");
@@ -1142,7 +1445,9 @@ var UberKeyboardBridge = {
                             "#uber-chat-keyboard .uber-caret { position:absolute;width:2px;height:22px;background:#fff;" +
                             "border-radius:1px;pointer-events:none;display:none;z-index:5;" +
                             "animation:uberCaretBlink 1.06s linear infinite; }" +
-                            "@keyframes uberCaretBlink { 0%,49.99% { opacity:1; } 50%,100% { opacity:0; } }";
+                            "@keyframes uberCaretBlink { 0%,49.99% { opacity:1; } 50%,100% { opacity:0; } }" +
+                            "@keyframes uberKeyPopupIn { 0% { opacity:0;transform:translateY(6px) scale(0.85); }" +
+                            "100% { opacity:1;transform:translateY(0) scale(1); } }";
                         root.appendChild(placeholderStyle);
 
                         textInput = document.createElement("textarea");
@@ -1220,6 +1525,7 @@ var UberKeyboardBridge = {
                             if (portrait && root.style.display === "flex") {
                                 root.style.display = "none";
                                 pausedByOrientation = true;
+                                hideKeyPopup();
                                 if (caretText) caretText.style.display = "none";
                                 if (caretPass) caretPass.style.display = "none";
                                 if (selLayerText) selLayerText.style.display = "none";
@@ -1242,6 +1548,7 @@ var UberKeyboardBridge = {
                         };
                         window.addEventListener("resize", checkOrientation, false);
                         window.addEventListener("orientationchange", checkOrientation, false);
+                        window.addEventListener("touchmove", onWindowGlobalTouchMove, true);
 
                         var makeCircleButton = function(label, ariaLabel, fontSize, onClick) {
                             var b = document.createElement("button");
@@ -1254,9 +1561,9 @@ var UberKeyboardBridge = {
                                 "border-radius:50%;border:" + (transparentMode ? "1px solid rgba(255,255,255,0.45)" : "1px solid rgba(255,255,255,0.18)") + ";" +
                                 "background:" + (transparentMode ? "rgba(51,51,51,0.35)" : "#333") + ";color:#fff;outline:none;cursor:pointer;" +
                                 "font:700 " + fontSize + "px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;" +
-                                "letter-spacing:0.3px;touch-action:manipulation;-webkit-touch-callout:none;" +
+                                "letter-spacing:0.3px;touch-action:none;-webkit-touch-callout:none;" +
                                 "-webkit-tap-highlight-color:transparent;transition:transform 50ms ease,filter 50ms ease,box-shadow 50ms ease;";
-                            bindPress(b, onClick);
+                            bindPress(b, label, onClick, null, null, null, null, null, false);
                             return b;
                         };
 
@@ -1273,9 +1580,7 @@ var UberKeyboardBridge = {
 
                         okButtonEl = makeCircleButton("OK", "OK", 18, function() {
                             playKeySound("return", 1500);
-                            setTimeout(function() {
-                                send();
-                            }, 120);
+                            send();
                         });
 
                         textWrap = document.createElement("div");
@@ -1291,6 +1596,17 @@ var UberKeyboardBridge = {
                         caretPass = document.createElement("div");
                         caretPass.className = "uber-caret";
                         passWrap.appendChild(caretPass);
+
+                        popupEl = document.createElement("div");
+                        popupEl.className = "uber-key-popup";
+                        popupEl.style.cssText =
+                            "position:fixed;z-index:2000;display:none;pointer-events:none;" +
+                            "background:rgba(28,28,30,0.97);border-radius:9px;padding:8px 14px 10px;" +
+                            "color:#fff;text-align:center;min-width:clamp(34px,7vw,44px);box-sizing:border-box;" +
+                            "font:600 24px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;" +
+                            "box-shadow:0 3px 10px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.12);" +
+                            "animation:uberKeyPopupIn 80ms ease-out;";
+                        root.appendChild(popupEl);
 
                         selLayerText = document.createElement("div");
                         selLayerText.style.cssText =
@@ -1414,6 +1730,8 @@ var UberKeyboardBridge = {
                             symbols = false;
                             shift = false;
                             layoutMenuOpen = false;
+                            pressQueue.length = 0;
+                            addGestureGuards();
                             applyTheme();
                             renderKeys();
 
@@ -1432,7 +1750,10 @@ var UberKeyboardBridge = {
                             }
 
                             inputEl.focus();
-                            updateCaret();
+                            try {
+                                updateCaret();
+                            } catch (e) {
+                            }
                             try {
                                 setTimeout(function() {
                                     if (inputEl) inputEl.focus();
