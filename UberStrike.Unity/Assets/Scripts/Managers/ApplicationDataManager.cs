@@ -54,7 +54,7 @@ public class ApplicationDataManager : MonoSingleton<ApplicationDataManager>
     private static extern int UberGetDeviceType();
 
     [System.Runtime.InteropServices.DllImport("__Internal")]
-    private static extern void UberOpenUrl(string url, string label);
+    private static extern void UberOpenUrl(string url);
 #endif
 
     private static CmuneSystemInfo localSystemInfo;
@@ -778,7 +778,7 @@ public class ApplicationDataManager : MonoSingleton<ApplicationDataManager>
     public static void OpenUrl(string title, string url)
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
-        UberOpenUrl(url, title ?? string.Empty);
+        UberOpenUrl(url);
 #else
         if (Screen.fullScreen && Application.platform != RuntimePlatform.WindowsPlayer)
         {
