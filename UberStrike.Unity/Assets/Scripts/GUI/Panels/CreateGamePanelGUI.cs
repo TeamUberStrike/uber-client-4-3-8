@@ -452,7 +452,8 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 if (typedMinutes != minutes)
                     settings.TimeCurrent = Mathf.Clamp(typedMinutes * 60, settings.TimeMin, settings.TimeMax);
                 settings.TimeCurrent = (int)GameSlider(1, 60, new Rect(160, 77 + 30, _sliderWidth, 20), settings.TimeCurrent, settings.TimeMin, settings.TimeMax);
-                //settings.TimeCurrent = settings.TimeCurrent - (settings.TimeCurrent % 60);
+                // whole minutes only: a dragged slider gave times like 10:24 in the game list
+                settings.TimeCurrent = Mathf.Clamp(Mathf.RoundToInt(settings.TimeCurrent / 60f) * 60, settings.TimeMin, settings.TimeMax);
 
                 /* Splat Limit */
                 GUI.Label(new Rect(OFFSET, 70 + 62, 100, 30), (_modeSelection.Current == GameModeType.EliminationMode) ? LocalizedStrings.MaxRounds : LocalizedStrings.MaxKills, Bright(BlueStonez.label_interparkbold_18pt_left)); //LOCALE

@@ -1276,7 +1276,7 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
 
                 //time
                 x = 12 + _privateGameWidth + _moderatorInGameWidth + _gameNameWidth + _mapNameWidth + _gameModeWidth - 5;
-                GUI.Label(new Rect(x, y, _gameTimeWidth, 48), CmunePrint.Time(game.RoundTime), style);
+                GUI.Label(new Rect(x, y, _gameTimeWidth, 48), GameTimeText(game.RoundTime), style);
 
                 //player count
                 x = 12 + _privateGameWidth + _moderatorInGameWidth + _gameNameWidth + _mapNameWidth + _gameModeWidth + _gameTimeWidth - 6;
@@ -1672,6 +1672,12 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
     private const int _privateGameWidth = 25;
     private const int _moderatorInGameWidth = 25;
     private const int _gameTimeWidth = 80;
+
+    // "5:00" for a 5 minute game (no leading zero on the minutes)
+    private static string GameTimeText(int seconds)
+    {
+        return string.Format("{0}:{1:00}", seconds / 60, seconds % 60);
+    }
     private const int _playerCountWidth = 80;
     private int _mapNameWidth = 135;
     private int _gameModeWidth = 80;
