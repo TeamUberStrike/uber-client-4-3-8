@@ -22,6 +22,8 @@ class InGameEndOfMatchState : IState
 
         XpPtsHud.Instance.DisplayPermanently();
 
+        HideFirstPersonWeapon();
+
         CmuneEventHandler.AddListener<OnSetEndOfMatchCountdownEvent>(OnStartCountdown);
     }
 
@@ -37,6 +39,9 @@ class InGameEndOfMatchState : IState
 
     public void OnUpdate()
     {
+        // zooming out of a scope turns the weapon camera back on, so keep it off every frame
+        HideFirstPersonWeapon();
+
         if (_nextRoundStartTime >= Time.time)
         {
             int fullSecond = Mathf.CeilToInt(Mathf.Max(_nextRoundStartTime - Time.time, 0));
@@ -58,6 +63,14 @@ class InGameEndOfMatchState : IState
     }
 
     public void OnGUI() { }
+
+    // The match is over: no first-person weapon on screen (it comes back with the next spawn,
+    // which puts the player in first person again).
+    private static void HideFirstPersonWeapon()
+    {
+        if (GameState.HasCurrentPlayer && GameState.LocalPlayer.WeaponCamera)
+            GameState.LocalPlayer.WeaponCamera.SetCameraEnabled(false);
+    }
 
     private void OnStartCountdown(OnSetEndOfMatchCountdownEvent ev)
     {
