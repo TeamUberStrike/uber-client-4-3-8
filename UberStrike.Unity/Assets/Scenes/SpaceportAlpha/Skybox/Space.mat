@@ -43,6 +43,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _PhotoTex:
+        m_Texture: {fileID: 2800000, guid: e3b6049e14c55fef8aeef7ce14eab1e6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _RightTex:
         m_Texture: {fileID: 2800000, guid: c9637e3d7a055f0469a2ce357aaae32a, type: 3}
         m_Scale: {x: 1, y: 1}

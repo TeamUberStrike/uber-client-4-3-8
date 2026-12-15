@@ -8,6 +8,9 @@
 //   its own moment). Only on the dark parts of the sky, not over the planet or the bright nebula.
 // - a shooting star every 15 seconds: a thin sharp white streak with a cyan-blue glowing head, tapering ends and a
 //   faint warm tail end, somewhere in the upper sky.
+// - a night photo with clouds over the top of the sky (a dome from the zenith down to about 25 degrees, blending into
+//   the original faces near the horizon). Photo: Dennis Ariel, Pexels (https://www.pexels.com/photo/7373530/),
+//   Pexels License.
 Shader "UberStrike/Skybox Space"
 {
     Properties
@@ -23,15 +26,21 @@ Shader "UberStrike/Skybox Space"
         [NoScaleOffset] _DownTex ("Down [-Y]   (HDR)", 2D) = "grey" {}
         _Sharpen ("Sharpen (unsharp mask)", Range(0, 2)) = 0.45
 
+        [NoScaleOffset] _PhotoTex ("Night Photo (top of the sky)", 2D) = "black" {}
+        _PhotoSize ("Photo Reach (dome radius of its short side, 1 = horizon)", Range(0.2, 1.5)) = 0.75
+        _PhotoFrom ("Photo Starts (height above the horizon, 0..1)", Range(-1, 1)) = 0.17
+        _PhotoFull ("Photo Full (height above the horizon, 0..1)", Range(-1, 1)) = 0.42
+        _PhotoExposure ("Photo Brightness", Range(0, 4)) = 1
+
         _StarDensity ("Star Grid (cells per cube face side)", Range(4, 120)) = 40
-        _StarAmount ("Star Amount (share of cells with a star)", Range(0, 1)) = 0.35
+        _StarAmount ("Star Amount (share of cells with a star)", Range(0, 1)) = 0.18
         _StarSize ("Star Size (screen pixels)", Range(0.5, 6)) = 2.1
         _StarBrightness ("Star Brightness", Range(0, 4)) = 1.6
         _StarMask ("Hide Stars On Bright Sky", Range(0, 8)) = 2.5
         _TwinklePeriod ("Flash Period (seconds)", Range(0.5, 30)) = 5
         _FlashShare ("Share Of Stars That Flash", Range(0, 1)) = 0.35
-        _StarsFrom ("Stars Start (height above the horizon, 0..1)", Range(-1, 1)) = 0.2
-        _StarsFull ("Stars Full (height above the horizon, 0..1)", Range(-1, 1)) = 0.55
+        _StarsFrom ("Stars Start (height above the horizon, 0..1)", Range(-1, 1)) = 0.5
+        _StarsFull ("Stars Full (height above the horizon, 0..1)", Range(-1, 1)) = 0.8
 
         _MeteorPeriod ("Shooting Star Every (seconds)", Range(1, 120)) = 15
         _MeteorDuration ("Shooting Star Duration (seconds)", Range(0.3, 6)) = 2.8
@@ -64,6 +73,12 @@ Shader "UberStrike/Skybox Space"
             half _Exposure;
             float _Rotation;
             float _Sharpen;
+            sampler2D _PhotoTex;
+            float4 _PhotoTex_TexelSize;
+            float _PhotoSize;
+            float _PhotoFrom;
+            float _PhotoFull;
+            float _PhotoExposure;
             float _StarDensity;
             float _StarAmount;
             float _StarSize;
@@ -291,6 +306,14 @@ Shader "UberStrike/Skybox Space"
                 float lod = log2(max(texels, 1e-4));
 
                 half3 c = DecodeHDR(SampleFace(face, uv, lod), _FrontTex_HDR) * _Tint.rgb * unity_ColorSpaceDouble.rgb * _Exposure;
+
+                // The night photo over the top of the sky: projected onto a dome (stereographic from below, so it is
+                // least stretched overhead), mirrored past its edges and blended into the faces towards the horizon.
+                float2 dome = sd.xz / (1.0 + max(sd.y, 0.0));
+                float aspect = _PhotoTex_TexelSize.z / max(_PhotoTex_TexelSize.w, 1.0);
+                float2 puv = 0.5 + 0.5 * dome / _PhotoSize * float2(1.0 / aspect, 1.0);
+                half3 photo = tex2D(_PhotoTex, puv).rgb * _PhotoExposure;
+                c = lerp(c, photo, smoothstep(_PhotoFrom, _PhotoFull, d.y));
 
                 // Stars only up in the sky (they fade in above the horizon) and only where the sky is dark.
                 float lum = dot(c, float3(0.299, 0.587, 0.114));
