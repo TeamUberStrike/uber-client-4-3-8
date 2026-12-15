@@ -76,7 +76,7 @@ public class ApplicationOptions
     public float AudioMusicVolume = 0.3f;
     public float AudioMasterVolume = 0.5f;
     // One slider for the sounds placed in the map (ambience, jump pads, doors) and the
-    // spin-up/run-down of spinning guns.
+    // spin-up/run-down of spinning guns and the draw sound of melee weapons.
     public float AudioWorldVolume = 1f;
     // Menu music: false = UberStrike 4.3 (SeletronRadio), true = Steam (4.7.1 home scene music).
     public bool AudioSteamMenuMusic = false;
