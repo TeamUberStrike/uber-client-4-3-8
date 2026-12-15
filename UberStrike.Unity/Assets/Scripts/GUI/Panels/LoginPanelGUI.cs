@@ -257,7 +257,7 @@ public class LoginPanelGUI : PanelGuiBase
                     url = "http://uberstrike.com/Account/RecoverPassword";
                     break;
             }
-            ApplicationDataManager.OpenUrl("Recover your password on uberstrike.com", url);
+            ApplicationDataManager.OpenUrl("Recover your password", url);
         }
 
         GUI.color = Color.white;
