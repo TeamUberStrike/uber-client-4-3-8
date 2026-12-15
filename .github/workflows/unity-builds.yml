@@ -75,6 +75,23 @@ jobs:
         id: project
         run: echo "hash=$(git rev-parse HEAD:UberStrike.Unity)" >> "$GITHUB_OUTPUT"
 
+      # Unity Hub 4.0 removed the CLI that GameCI uses to install editors
+      # headlessly ("'install' is not supported by the native Unity Hub").
+      # Hub 3.22.6 is the last release that still has it; GameCI skips its
+      # own brew install when the app already exists at this path.
+      - name: Install Unity Hub 3.22.6 (Hub 4 dropped the headless CLI)
+        if: matrix.platform == 'iOS'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/UnityHubSetup.dmg" \
+            "https://public-cdn.cloud.unity3d.com/hub/prod/3.22.6/UnityHubSetup-3.22.6-x64.dmg"
+          mkdir -p "$RUNNER_TEMP/unityhub"
+          hdiutil attach "$RUNNER_TEMP/UnityHubSetup.dmg" -nobrowse -quiet -mountpoint "$RUNNER_TEMP/unityhub"
+          rm -rf "/Applications/Unity Hub.app"
+          cp -R "$RUNNER_TEMP/unityhub/Unity Hub.app" "/Applications/Unity Hub.app"
+          hdiutil detach "$RUNNER_TEMP/unityhub" -quiet
+          xattr -dr com.apple.quarantine "/Applications/Unity Hub.app" || true
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "/Applications/Unity Hub.app/Contents/Info.plist"
+
       - name: Cache
         uses: actions/cache@v4
         with:
