@@ -66,7 +66,7 @@ public class GameDataNameComparer : IComparer<GameMetaData>
 
     public static int StaticCompare(GameMetaData a, GameMetaData b)
     {
-        return GameDataComparer.SortAscending ? string.Compare(b.RoomName, a.RoomName) : string.Compare(a.RoomName, b.RoomName);
+        return GameDataComparer.SortAscending ? string.Compare(a.RoomName, b.RoomName) : string.Compare(b.RoomName, a.RoomName);
     }
 }
 
