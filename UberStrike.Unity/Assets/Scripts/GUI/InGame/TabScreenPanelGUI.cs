@@ -67,7 +67,8 @@ public class TabScreenPanelGUI : MonoSingleton<TabScreenPanelGUI>
             (InputManager.Instance.RawValue(GameInputKey.Tabscreen) > 0 || ForceShow) &&
             !InGameChatPageGUI.IsOpen &&
             !PanelManager.IsAnyPanelOpen &&
-            GameState.CurrentGame.CanShowTabscreen;
+            // also on the team-join screen, to see who is in which team before picking one
+            (GameState.CurrentGame.CanShowTabscreen || GamePageManager.IsCurrentPage(PageType.PreGame));
 
         if (Enabled != showTabScreen)
         {
