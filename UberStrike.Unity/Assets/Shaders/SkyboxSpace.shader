@@ -11,6 +11,8 @@
 // - a night photo with clouds over the top of the sky (a dome from the zenith down to about 25 degrees, blending into
 //   the original faces near the horizon). Photo: Dennis Ariel, Pexels (https://www.pexels.com/photo/7373530/),
 //   Pexels License.
+// Gideon's Tower uses the same shader for its day sky: its own six faces, a day photo with clouds on top (Pexels,
+// https://www.pexels.com/photo/5225595/, Pexels License), stars and shooting star off (brightness 0 in its material).
 Shader "UberStrike/Skybox Space"
 {
     Properties
