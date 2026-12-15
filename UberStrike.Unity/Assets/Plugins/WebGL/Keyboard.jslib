@@ -1160,13 +1160,55 @@ var UberKeyboardBridge = {
                             y = 1 + Math.max(0, Math.round((inputEl.clientHeight - 22) / 2));
                             h = Math.min(22, inputEl.clientHeight - 2);
                         } else {
-                            mirrorDiv.style.width = Math.max(10, inputEl.clientWidth - 22) + "px";
-                            while (mirrorDiv.firstChild) mirrorDiv.removeChild(mirrorDiv.firstChild);
-                            mirrorDiv.appendChild(document.createTextNode(inputEl.value.slice(0, pos)));
-                            mirrorDiv.appendChild(mirrorMark);
-                            x = 1 + 10 + mirrorMark.offsetLeft - inputEl.scrollLeft;
-                            y = 1 + 6 + mirrorMark.offsetTop - inputEl.scrollTop;
+                            // Caret position in the textarea's text. The mirror must be
+                            // exactly as wide as the textarea's content box, and the
+                            // character *at* the caret is measured instead of a
+                            // collapsed range: at a soft line wrap a collapsed range
+                            // reports the end of the previous line, while the textarea
+                            // draws the caret at the start of the wrapped line. Long
+                            // words that span several lines hit this on every wrap.
+                            x = 1 + 10;
+                            y = 1 + 6;
                             h = 22;
+                            var contentW = Math.max(10, inputEl.clientWidth - 20);
+                            try {
+                                var value = inputEl.value;
+                                mirrorDiv.style.width = contentW + "px";
+                                while (mirrorDiv.firstChild) mirrorDiv.removeChild(mirrorDiv.firstChild);
+                                mirrorDiv.appendChild(document.createTextNode(value.slice(0, pos)));
+
+                                var mx = 0;
+                                var my = 0;
+                                if (pos < value.length && value.charAt(pos) !== "\n") {
+                                    var after = document.createTextNode(value.slice(pos));
+                                    mirrorDiv.appendChild(after);
+                                    var mBase = mirrorDiv.getBoundingClientRect();
+                                    var nextRange = document.createRange();
+                                    nextRange.setStart(after, 0);
+                                    nextRange.setEnd(after, after.length);
+                                    var nextRects = nextRange.getClientRects();
+                                    if (nextRects.length) {
+                                        mx = nextRects[0].left - mBase.left;
+                                        my = nextRects[0].top - mBase.top;
+                                    }
+                                } else {
+                                    // Hard newline or end of text: the empty span is exact.
+                                    mirrorDiv.appendChild(mirrorMark);
+                                    mx = mirrorMark.offsetLeft;
+                                    my = mirrorMark.offsetTop;
+                                }
+
+                                x += mx - (inputEl.scrollLeft || 0);
+                                y += my - (inputEl.scrollTop || 0);
+                            } catch (ex) {
+                                // Old engine without Range rects: empty-span fallback.
+                                mirrorDiv.style.width = contentW + "px";
+                                while (mirrorDiv.firstChild) mirrorDiv.removeChild(mirrorDiv.firstChild);
+                                mirrorDiv.appendChild(document.createTextNode(inputEl.value.slice(0, pos)));
+                                mirrorDiv.appendChild(mirrorMark);
+                                x += mirrorMark.offsetLeft - (inputEl.scrollLeft || 0);
+                                y += mirrorMark.offsetTop - (inputEl.scrollTop || 0);
+                            }
                         }
 
                         if (y < -2 || y > inputEl.clientHeight + 2) {
