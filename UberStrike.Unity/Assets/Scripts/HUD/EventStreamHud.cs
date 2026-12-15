@@ -55,7 +55,7 @@ public class EventStreamHud : Singleton<EventStreamHud>
     {
         _maxEventNum = 8;
         _maxDisplayTime = 5.0f;
-        // sizes at 1080p; scaled with the screen height (see ResolutionScale), like the Steam kill feed
+        // sizes: see TextScale, WordGap and LineGap (gaps at 1080p, scaled with the screen height)
         _glowBlur = new MeshGUIQuad(HudTextures.WhiteBlur128);
         _glowBlur.Color = HudStyleUtility.GLOW_BLUR_BLUE_COLOR;
         _glowBlur.Name = "EventStreamHudGlow";
@@ -146,8 +146,8 @@ public class EventStreamHud : Singleton<EventStreamHud>
         HudStyleUtility.Instance.SetNoShadowStyle(text);
         text.Color = color;
         text.BitmapMeshText.ShadowColor = ShadowColor;
-        text.BitmapMeshText.AlphaMin = 0.45f;
-        text.BitmapMeshText.AlphaMax = 0.58f;
+        text.BitmapMeshText.AlphaMin = 0.42f;
+        text.BitmapMeshText.AlphaMax = 0.55f;
         text.BitmapMeshText.ShadowAlphaMin = 0.30f;
         text.BitmapMeshText.ShadowAlphaMax = 0.55f;
         text.BitmapMeshText.ShadowOffsetU = ShadowOffset.x;
@@ -156,18 +156,20 @@ public class EventStreamHud : Singleton<EventStreamHud>
 
     private static readonly Vector2 ShadowOffset = new Vector2(-0.006f, 0.006f);
 
-    // 1 at 1080p, 1.33 at 1440p, 2 at 4K: the feed covers the same part of the screen at every resolution
-    private static float ResolutionScale
+    // HUD text already grows with the screen height (fixed world size under the HUD camera); the gaps are
+    // screen pixels, so they are scaled here: 1 at 1080p, 2 at 4K. Phones keep the old sizes.
+    private static float GapScale
     {
-        get { return MobileMenuScale.Active ? 1f : Mathf.Max(0.5f, Screen.height / 1080f); }
+        get { return MobileMenuScale.Active ? 1f : Screen.height / 1080f; }
     }
 
-    private float TextScale { get { return BaseTextScale * ResolutionScale; } }
+    // 1.4x the old size, like the Steam feed next to ours on the same 4K screen
+    private static float TextScale { get { return MobileMenuScale.Active ? 0.20f : 0.28f; } }
 
     // name, verb and name right-aligned with Steam's spacing between them
     private void LayoutLine(MeshGUIText subjectiveText, MeshGUIText verbText, MeshGUIText objectiveText)
     {
-        float gap = WordGap * ResolutionScale;
+        float gap = (MobileMenuScale.Active ? 5f : WordGap) * GapScale;
         float xOffset = 0.0f;
         objectiveText.Position = Vector2.zero;
         objectiveText.Scale = Vector2.one * TextScale;
@@ -218,7 +220,7 @@ public class EventStreamHud : Singleton<EventStreamHud>
             Animatable2DGroup eventTextGroup = _textGroup.Group[i] as Animatable2DGroup;
             ResetEventTextTransform(eventTextGroup);
             eventTextGroup.Position = new Vector2(0.0f,
-                i * (eventTextGroup.Rect.height + LineGap * ResolutionScale));
+                i * (eventTextGroup.Rect.height + LineGap * GapScale));
             eventTextGroup.UpdateMeshGUIPosition();
         }
     }
@@ -245,8 +247,7 @@ public class EventStreamHud : Singleton<EventStreamHud>
     private Animatable2DGroup _textGroup;
     private Animatable2DGroup _entireGroup;
     private MeshGUIQuad _glowBlur;
-    private const float BaseTextScale = 0.20f;
-    private const float WordGap = 24.0f;
+    private const float WordGap = 16.0f;
     private const float LineGap = 5.0f;
     private float _maxDisplayTime;
     private int _maxEventNum;
