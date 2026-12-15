@@ -151,7 +151,7 @@ public class EventStreamHud : Singleton<EventStreamHud>
     private static Color GuiBlueCore = new Color(0.93f, 0.98f, 1f), GuiBlueRim = new Color(0.12f, 0.62f, 0.92f);
     private static Color GuiRedCore = new Color(1f, 0.93f, 0.92f), GuiRedRim = new Color(0.90f, 0.16f, 0.12f);
     private static Color GuiWhiteCore = Color.white, GuiWhiteRim = Color.white;
-    private static float WhiteRim1080 = 0f;
+    private static float WhiteRim1080 = 0.15f;
     private static float WhiteGlow1080 = 1.3f;
     private static float WhiteGlowAlpha = 0.02f;
     private static Color GuiVerbCore = new Color(0.94f, 0.94f, 0.94f), GuiVerbShadow = new Color(0.10f, 0.10f, 0.10f, 0.85f);
