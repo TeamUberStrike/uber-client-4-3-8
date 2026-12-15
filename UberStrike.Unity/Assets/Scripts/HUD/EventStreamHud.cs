@@ -55,9 +55,7 @@ public class EventStreamHud : Singleton<EventStreamHud>
     {
         _maxEventNum = 8;
         _maxDisplayTime = 5.0f;
-        _textScale = 0.20f;
-        _vertGapBetweenText = 5.0f;
-        _horzGapBetweenText = 5.0f;
+        // sizes at 1080p; scaled with the screen height (see ResolutionScale), like the Steam kill feed
         _glowBlur = new MeshGUIQuad(HudTextures.WhiteBlur128);
         _glowBlur.Color = HudStyleUtility.GLOW_BLUR_BLUE_COLOR;
         _glowBlur.Name = "EventStreamHudGlow";
@@ -65,7 +63,7 @@ public class EventStreamHud : Singleton<EventStreamHud>
         _textGroup = new Animatable2DGroup();
         _entireGroup = new Animatable2DGroup();
         _entireGroup.Group.Add(_textGroup);
-        _entireGroup.Group.Add(_glowBlur);
+        // no glow box behind the lines (the Steam kill feed has none); _glowBlur is kept but not drawn
         Enabled = false;
 
         CmuneEventHandler.AddListener<OnSetPlayerTeamEvent>(OnTeamChange);
@@ -97,19 +95,20 @@ public class EventStreamHud : Singleton<EventStreamHud>
         MeshGUIText objectiveText = new MeshGUIText(objective, HudAssets.Instance.InterparkBitmapFont, TextAnchor.UpperRight);
         objectiveText.NamePrefix = "EventStreamHud";
 
-        SetTextStyleByTeamId(subjectiveText, subTeamId);
-        SetTextStyleByTeamId(verbText, TeamID.NONE);
-        SetTextStyleByTeamId(objectiveText, objTeamId);
+        SetTextStyle(verbText, VerbColor);
+        if (verb.Length > 0)
+        {
+            SetNameStyle(subjectiveText, subjective, subTeamId);
+            SetNameStyle(objectiveText, objective, objTeamId);
+        }
+        else
+        {
+            // a message line ("Aries joined the game"): only your own name in colour
+            SetTextStyle(subjectiveText, IsLocalPlayer(subjective) ? LocalPlayerColor : VerbColor);
+            SetTextStyle(objectiveText, VerbColor);
+        }
 
-        float xOffset = 0.0f;
-        objectiveText.Position = Vector2.zero;
-        objectiveText.Scale = Vector2.one * _textScale;
-        xOffset -= (objectiveText.Rect.width + _horzGapBetweenText);
-        verbText.Position = new Vector2(xOffset, 0.0f);
-        verbText.Scale = Vector2.one * _textScale;
-        xOffset -= (verbText.Rect.width + _horzGapBetweenText);
-        subjectiveText.Position = new Vector2(xOffset, 0.0f);
-        subjectiveText.Scale = Vector2.one * _textScale;
+        LayoutLine(subjectiveText, verbText, objectiveText);
 
         Animatable2DGroup eventTextGroup = new Animatable2DGroup();
         eventTextGroup.Group.Add(subjectiveText);
@@ -119,18 +118,65 @@ public class EventStreamHud : Singleton<EventStreamHud>
         return eventTextGroup;
     }
 
-    private void SetTextStyleByTeamId(MeshGUIText text, TeamID teamId)
+    // Steam (4.7.1) kill feed colours: you in green, the others in their team colour (red or blue);
+    // in modes without teams everyone else is an enemy, so red. "killed" and messages in white.
+    private static readonly Color LocalPlayerColor = new Color(140 / 255f, 228 / 255f, 120 / 255f);
+    private static readonly Color BlueTeamColor = new Color(120 / 255f, 205 / 255f, 245 / 255f);
+    private static readonly Color RedTeamColor = new Color(245 / 255f, 110 / 255f, 95 / 255f);
+    private static readonly Color VerbColor = new Color(240 / 255f, 240 / 255f, 240 / 255f);
+    private static readonly Color ShadowColor = new Color(0, 0, 0, 0.8f);
+
+    private static void SetNameStyle(MeshGUIText text, string name, TeamID teamId)
+    {
+        Color color;
+        if (IsLocalPlayer(name)) color = LocalPlayerColor;
+        else if (teamId == TeamID.BLUE) color = BlueTeamColor;
+        else color = RedTeamColor;
+        SetTextStyle(text, color);
+    }
+
+    private static bool IsLocalPlayer(string name)
+    {
+        return GameState.HasCurrentPlayer && name == GameState.LocalCharacter.PlayerName;
+    }
+
+    // solid letters with a dark drop shadow down and to the right
+    private static void SetTextStyle(MeshGUIText text, Color color)
     {
         HudStyleUtility.Instance.SetNoShadowStyle(text);
-        switch (teamId)
-        {
-            case TeamID.RED:
-                text.BitmapMeshText.ShadowColor = HudStyleUtility.DEFAULT_RED_COLOR;
-                break;
-            case TeamID.BLUE:
-                text.BitmapMeshText.ShadowColor = HudStyleUtility.DEFAULT_BLUE_COLOR;
-                break;
-        }
+        text.Color = color;
+        text.BitmapMeshText.ShadowColor = ShadowColor;
+        text.BitmapMeshText.AlphaMin = 0.45f;
+        text.BitmapMeshText.AlphaMax = 0.58f;
+        text.BitmapMeshText.ShadowAlphaMin = 0.30f;
+        text.BitmapMeshText.ShadowAlphaMax = 0.55f;
+        text.BitmapMeshText.ShadowOffsetU = ShadowOffset.x;
+        text.BitmapMeshText.ShadowOffsetV = ShadowOffset.y;
+    }
+
+    private static readonly Vector2 ShadowOffset = new Vector2(-0.006f, 0.006f);
+
+    // 1 at 1080p, 1.33 at 1440p, 2 at 4K: the feed covers the same part of the screen at every resolution
+    private static float ResolutionScale
+    {
+        get { return MobileMenuScale.Active ? 1f : Mathf.Max(0.5f, Screen.height / 1080f); }
+    }
+
+    private float TextScale { get { return BaseTextScale * ResolutionScale; } }
+
+    // name, verb and name right-aligned with Steam's spacing between them
+    private void LayoutLine(MeshGUIText subjectiveText, MeshGUIText verbText, MeshGUIText objectiveText)
+    {
+        float gap = WordGap * ResolutionScale;
+        float xOffset = 0.0f;
+        objectiveText.Position = Vector2.zero;
+        objectiveText.Scale = Vector2.one * TextScale;
+        if (objectiveText.Text.Length > 0) xOffset -= (objectiveText.Rect.width + gap);
+        verbText.Position = new Vector2(xOffset, 0.0f);
+        verbText.Scale = Vector2.one * TextScale;
+        if (verbText.Text.Length > 0) xOffset -= (verbText.Rect.width + gap);
+        subjectiveText.Position = new Vector2(xOffset, 0.0f);
+        subjectiveText.Scale = Vector2.one * TextScale;
     }
 
     private void OnTeamChange(OnSetPlayerTeamEvent ev)
@@ -172,7 +218,7 @@ public class EventStreamHud : Singleton<EventStreamHud>
             Animatable2DGroup eventTextGroup = _textGroup.Group[i] as Animatable2DGroup;
             ResetEventTextTransform(eventTextGroup);
             eventTextGroup.Position = new Vector2(0.0f,
-                i * (eventTextGroup.Rect.height + _vertGapBetweenText));
+                i * (eventTextGroup.Rect.height + LineGap * ResolutionScale));
             eventTextGroup.UpdateMeshGUIPosition();
         }
     }
@@ -183,16 +229,7 @@ public class EventStreamHud : Singleton<EventStreamHud>
         MeshGUIText verbText = eventTextGroup.Group[1] as MeshGUIText;
         MeshGUIText objectiveText = eventTextGroup.Group[2] as MeshGUIText;
 
-        float xOffset = 0.0f;
-        objectiveText.Position = Vector2.zero;
-        objectiveText.Scale = Vector2.one * _textScale;
-        xOffset -= (objectiveText.Rect.width + _horzGapBetweenText);
-        verbText.Position = new Vector2(xOffset, 0.0f);
-        verbText.Scale = Vector2.one * _textScale;
-        verbText.BitmapMeshText.ShadowColor = new Color(1.0f, 1.0f, 1.0f, 0.0f);
-        xOffset -= (verbText.Rect.width + _horzGapBetweenText);
-        subjectiveText.Position = new Vector2(xOffset, 0.0f);
-        subjectiveText.Scale = Vector2.one * _textScale;
+        LayoutLine(subjectiveText, verbText, objectiveText);
     }
 
     private void ResetBlurTransform()
@@ -208,9 +245,9 @@ public class EventStreamHud : Singleton<EventStreamHud>
     private Animatable2DGroup _textGroup;
     private Animatable2DGroup _entireGroup;
     private MeshGUIQuad _glowBlur;
-    private float _textScale;
-    private float _vertGapBetweenText;
-    private float _horzGapBetweenText;
+    private const float BaseTextScale = 0.20f;
+    private const float WordGap = 24.0f;
+    private const float LineGap = 5.0f;
     private float _maxDisplayTime;
     private int _maxEventNum;
     private float _nextRemoveEventTime;
