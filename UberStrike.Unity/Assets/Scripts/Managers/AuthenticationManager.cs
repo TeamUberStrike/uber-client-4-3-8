@@ -378,7 +378,7 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
             "BUY NOW",
             () =>
             {
-                ApplicationDataManager.OpenUrl("Complete your purchase on the payment page", buyAccessUrl);
+                ApplicationDataManager.OpenUrl("Complete your purchase", buyAccessUrl);
                 PanelManager.Instance.OpenPanel(PanelType.Login);
             }) as BasePopupDialog;
 
