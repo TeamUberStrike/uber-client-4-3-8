@@ -150,6 +150,10 @@ public class EventStreamHud : Singleton<EventStreamHud>
     private static Color GuiLocalCore = new Color(0.93f, 1f, 0.92f), GuiLocalRim = new Color(0.15f, 0.88f, 0.15f);
     private static Color GuiBlueCore = new Color(0.93f, 0.98f, 1f), GuiBlueRim = new Color(0.12f, 0.62f, 0.92f);
     private static Color GuiRedCore = new Color(1f, 0.93f, 0.92f), GuiRedRim = new Color(0.90f, 0.16f, 0.12f);
+    private static Color GuiWhiteCore = Color.white, GuiWhiteRim = new Color(0.88f, 0.90f, 0.94f);
+    private static float WhiteRim1080 = 1.0f;
+    private static float WhiteGlow1080 = 1.9f;
+    private static float WhiteGlowAlpha = 0.30f;
     private static Color GuiVerbCore = new Color(0.94f, 0.94f, 0.94f), GuiVerbShadow = new Color(0.10f, 0.10f, 0.10f, 0.85f);
 
     private struct FeedWord
@@ -239,12 +243,16 @@ public class EventStreamHud : Singleton<EventStreamHud>
     {
         if (word.Neon)
         {
-            // neon: a soft glow, a solid rim, then the pale core
-            Color rim = word.Local ? GuiLocalRim : word.Team == TeamID.BLUE ? GuiBlueRim : GuiRedRim;
-            DrawRing(word.Text, rect, new Color(rim.r, rim.g, rim.b, GlowAlpha), Glow1080 * s, 16);
-            DrawRing(word.Text, rect, new Color(rim.r, rim.g, rim.b, GlowAlpha * 1.6f), Glow1080 * s * 0.6f, 12);
-            DrawRing(word.Text, rect, rim, Rim1080 * s, 8);
-            GUI.color = word.Local ? GuiLocalCore : word.Team == TeamID.BLUE ? GuiBlueCore : GuiRedCore;
+            // neon: a soft glow, a solid rim, then the pale core. Without teams (deathmatch) every name is
+            // white neon, a little bolder and brighter than the verb.
+            bool white = word.Team == TeamID.NONE;
+            Color rim = white ? GuiWhiteRim : word.Local ? GuiLocalRim : word.Team == TeamID.BLUE ? GuiBlueRim : GuiRedRim;
+            float glow = (white ? WhiteGlow1080 : Glow1080) * s;
+            float glowAlpha = white ? WhiteGlowAlpha : GlowAlpha;
+            DrawRing(word.Text, rect, new Color(rim.r, rim.g, rim.b, glowAlpha), glow, 16);
+            DrawRing(word.Text, rect, new Color(rim.r, rim.g, rim.b, glowAlpha * 1.6f), glow * 0.6f, 12);
+            DrawRing(word.Text, rect, rim, (white ? WhiteRim1080 : Rim1080) * s, 8);
+            GUI.color = white ? GuiWhiteCore : word.Local ? GuiLocalCore : word.Team == TeamID.BLUE ? GuiBlueCore : GuiRedCore;
         }
         else
         {
@@ -266,7 +274,7 @@ public class EventStreamHud : Singleton<EventStreamHud>
     }
 
     // Steam (4.7.1) kill feed: names in neon, a pale core with a crisp outline in the team colour (you green,
-    // blue team blue, red team and deathmatch enemies red); the verb in white with a dark grey drop shadow.
+    // blue team blue, red team red; deathmatch: all white); the verb in white with a dark grey drop shadow.
     // Not readonly: tuned with the local probe.
     private static Color LocalCore = new Color(0.86f, 1f, 0.84f), LocalRim = new Color(0.25f, 0.85f, 0.25f);
     private static Color BlueCore = new Color(0.88f, 0.97f, 1f), BlueRim = new Color(0.2f, 0.68f, 0.95f);
