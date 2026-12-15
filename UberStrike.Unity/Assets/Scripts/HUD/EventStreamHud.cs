@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Cmune.Util;
 using UberStrike.Realtime.Common;
 using UnityEngine;
@@ -16,12 +17,16 @@ public class EventStreamHud : Singleton<EventStreamHud>
 
     public void Draw()
     {
-        _entireGroup.Draw();
+        if (UseGuiFeed)
+        {
+            if (Enabled) DrawGuiFeed();
+        }
+        else _entireGroup.Draw();
     }
 
     public void Update()
     {
-        if (_textGroup.Group.Count > 0 && Time.time > _nextRemoveEventTime)
+        if (EventCount > 0 && Time.time > _nextRemoveEventTime)
         {
             DequeueEvent();
             ResetTransform();
@@ -30,7 +35,7 @@ public class EventStreamHud : Singleton<EventStreamHud>
 
     public void AddEventText(string subjective, TeamID subTeamId, string verb, string objective = "", TeamID objTeamId = TeamID.NONE)
     {
-        if (_textGroup.Group.Count == 0)
+        if (EventCount == 0)
         {
             UpdateNextRemoveEventTime();
         }
@@ -39,13 +44,21 @@ public class EventStreamHud : Singleton<EventStreamHud>
             DequeueEvent();
         }
 
-        Animatable2DGroup eventTextGroup = GenerateEventText(subjective, subTeamId, verb, objective, objTeamId);
+        if (UseGuiFeed)
+        {
+            _lines.Add(MakeLine(subjective, subTeamId, verb, objective, objTeamId));
+            return;
+        }
+
+        Animatable2DGroup eventTextGroup
+ = GenerateEventText(subjective, subTeamId, verb, objective, objTeamId);
         _textGroup.Group.Add(eventTextGroup);
         ResetTransform();
     }
 
     public void ClearAllEvents()
     {
+        _lines.Clear();
         _textGroup.ClearAndFree();
         ResetTransform();
     }
@@ -72,13 +85,14 @@ public class EventStreamHud : Singleton<EventStreamHud>
 
     private void DequeueEvent()
     {
-        _textGroup.RemoveAndFree(0);
+        if (UseGuiFeed) _lines.RemoveAt(0);
+        else _textGroup.RemoveAndFree(0);
         UpdateNextRemoveEventTime();
     }
 
     private bool ReachMaxEventNum()
     {
-        return _textGroup.Group.Count == _maxEventNum && _maxEventNum > 0;
+        return EventCount == _maxEventNum && _maxEventNum > 0;
     }
 
     private void UpdateNextRemoveEventTime()
@@ -117,6 +131,118 @@ public class EventStreamHud : Singleton<EventStreamHud>
         eventTextGroup.Group.Add(objectiveText);
 
         return eventTextGroup;
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // PC: the 4.7.1 (Steam) kill feed, drawn with the TrueType Interpark font so it stays sharp at every
+    // resolution. Names in neon (a pale core with an outline in the team colour), the verb in white with a
+    // dark drop shadow. Sizes are at 1080p and scale with the screen height. Phones keep the mesh text.
+    // Not readonly: tuned with the local probe.
+    // ---------------------------------------------------------------------------------------------
+    private static float FontSize1080 = 26f;
+    private static float WordGap1080 = 14f;
+    private static float LineGap1080 = 2f;
+    private static float Outline1080 = 1.2f;
+    private static float Shadow1080 = 1.6f;
+    private static string FontName = "Fonts/KillFeedMedium";
+    private static Color GuiLocalCore = new Color(0.84f, 1f, 0.80f), GuiLocalRim = new Color(0.18f, 0.82f, 0.18f);
+    private static Color GuiBlueCore = new Color(0.86f, 0.96f, 1f), GuiBlueRim = new Color(0.12f, 0.62f, 0.92f);
+    private static Color GuiRedCore = new Color(1f, 0.86f, 0.84f), GuiRedRim = new Color(0.90f, 0.16f, 0.12f);
+    private static Color GuiVerbCore = new Color(0.94f, 0.94f, 0.94f), GuiVerbShadow = new Color(0.10f, 0.10f, 0.10f, 0.85f);
+
+    private struct FeedWord
+    {
+        public string Text;
+        public bool Neon;
+        public TeamID Team;
+        public bool Local;
+    }
+
+    private readonly List<FeedWord[]> _lines = new List<FeedWord[]>();
+    private GUIStyle _feedStyle;
+    private string _feedFontName;
+
+    private static bool UseGuiFeed { get { return !MobileMenuScale.Active; } }
+
+    private int EventCount { get { return UseGuiFeed ? _lines.Count : _textGroup.Group.Count; } }
+
+    private static FeedWord[] MakeLine(string subjective, TeamID subTeamId, string verb, string objective, TeamID objTeamId)
+    {
+        bool kill = verb.Length > 0;
+        return new[]
+        {
+            // a message line ("Aries joined the game"): only your own name in neon
+            new FeedWord { Text = subjective, Neon = kill || IsLocalPlayer(subjective), Team = subTeamId, Local = IsLocalPlayer(subjective) },
+            new FeedWord { Text = verb },
+            new FeedWord { Text = objective, Neon = kill, Team = objTeamId, Local = IsLocalPlayer(objective) },
+        };
+    }
+
+    private void DrawGuiFeed()
+    {
+        if (_feedStyle == null || _feedFontName != FontName)
+        {
+            _feedFontName = FontName;
+            _feedStyle = new GUIStyle();
+            _feedStyle.font = Resources.Load<Font>(FontName);
+            _feedStyle.normal.textColor = Color.white;
+            _feedStyle.alignment = TextAnchor.UpperLeft;
+            _feedStyle.wordWrap = false;
+            _feedStyle.clipping = TextClipping.Overflow;
+            _feedStyle.richText = false;
+        }
+        float s = Screen.height / 1080f;
+        _feedStyle.fontSize = Mathf.Max(8, Mathf.RoundToInt(FontSize1080 * s));
+        float gap = WordGap1080 * s;
+        float outline = Outline1080 * s;
+        float shadow = Shadow1080 * s;
+        float lineHeight = _feedStyle.CalcSize(new GUIContent("Ag")).y;
+        float right = Screen.width * 0.95f - Screen.width * (1 - CameraRectController.Instance.Width) / 2;
+        float y = Screen.height * 0.02f;
+        Color previous = GUI.color;
+
+        foreach (FeedWord[] line in _lines)
+        {
+            float total = 0;
+            var widths = new float[line.Length];
+            for (int i = 0; i < line.Length; i++)
+            {
+                if (line[i].Text.Length == 0) continue;
+                widths[i] = _feedStyle.CalcSize(new GUIContent(line[i].Text)).x;
+                total += widths[i] + (total > 0 ? gap : 0);
+            }
+            float x = right - total;
+            for (int i = 0; i < line.Length; i++)
+            {
+                if (line[i].Text.Length == 0) continue;
+                var rect = new Rect(Mathf.Round(x), Mathf.Round(y), widths[i] + 4, lineHeight);
+                DrawWord(line[i], rect, outline, shadow);
+                x += widths[i] + gap;
+            }
+            y += lineHeight + LineGap1080 * s;
+        }
+        GUI.color = previous;
+    }
+
+    private void DrawWord(FeedWord word, Rect rect, float outline, float shadow)
+    {
+        if (word.Neon)
+        {
+            Color rim = word.Local ? GuiLocalRim : word.Team == TeamID.BLUE ? GuiBlueRim : GuiRedRim;
+            GUI.color = rim;
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                    if (dx != 0 || dy != 0)
+                        GUI.Label(new Rect(rect.x + dx * outline, rect.y + dy * outline, rect.width, rect.height), word.Text, _feedStyle);
+            GUI.color = word.Local ? GuiLocalCore : word.Team == TeamID.BLUE ? GuiBlueCore : GuiRedCore;
+        }
+        else
+        {
+            GUI.color = GuiVerbShadow;
+            GUI.Label(new Rect(rect.x + shadow, rect.y + shadow, rect.width, rect.height), word.Text, _feedStyle);
+            GUI.color = GuiVerbCore;
+        }
+        GUI.Label(rect, word.Text, _feedStyle);
     }
 
     // Steam (4.7.1) kill feed: names in neon, a pale core with a crisp outline in the team colour (you green,
