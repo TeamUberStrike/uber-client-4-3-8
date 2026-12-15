@@ -95,7 +95,7 @@ public class EventStreamHud : Singleton<EventStreamHud>
         MeshGUIText objectiveText = new MeshGUIText(objective, HudAssets.Instance.InterparkBitmapFont, TextAnchor.UpperRight);
         objectiveText.NamePrefix = "EventStreamHud";
 
-        SetTextStyle(verbText, VerbColor);
+        SetVerbStyle(verbText);
         if (verb.Length > 0)
         {
             SetNameStyle(subjectiveText, subjective, subTeamId);
@@ -103,9 +103,10 @@ public class EventStreamHud : Singleton<EventStreamHud>
         }
         else
         {
-            // a message line ("Aries joined the game"): only your own name in colour
-            SetTextStyle(subjectiveText, IsLocalPlayer(subjective) ? LocalPlayerColor : VerbColor);
-            SetTextStyle(objectiveText, VerbColor);
+            // a message line ("Aries joined the game"): only your own name in neon
+            if (IsLocalPlayer(subjective)) SetNameStyle(subjectiveText, subjective, TeamID.NONE);
+            else SetVerbStyle(subjectiveText);
+            SetVerbStyle(objectiveText);
         }
 
         LayoutLine(subjectiveText, verbText, objectiveText);
@@ -118,21 +119,27 @@ public class EventStreamHud : Singleton<EventStreamHud>
         return eventTextGroup;
     }
 
-    // Steam (4.7.1) kill feed colours: you in green, the others in their team colour (red or blue);
-    // in modes without teams everyone else is an enemy, so red. "killed" and messages in white.
-    private static readonly Color LocalPlayerColor = new Color(140 / 255f, 228 / 255f, 120 / 255f);
-    private static readonly Color BlueTeamColor = new Color(120 / 255f, 205 / 255f, 245 / 255f);
-    private static readonly Color RedTeamColor = new Color(245 / 255f, 110 / 255f, 95 / 255f);
-    private static readonly Color VerbColor = new Color(240 / 255f, 240 / 255f, 240 / 255f);
-    private static readonly Color ShadowColor = new Color(0, 0, 0, 0.8f);
+    // Steam (4.7.1) kill feed: names in neon, a pale core with a crisp outline in the team colour (you green,
+    // blue team blue, red team and deathmatch enemies red); the verb in white with a dark grey drop shadow.
+    // Not readonly: tuned with the local probe.
+    private static Color LocalCore = new Color(0.86f, 1f, 0.84f), LocalRim = new Color(0.25f, 0.85f, 0.25f);
+    private static Color BlueCore = new Color(0.88f, 0.97f, 1f), BlueRim = new Color(0.2f, 0.68f, 0.95f);
+    private static Color RedCore = new Color(1f, 0.88f, 0.86f), RedRim = new Color(0.92f, 0.22f, 0.18f);
+    private static Color VerbCore = new Color(0.95f, 0.95f, 0.95f), VerbShadow = new Color(0.12f, 0.12f, 0.12f, 0.85f);
+    private static Vector4 NameAlpha = new Vector4(0.52f, 0.58f, 0.36f, 0.44f); // core min/max, outline min/max
+    private static Vector4 VerbAlpha = new Vector4(0.45f, 0.53f, 0.40f, 0.52f); // letters min/max, shadow min/max
+    private static Vector2 VerbShadowOffset = new Vector2(-0.006f, 0.006f);
 
     private static void SetNameStyle(MeshGUIText text, string name, TeamID teamId)
     {
-        Color color;
-        if (IsLocalPlayer(name)) color = LocalPlayerColor;
-        else if (teamId == TeamID.BLUE) color = BlueTeamColor;
-        else color = RedTeamColor;
-        SetTextStyle(text, color);
+        if (IsLocalPlayer(name)) SetStyle(text, LocalCore, LocalRim, NameAlpha, Vector2.zero);
+        else if (teamId == TeamID.BLUE) SetStyle(text, BlueCore, BlueRim, NameAlpha, Vector2.zero);
+        else SetStyle(text, RedCore, RedRim, NameAlpha, Vector2.zero);
+    }
+
+    private static void SetVerbStyle(MeshGUIText text)
+    {
+        SetStyle(text, VerbCore, VerbShadow, VerbAlpha, VerbShadowOffset);
     }
 
     private static bool IsLocalPlayer(string name)
@@ -140,21 +147,19 @@ public class EventStreamHud : Singleton<EventStreamHud>
         return GameState.HasCurrentPlayer && name == GameState.LocalCharacter.PlayerName;
     }
 
-    // solid letters with a dark drop shadow down and to the right
-    private static void SetTextStyle(MeshGUIText text, Color color)
+    // letters in "core"; "outer" is the outline (no offset) or the drop shadow (offset)
+    private static void SetStyle(MeshGUIText text, Color core, Color outer, Vector4 alpha, Vector2 offset)
     {
         HudStyleUtility.Instance.SetNoShadowStyle(text);
-        text.Color = color;
-        text.BitmapMeshText.ShadowColor = ShadowColor;
-        text.BitmapMeshText.AlphaMin = 0.42f;
-        text.BitmapMeshText.AlphaMax = 0.55f;
-        text.BitmapMeshText.ShadowAlphaMin = 0.30f;
-        text.BitmapMeshText.ShadowAlphaMax = 0.55f;
-        text.BitmapMeshText.ShadowOffsetU = ShadowOffset.x;
-        text.BitmapMeshText.ShadowOffsetV = ShadowOffset.y;
+        text.Color = core;
+        text.BitmapMeshText.ShadowColor = outer;
+        text.BitmapMeshText.AlphaMin = alpha.x;
+        text.BitmapMeshText.AlphaMax = alpha.y;
+        text.BitmapMeshText.ShadowAlphaMin = alpha.z;
+        text.BitmapMeshText.ShadowAlphaMax = alpha.w;
+        text.BitmapMeshText.ShadowOffsetU = offset.x;
+        text.BitmapMeshText.ShadowOffsetV = offset.y;
     }
-
-    private static readonly Vector2 ShadowOffset = new Vector2(-0.006f, 0.006f);
 
     // HUD text already grows with the screen height (fixed world size under the HUD camera); the gaps are
     // screen pixels, so they are scaled here: 1 at 1080p, 2 at 4K. Phones keep the old sizes.
