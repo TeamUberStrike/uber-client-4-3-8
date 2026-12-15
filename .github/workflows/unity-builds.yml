@@ -75,11 +75,6 @@ jobs:
         id: project
         run: echo "hash=$(git rev-parse HEAD:UberStrike.Unity)" >> "$GITHUB_OUTPUT"
 
-      # Unity Hub 4.0 removed the Hub CLI that GameCI's macOS setup invokes
-      # to install an editor ("'install' is not supported by the native Unity
-      # Hub"). Install the editor with Unity's standalone CLI instead: it uses
-      # the same /Applications/Unity/Hub/Editor path that GameCI checks, so
-      # GameCI skips its dead Hub-CLI call and goes straight to the build.
       - name: Install Unity editor with the Unity CLI
         if: matrix.platform == 'iOS'
         run: |
