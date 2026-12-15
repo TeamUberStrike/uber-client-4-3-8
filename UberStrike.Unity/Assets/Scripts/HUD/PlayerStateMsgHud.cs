@@ -169,6 +169,7 @@ public class PlayerStateMsgHud : Singleton<PlayerStateMsgHud>
         // so drawn after the menu scale is undone
         if (_killerHp.Length > 0 && _killerMsgText.IsVisible && _killerMsgText.Text.Length > 0)
         {
+            if (_layoutScreen.x != Screen.width || _layoutScreen.y != Screen.height) ResetTransform();
             if (_hpIcon == null) _hpIcon = Resources.Load<Texture2D>("KillerHud/HealthIcon");
             if (_apIcon == null) _apIcon = Resources.Load<Texture2D>("KillerHud/ArmorIcon");
             // With the loadout open the game view is narrower and the HUD texts move into its middle
@@ -303,6 +304,7 @@ public class PlayerStateMsgHud : Singleton<PlayerStateMsgHud>
 
     private void LayoutKillerStats()
     {
+        _layoutScreen = new Vector2(Screen.width, Screen.height);
         float icon = PermanentMsgHeight * 0.54f;
         float gap = icon * 0.3f;
         float groupGap = icon * 1.05f;
@@ -369,6 +371,8 @@ public class PlayerStateMsgHud : Singleton<PlayerStateMsgHud>
         CmuneEventHandler.AddListener<OnPlayerRespawnEvent>(ev => ClearKiller());
         CmuneEventHandler.AddListener<OnSetPlayerTeamEvent>(OnTeamChange);
         CmuneEventHandler.AddListener<CameraWidthChangeEvent>(OnCameraRectChange);
+        // fullscreen <-> window: texts and icons are placed in screen pixels, so lay them out again
+        CmuneEventHandler.AddListener<ScreenResolutionEvent>(ev => ResetTransform());
     }
 
     private void ResetHud()
@@ -440,6 +444,7 @@ public class PlayerStateMsgHud : Singleton<PlayerStateMsgHud>
     private string _killerHp = "";
     private string _killerAp = "";
     private Rect _hpIconRect;
+    private Vector2 _layoutScreen;
     private Rect _apIconRect;
     private Texture2D _hpIcon;
     private Texture2D _apIcon;
