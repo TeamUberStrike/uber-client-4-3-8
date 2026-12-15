@@ -243,18 +243,21 @@ public class LoginPanelGUI : PanelGuiBase
         // Forgot Password
         if (GUI.Button(new Rect(120, 120, 108, 24), new GUIContent("Forgot Password?", "Did you forget your password?\nFear not, we can resend it via email!"), BlueStonez.buttondark_small))
         {
+            string url;
             switch (ApplicationDataManager.BuildType)
             {
                 case BuildType.Dev:
-                    ApplicationDataManager.OpenUrl(string.Empty, "http://dev.uberstrike.com/Account/RecoverPassword");
+                    url = "http://dev.uberstrike.com/Account/RecoverPassword";
                     break;
                 case BuildType.Staging:
-                    ApplicationDataManager.OpenUrl(string.Empty, "http://qa.uberstrike.com/Account/RecoverPassword");
+                    url = "http://qa.uberstrike.com/Account/RecoverPassword";
                     break;
                 case BuildType.Prod:
-                    ApplicationDataManager.OpenUrl(string.Empty, "http://uberstrike.com/Account/RecoverPassword");
+                default:
+                    url = "http://uberstrike.com/Account/RecoverPassword";
                     break;
             }
+            ApplicationDataManager.OpenUrl("Recover your password on uberstrike.com", url);
         }
 
         GUI.color = Color.white;
