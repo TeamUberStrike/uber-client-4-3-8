@@ -139,10 +139,12 @@ public class EventStreamHud : Singleton<EventStreamHud>
     // dark drop shadow. Sizes are at 1080p and scale with the screen height. Phones keep the mesh text.
     // Not readonly: tuned with the local probe.
     // ---------------------------------------------------------------------------------------------
-    private static float FontSize1080 = 26f;
-    private static float WordGap1080 = 14f;
-    private static float LineGap1080 = 2f;
-    private static float Outline1080 = 1.2f;
+    private static float KilledWidth1080 = 70f;  // the font size is chosen so "killed" is this wide (Steam feed)
+    private static float WordGap1080 = 16f;
+    private static float LineGap1080 = 3f;
+    private static float Glow1080 = 2.2f;        // soft outer glow of the names
+    private static float GlowAlpha = 0.28f;
+    private static float Rim1080 = 1.0f;         // solid inner outline of the names
     private static float Shadow1080 = 1.6f;
     private static string FontName = "Fonts/KillFeedMedium";
     private static Color GuiLocalCore = new Color(0.84f, 1f, 0.80f), GuiLocalRim = new Color(0.18f, 0.82f, 0.18f);
@@ -161,6 +163,8 @@ public class EventStreamHud : Singleton<EventStreamHud>
     private readonly List<FeedWord[]> _lines = new List<FeedWord[]>();
     private GUIStyle _feedStyle;
     private string _feedFontName;
+    private int _feedSizeFor;
+    private float _feedSizeTarget;
 
     private static bool UseGuiFeed { get { return !MobileMenuScale.Active; } }
 
@@ -192,9 +196,16 @@ public class EventStreamHud : Singleton<EventStreamHud>
             _feedStyle.richText = false;
         }
         float s = Screen.height / 1080f;
-        _feedStyle.fontSize = Mathf.Max(8, Mathf.RoundToInt(FontSize1080 * s));
+        if (_feedSizeFor != Screen.height || _feedSizeTarget != KilledWidth1080)
+        {
+            // font size from the width of "killed", so the feed has the Steam size whatever the font metrics
+            _feedSizeFor = Screen.height;
+            _feedSizeTarget = KilledWidth1080;
+            _feedStyle.fontSize = 40;
+            float w40 = _feedStyle.CalcSize(new GUIContent("killed")).x;
+            _feedStyle.fontSize = Mathf.Max(8, Mathf.RoundToInt(40 * KilledWidth1080 * s / Mathf.Max(1f, w40)));
+        }
         float gap = WordGap1080 * s;
-        float outline = Outline1080 * s;
         float shadow = Shadow1080 * s;
         float lineHeight = _feedStyle.CalcSize(new GUIContent("Ag")).y;
         float right = Screen.width * 0.95f - Screen.width * (1 - CameraRectController.Instance.Width) / 2;
@@ -216,7 +227,7 @@ public class EventStreamHud : Singleton<EventStreamHud>
             {
                 if (line[i].Text.Length == 0) continue;
                 var rect = new Rect(Mathf.Round(x), Mathf.Round(y), widths[i] + 4, lineHeight);
-                DrawWord(line[i], rect, outline, shadow);
+                DrawWord(line[i], rect, s, shadow);
                 x += widths[i] + gap;
             }
             y += lineHeight + LineGap1080 * s;
@@ -224,16 +235,15 @@ public class EventStreamHud : Singleton<EventStreamHud>
         GUI.color = previous;
     }
 
-    private void DrawWord(FeedWord word, Rect rect, float outline, float shadow)
+    private void DrawWord(FeedWord word, Rect rect, float s, float shadow)
     {
         if (word.Neon)
         {
+            // neon: a soft glow, a solid rim, then the pale core
             Color rim = word.Local ? GuiLocalRim : word.Team == TeamID.BLUE ? GuiBlueRim : GuiRedRim;
-            GUI.color = rim;
-            for (int dx = -1; dx <= 1; dx++)
-                for (int dy = -1; dy <= 1; dy++)
-                    if (dx != 0 || dy != 0)
-                        GUI.Label(new Rect(rect.x + dx * outline, rect.y + dy * outline, rect.width, rect.height), word.Text, _feedStyle);
+            DrawRing(word.Text, rect, new Color(rim.r, rim.g, rim.b, GlowAlpha), Glow1080 * s, 16);
+            DrawRing(word.Text, rect, new Color(rim.r, rim.g, rim.b, GlowAlpha * 1.6f), Glow1080 * s * 0.6f, 12);
+            DrawRing(word.Text, rect, rim, Rim1080 * s, 8);
             GUI.color = word.Local ? GuiLocalCore : word.Team == TeamID.BLUE ? GuiBlueCore : GuiRedCore;
         }
         else
@@ -243,6 +253,16 @@ public class EventStreamHud : Singleton<EventStreamHud>
             GUI.color = GuiVerbCore;
         }
         GUI.Label(rect, word.Text, _feedStyle);
+    }
+
+    private void DrawRing(string text, Rect rect, Color color, float radius, int copies)
+    {
+        GUI.color = color;
+        for (int i = 0; i < copies; i++)
+        {
+            float a = i * Mathf.PI * 2f / copies;
+            GUI.Label(new Rect(rect.x + Mathf.Cos(a) * radius, rect.y + Mathf.Sin(a) * radius, rect.width, rect.height), text, _feedStyle);
+        }
     }
 
     // Steam (4.7.1) kill feed: names in neon, a pale core with a crisp outline in the team colour (you green,
