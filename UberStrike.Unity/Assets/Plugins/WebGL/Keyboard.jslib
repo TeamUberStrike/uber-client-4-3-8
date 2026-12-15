@@ -370,9 +370,7 @@ var UberKeyboardBridge = {
                         playKeyClick(fallbackFreq);
                     }
 
-                    function bindPress(button, label, onPress, repeat, onLongPress, onDown, onLongPressCancel, onAbort, slide, opts) {
-                        var showPopup = !(opts && opts.noPopup);
-                        var fireOnPress = !!(opts && opts.immediate);
+                    function bindPress(button, label, onPress, repeat, onLongPress, onDown, onLongPressCancel, onAbort, slide) {
                         var releaseTimer = null;
                         var repeatDelayTimer = null;
                         var repeatInterval = null;
@@ -552,7 +550,7 @@ var UberKeyboardBridge = {
                                 releaseTimer = null;
                             }
                             setPressed(true);
-                            if (showPopup) showKeyPopup(button, label);
+                            showKeyPopup(button, label);
 
                             longPressFired = false;
                             armed = false;
@@ -598,18 +596,6 @@ var UberKeyboardBridge = {
                                         if (repeatCount > 20) onPress();
                                     }, 50);
                                 }, 400);
-                            } else if (fireOnPress) {
-                                armed = false;
-                                if (onDown) {
-                                    try {
-                                        onDown();
-                                    } catch (e) {
-                                    }
-                                }
-                                try {
-                                    onPress();
-                                } catch (e) {
-                                }
                             } else {
                                 armed = true;
                                 if (onDown) {
@@ -1535,7 +1521,7 @@ var UberKeyboardBridge = {
                                 "font:700 " + fontSize + "px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;" +
                                 "letter-spacing:0.3px;touch-action:none;-webkit-touch-callout:none;" +
                                 "-webkit-tap-highlight-color:transparent;transition:transform 50ms ease,filter 50ms ease,box-shadow 50ms ease;";
-                            bindPress(b, label, onClick, null, null, null, null, null, false, { noPopup: true, immediate: true });
+                            bindPress(b, label, onClick, null, null, null, null, null, false);
                             return b;
                         };
 
