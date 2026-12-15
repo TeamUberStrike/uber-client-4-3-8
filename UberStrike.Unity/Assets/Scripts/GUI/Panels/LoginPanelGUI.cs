@@ -243,18 +243,12 @@ public class LoginPanelGUI : PanelGuiBase
         // Forgot Password
         if (GUI.Button(new Rect(120, 120, 108, 24), new GUIContent("Forgot Password?", "Did you forget your password?\nFear not, we can resend it via email!"), BlueStonez.buttondark_small))
         {
-            switch (ApplicationDataManager.BuildType)
-            {
-                case BuildType.Dev:
-                    ApplicationDataManager.OpenUrl(string.Empty, "http://dev.uberstrike.com/Account/RecoverPassword");
-                    break;
-                case BuildType.Staging:
-                    ApplicationDataManager.OpenUrl(string.Empty, "http://qa.uberstrike.com/Account/RecoverPassword");
-                    break;
-                case BuildType.Prod:
-                    ApplicationDataManager.OpenUrl(string.Empty, "http://uberstrike.cmune.com/Account/RecoverPassword");
-                    break;
-            }
+            // The old dev/qa/cmune portal hosts no longer serve the recover page:
+            // the live site (uberstrike.com) is the only one that has it, whatever
+            // BuildType this client was configured with. The second argument is the
+            // message shown by the WebGL "open link" overlay when the browser blocks
+            // the popup (iOS Safari).
+            ApplicationDataManager.OpenUrl("Recover your password on uberstrike.com", "https://uberstrike.com/Account/RecoverPassword");
         }
 
         GUI.color = Color.white;
