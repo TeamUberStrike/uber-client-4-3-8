@@ -249,6 +249,11 @@ public class EventStreamHud : Singleton<EventStreamHud>
             Color rim = white ? GuiWhiteRim : word.Local ? GuiLocalRim : word.Team == TeamID.BLUE ? GuiBlueRim : GuiRedRim;
             float glow = (white ? WhiteGlow1080 : Glow1080) * s;
             float glowAlpha = white ? WhiteGlowAlpha : GlowAlpha;
+            if (white) // white on a bright sky: the same dark drop shadow as the verb keeps it readable
+            {
+                GUI.color = GuiVerbShadow;
+                GUI.Label(new Rect(rect.x + shadow, rect.y + shadow, rect.width, rect.height), word.Text, _feedStyle);
+            }
             DrawRing(word.Text, rect, new Color(rim.r, rim.g, rim.b, glowAlpha), glow, 16);
             DrawRing(word.Text, rect, new Color(rim.r, rim.g, rim.b, glowAlpha * 1.6f), glow * 0.6f, 12);
             DrawRing(word.Text, rect, rim, (white ? WhiteRim1080 : Rim1080) * s, 8);
