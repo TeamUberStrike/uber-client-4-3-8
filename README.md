@@ -3,7 +3,7 @@
 ## License
   This project is licensed under the GNU General Public License v3.0 (GPL-3.0). See the LICENSE file for details.
 
-  Night sky photo on Spaceport Alpha and Sky Garden (`Assets/Texture2D/Sky/NightSkyClouds.jpg`): Dennis Ariel, [Pexels](https://www.pexels.com/photo/7373530/), Pexels License (free to use and modify), used with the photographer's permission.
+  Night sky photo on Spaceport Alpha and Sky Garden (`Assets/Texture2D/Sky/NightSkyClouds.jpg`): Dennis Ariel, [Pexels](https://www.pexels.com/photo/7373530/), Pexels License (free to use and modify).
 
 ## Setup
 - Install Unity Hub -> https://unity.com/download
