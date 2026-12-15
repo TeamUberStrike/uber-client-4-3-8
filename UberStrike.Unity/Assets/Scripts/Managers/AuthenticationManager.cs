@@ -378,7 +378,7 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
             "BUY NOW",
             () =>
             {
-                ApplicationDataManager.OpenUrl(string.Empty, buyAccessUrl);
+                ApplicationDataManager.OpenUrl("Complete your purchase on Stripe", buyAccessUrl);
                 PanelManager.Instance.OpenPanel(PanelType.Login);
             }) as BasePopupDialog;
 
