@@ -142,14 +142,14 @@ public class EventStreamHud : Singleton<EventStreamHud>
     private static float KilledWidth1080 = 70f;  // the font size is chosen so "killed" is this wide (Steam feed)
     private static float WordGap1080 = 16f;
     private static float LineGap1080 = 3f;
-    private static float Glow1080 = 2.2f;        // soft outer glow of the names
-    private static float GlowAlpha = 0.28f;
-    private static float Rim1080 = 1.0f;         // solid inner outline of the names
+    private static float Glow1080 = 1.5f;        // soft outer glow of the names
+    private static float GlowAlpha = 0.22f;
+    private static float Rim1080 = 0.7f;         // solid inner outline of the names
     private static float Shadow1080 = 1.6f;
     private static string FontName = "Fonts/KillFeedMedium";
-    private static Color GuiLocalCore = new Color(0.84f, 1f, 0.80f), GuiLocalRim = new Color(0.18f, 0.82f, 0.18f);
-    private static Color GuiBlueCore = new Color(0.86f, 0.96f, 1f), GuiBlueRim = new Color(0.12f, 0.62f, 0.92f);
-    private static Color GuiRedCore = new Color(1f, 0.86f, 0.84f), GuiRedRim = new Color(0.90f, 0.16f, 0.12f);
+    private static Color GuiLocalCore = new Color(0.93f, 1f, 0.92f), GuiLocalRim = new Color(0.15f, 0.88f, 0.15f);
+    private static Color GuiBlueCore = new Color(0.93f, 0.98f, 1f), GuiBlueRim = new Color(0.12f, 0.62f, 0.92f);
+    private static Color GuiRedCore = new Color(1f, 0.93f, 0.92f), GuiRedRim = new Color(0.90f, 0.16f, 0.12f);
     private static Color GuiVerbCore = new Color(0.94f, 0.94f, 0.94f), GuiVerbShadow = new Color(0.10f, 0.10f, 0.10f, 0.85f);
 
     private struct FeedWord
