@@ -143,8 +143,9 @@ var UberDeviceBridge = {
     // gesture normally works. If it is blocked (iOS Safari blocks it because
     // Unity IMGUI callbacks run outside the browser's user-activation window),
     // show a real link overlay so the player's tap is a genuine user gesture.
-    UberOpenUrl: function(url) {
+    UberOpenUrl: function(url, labelPtr) {
         var target = UTF8ToString(url);
+        var label = labelPtr ? UTF8ToString(labelPtr) : "";
         try {
             var win = window.open(target, "_blank");
             if (win) return;
@@ -159,14 +160,14 @@ var UberDeviceBridge = {
         overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:sans-serif;";
 
         var msg = document.createElement("div");
-        msg.textContent = "Tap below to open the payment page";
+        msg.textContent = label || "Tap below to open the link in a new tab";
         msg.style.cssText = "color:#fff;font-size:16px;text-align:center;padding:0 24px;";
 
         var link = document.createElement("a");
         link.href = target;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.textContent = "BUY NOW";
+        link.textContent = "OPEN LINK";
         link.style.cssText = "display:inline-block;background:#1a73e8;color:#fff;font-size:18px;font-weight:bold;padding:14px 28px;border-radius:8px;text-decoration:none;";
         link.addEventListener("click", function() {
             if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
