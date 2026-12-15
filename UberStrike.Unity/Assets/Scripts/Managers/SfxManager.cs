@@ -69,7 +69,7 @@ public class SfxManager : MonoSingleton<SfxManager>
 
     /// <summary>
     /// One option for the sounds placed in the map (ambience, jump pads, doors; see MapAudioVolume) and
-    /// the spin-up / run-down of spinning guns (minigun warm-up, machine gun tail).
+    /// the spin-up / run-down of spinning guns (minigun warm-up, machine gun tail) and the draw sound of melee weapons.
     /// </summary>
     public static float WorldAudioVolume
     {
