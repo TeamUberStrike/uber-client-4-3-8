@@ -33,6 +33,10 @@ public class InGameHelpHud : Singleton<InGameHelpHud>
 
     public void Draw()
     {
+        // Shop / loadout open (L while dead): no key hints under it, and their click areas must not catch
+        // the clicks meant for the shop.
+        if (!GamePageManager.IsCurrentPage(PageType.None)) return;
+
         _entireGroup.Draw();
         // The whole loadout box opens the loadout, not only the small gun icon in it.
         if (_entireGroup.IsVisible && ClickArea(_loadoutHelpGroup))
