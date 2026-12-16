@@ -263,14 +263,16 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
         return _weapon;
     }
 
-    // The weapon of a loadout slot. In an Instakill match only the picked lance (owned or not), as the primary weapon.
+    // The weapon of a loadout slot. In an Instakill match only the picked lance (owned or not), as the primary weapon;
+    // in a Head Hunt match only the sniper rifles of the loadout (the basic Sniper Rifle without any).
     private static WeaponItem GetLoadoutWeapon(int slotIndex, LoadoutSlotType type)
     {
         if (Instakill.IsActive)
             return Instakill.GetSlotWeapon(slotIndex);
 
         InventoryItem item;
-        return LoadoutManager.Instance.TryGetItemInSlot(type, out item) ? item.Item as WeaponItem : null;
+        WeaponItem weapon = LoadoutManager.Instance.TryGetItemInSlot(type, out item) ? item.Item as WeaponItem : null;
+        return HeadOnly.IsActive ? HeadOnly.GetSlotWeapon(slotIndex, weapon) : weapon;
     }
 
     public void InitializeAllWeapons(Transform _weaponAttachPoint)
@@ -367,8 +369,8 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
 
     public void SetPickupWeapon(int weaponID, bool uniqueWeaponClass, bool forceAutoEquip)
     {
-        // Instakill: only the picked lance, never a second (pickup) weapon
-        if (Instakill.IsActive)
+        // Instakill / Head Hunt: never a pickup weapon
+        if (Instakill.IsLimitedLoadout)
             return;
 
         //count up the pickup event
