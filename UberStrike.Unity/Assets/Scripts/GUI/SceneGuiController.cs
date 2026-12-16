@@ -242,6 +242,12 @@ class SceneGuiController : MonoBehaviour
             {
                 DrawInstakillEndTabs();
             }
+            else if (Instakill.IsActive)
+            {
+                // Instakill in a match: no Loadout & Shop tab (the lance picker replaces the loadout), only Chat.
+                int chat = _guiPages.Length - 1;
+                GUI.SelectionGrid(new Rect(0, 34, 140, 22), 0, new GUIContent[] { _guiPageTabs[chat] }, 1, BlueStonez.tab_medium);
+            }
             else
             {
                 GUI.changed = false;
