@@ -37,10 +37,11 @@ public class ReticleHud : Singleton<ReticleHud>
         if (_reticle == null) return;
         if (!WeaponController.Instance.HasAnyWeapon) return;
 
-        // Machine guns aim down their iron sights when zoomed: no crosshair then, it is back as soon as
-        // the zoom ends. Spinning guns (Battlesnake) never iron-sight, so they keep theirs.
-        if (_weaponClass == UberstrikeItemClass.WeaponMachinegun && WeaponController.Instance.IsSecondaryAction
-            && WeaponFeedbackManager.Instance.IsIronSighted)
+        // Machine guns and the Spiteful Stinger (handgun) aim down their iron sights when zoomed: no crosshair
+        // then, it is back as soon as the zoom ends. Spinning guns (Battlesnake) and the other handguns never
+        // iron-sight, so they keep theirs.
+        if ((_weaponClass == UberstrikeItemClass.WeaponMachinegun || _weaponClass == UberstrikeItemClass.WeaponHandgun)
+            && WeaponController.Instance.IsSecondaryAction && WeaponFeedbackManager.Instance.IsIronSighted)
             return;
 
         //check if we are focusing on a friend
