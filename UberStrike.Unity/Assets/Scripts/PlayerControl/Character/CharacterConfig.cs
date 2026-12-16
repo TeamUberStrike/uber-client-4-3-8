@@ -146,8 +146,8 @@ public class CharacterConfig : MonoBehaviour, IShootable
                     {
                         Vector3 position = Decorator.transform.position + Vector3.up;
 
-                        //Drop the latest weapon of the player on DIE
-                        if (_playerDropWeapon != null && !IsLocal && _state.Info.CurrentWeaponSlot != 4)
+                        //Drop the latest weapon of the player on DIE (not in Instakill: one gun only)
+                        if (_playerDropWeapon != null && !IsLocal && _state.Info.CurrentWeaponSlot != 4 && !Instakill.IsActive)
                         {
                             PlayerDropPickupItem drop = GameObject.Instantiate(_playerDropWeapon, position, Quaternion.identity) as PlayerDropPickupItem;
                             if (drop)
@@ -307,6 +307,10 @@ public class CharacterConfig : MonoBehaviour, IShootable
 
     private void ShowDamageFeedback(DamageInfo shot)
     {
+        // Instakill: no damage number on hits
+        if (Instakill.IsActive)
+            return;
+
         PlayerDamageEffect effect = GameObject.Instantiate(_damageFeedback, shot.Hitpoint, Quaternion.LookRotation(shot.Force)) as PlayerDamageEffect;
         if (effect)
         {

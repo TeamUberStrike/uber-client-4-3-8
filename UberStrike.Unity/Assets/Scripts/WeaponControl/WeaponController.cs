@@ -46,6 +46,25 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
         ShowWeapon(_slotTypes[i]);
     }
 
+    // Another weapon than the one in the hands to switch to (none in hand: any weapon counts).
+    private bool HasOtherWeapon
+    {
+        get
+        {
+            if (_weapon == null) return true;
+            for (int i = 0; i < _weapons.Length; i++)
+                if (_weapons[i] != null && _weapons[i] != _weapon) return true;
+            return false;
+        }
+    }
+
+    // Scroll wheel with only one weapon (Instakill): no switch to the same weapon (name, sound, loadout bar again and
+    // again). While zoomed the wheel still zooms.
+    private bool OnlyWeaponNotZoomed
+    {
+        get { return _weapon != null && !HasOtherWeapon && _weapon.InputHandler != null && _weapon.InputHandler.CanChangeWeapon(); }
+    }
+
     public void ShowFirstWeapon()
     {
         _currentSlotID.Reset();
@@ -200,7 +219,7 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
 
         if (IsWeaponReady && GameState.HasCurrentPlayer)
         {
-            _weapon.NextShootTime = Time.time + WeaponConfigurationHelper.GetRateOfFire(_weapon.Logic.Config);
+            _weapon.NextShootTime = Time.time + Instakill.GetRateOfFire(_weapon.Item.ItemId, WeaponConfigurationHelper.GetRateOfFire(_weapon.Logic.Config));
 
             //check munition here (melee has always enough ammo)
             if (AmmoDepot.HasAmmoOfClass(_weapon.Item.ItemClass))
@@ -244,6 +263,16 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
         return _weapon;
     }
 
+    // The weapon of a loadout slot. In an Instakill match only the picked lance (owned or not), as the primary weapon.
+    private static WeaponItem GetLoadoutWeapon(int slotIndex, LoadoutSlotType type)
+    {
+        if (Instakill.IsActive)
+            return Instakill.GetSlotWeapon(slotIndex);
+
+        InventoryItem item;
+        return LoadoutManager.Instance.TryGetItemInSlot(type, out item) ? item.Item as WeaponItem : null;
+    }
+
     public void InitializeAllWeapons(Transform _weaponAttachPoint)
     {
         for (int i = 0; i < _weapons.Length; i++)
@@ -261,11 +290,9 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
         {
             LoadoutSlotType type = LoadoutManager.WeaponSlots[i];
 
-            InventoryItem item;
-            if (LoadoutManager.Instance.TryGetItemInSlot(type, out item))
+            WeaponItem weapon = GetLoadoutWeapon(i, type);
+            if (weapon != null)
             {
-                WeaponItem weapon = item.Item as WeaponItem;
-
                 WeaponSlot slot = new WeaponSlot(type, weapon, _weaponAttachPoint, this);
                 AddGameLogicToWeapon(slot);
                 if (slot.Decorator)
@@ -282,7 +309,7 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
                 if (GameState.HasCurrentPlayer)
                     GameState.LocalCharacter.Weapons.SetWeaponSlot(weaponInfoSlots[i], weapon.ItemId, weapon.ItemClass);
 
-                if (HudAssets.Exists) WeaponsHud.Instance.Weapons.SetSlotWeapon(type, item.Item as WeaponItem);
+                if (HudAssets.Exists) WeaponsHud.Instance.Weapons.SetSlotWeapon(type, weapon);
             }
             else if (GameState.HasCurrentPlayer)
             {
@@ -340,6 +367,10 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
 
     public void SetPickupWeapon(int weaponID, bool uniqueWeaponClass, bool forceAutoEquip)
     {
+        // Instakill: only the picked lance, never a second (pickup) weapon
+        if (Instakill.IsActive)
+            return;
+
         //count up the pickup event
         _pickupWeaponEventCount++;
 
@@ -660,6 +691,7 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
 
     private void PrevWeaponCallback(InputChangeEvent ev, LoadoutSlotType slotType)
     {
+        if (OnlyWeaponNotZoomed) return;
         //if (slotType != LoadoutSlotType.None)
         {
             if ((_weapon == null || ev.IsDown && _weapon.InputHandler.CanChangeWeapon()) && GUITools.SaveClickIn(0.2f))
@@ -677,6 +709,7 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
 
     private void NextWeaponCallback(InputChangeEvent ev, LoadoutSlotType slotType)
     {
+        if (OnlyWeaponNotZoomed) return;
         if ((_weapon == null || ev.IsDown && _weapon.InputHandler.CanChangeWeapon()) && GUITools.SaveClickIn(0.2f))
         {
             GUITools.Clicked();

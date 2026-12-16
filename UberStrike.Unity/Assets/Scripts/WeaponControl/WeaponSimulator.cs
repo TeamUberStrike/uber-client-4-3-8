@@ -40,7 +40,8 @@ public class WeaponSimulator : IWeaponController
         {
             if (_currentSlot != null)
             {
-                _nextShootTime = Time.time + WeaponConfigurationHelper.GetRateOfFire(_currentSlot.Logic.Config);
+                float rateOfFire = WeaponConfigurationHelper.GetRateOfFire(_currentSlot.Logic.Config);
+                _nextShootTime = Time.time + (_currentSlot.Item != null ? Instakill.GetRateOfFire(_currentSlot.Item.ItemId, rateOfFire) : rateOfFire);
 
                 if (_isFullSimulation)
                 {

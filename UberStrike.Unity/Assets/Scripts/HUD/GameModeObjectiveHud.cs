@@ -85,6 +85,15 @@ public class GameModeObjectiveHud : Singleton<GameModeObjectiveHud>
                 break;
         }
 
+        // Instakill rooms (Deathmatch or Team Deathmatch with the Instakill flag)
+        if (Instakill.IsActive && (gameMode == GameMode.DeathMatch || gameMode == GameMode.TeamDeathMatch))
+        {
+            _gameModeText.Text = GameModes.InstakillName + GAME_MODE_TITLE_SURFIX;
+            _objectiveText.FormatText = OBJECTIVE_PREFIX + (gameMode == GameMode.TeamDeathMatch
+                ? "One hit kills. Your team must get more kills than the opposing team."
+                : "One hit kills. Get as many kills as you can before the time runs out.");
+        }
+
         ResetStyle();
     }
 

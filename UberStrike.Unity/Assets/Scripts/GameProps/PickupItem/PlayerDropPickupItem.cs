@@ -98,6 +98,10 @@ public class PlayerDropPickupItem : PickupItem
 
     protected override bool OnPlayerPickup()
     {
+        // Instakill: no second weapon
+        if (Instakill.IsActive)
+            return false;
+
         bool weaponCheck = false;
 
         if (ApplicationDataManager.ApplicationOptions.GameplayAutoPickupEnabled)

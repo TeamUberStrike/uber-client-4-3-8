@@ -250,7 +250,8 @@ public class ItemToolTip
                             _ammo.Max = WeaponConfigurationHelper.MaxAmmo;
                             _damage.Value = WeaponConfigurationHelper.GetDamage(view);
                             _damage.Max = WeaponConfigurationHelper.MaxDamage;
-                            _fireRate.Value = WeaponConfigurationHelper.GetRateOfFire(view);
+                            // Instakill: every lance fires at the Particle Lance's rate.
+                            _fireRate.Value = Instakill.GetRateOfFire(item.ItemId, WeaponConfigurationHelper.GetRateOfFire(view));
                             _fireRate.Max = WeaponConfigurationHelper.MaxRateOfFire;
                             _accuracy.Value = WeaponConfigurationHelper.MaxAccuracySpread - WeaponConfigurationHelper.GetAccuracySpread(view);
                             _accuracy.Max = WeaponConfigurationHelper.MaxAccuracySpread;
