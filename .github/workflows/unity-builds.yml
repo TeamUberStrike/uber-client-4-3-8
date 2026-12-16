@@ -99,6 +99,29 @@ jobs:
           restore-keys: |
             Library-${{ matrix.target }}-
 
+      - name: Pre-pull Unity editor image
+        if: matrix.runner == 'ubuntu-latest'
+        run: |
+          UNITY_VERSION=$(sed -n 's/^m_EditorVersion: //p' UberStrike.Unity/ProjectSettings/ProjectVersion.txt | tr -d '\r')
+          case "${{ matrix.target }}" in
+            Android) FLAVOR=android-3 ;;
+            StandaloneWindows) FLAVOR=windows-mono-3 ;;
+            WebGL) FLAVOR=webgl-3 ;;
+          esac
+          TAG="ubuntu-${UNITY_VERSION}-${FLAVOR}"
+          MIRROR_IMAGE="mirror.gcr.io/unityci/editor:${TAG}"
+          HUB_IMAGE="unityci/editor:${TAG}"
+          for attempt in 1 2 3 4 5; do
+            if docker pull "$MIRROR_IMAGE"; then exit 0; fi
+            if docker pull "$HUB_IMAGE"; then
+              docker tag "$HUB_IMAGE" "$MIRROR_IMAGE"
+              exit 0
+            fi
+            echo "Docker pull failed (attempt $attempt), retrying..."
+            sleep $((attempt * 20))
+          done
+          exit 1
+
       # linux unity encodes webgl audio (aac) with ffmpeg. stock image has none = silent build
       - name: WebGL editor image with ffmpeg
         if: matrix.platform == 'WebGL'
