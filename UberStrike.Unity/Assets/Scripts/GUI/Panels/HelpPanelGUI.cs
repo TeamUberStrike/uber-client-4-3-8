@@ -14,20 +14,31 @@ public class HelpPanelGUI : PanelGuiBase
 
     private void OnGUI()
     {
-        int height = Mathf.RoundToInt((Screen.height - 56) * 0.75f);
-        _rect = new Rect((Screen.width - 630) * 0.5f, GlobalUIRibbon.Instance.GetHeight(), 630, height);
+        GUI.depth = (int)GuiDepth.Panel;
+
+        // Both-sides safe area, so the panel is centred on the screen. 1.15x on mobile: about the window size of
+        // the Options and Report Player panels.
+        float extra = MobileMenuScale.Active ? 1.15f : 1f;
+        Matrix4x4 scaleMatrix = MobileMenuScale.BeginBothSides(extra);
+
+        // Anchored under the ribbon, whose height is in base menu units. On mobile the gap below matches it.
+        float top = GlobalUIRibbon.Instance.GetHeight() / extra;
+        int height = MobileMenuScale.Active
+            ? Mathf.RoundToInt(MobileMenuScale.VirtualHeight - 2f * top)
+            : Mathf.RoundToInt((MobileMenuScale.VirtualHeight - 56) * 0.75f);
+        _rect = new Rect((MobileMenuScale.VirtualWidth - 630) * 0.5f, top, 630, height);
 
         GUI.BeginGroup(_rect, GUIContent.none, BlueStonez.window_standard_grey38);
         {
             DrawHelpPanel();
         }
         GUI.EndGroup();
+
+        MobileMenuScale.EndBothSides(scaleMatrix);
     }
 
     private void DrawHelpPanel()
     {
-        GUI.depth = (int)GuiDepth.Panel;
-
         GUI.Label(new Rect(0, 0, _rect.width, 56), LocalizedStrings.HelpCaps, BlueStonez.tab_strip);
 
         //Draw Stats Tabs
@@ -65,7 +76,7 @@ public class HelpPanelGUI : PanelGuiBase
     {
         GUI.skin = BlueStonez.Skin;
         int height = 550;
-        _scrollItems = GUI.BeginScrollView(new Rect(1, 2, _rect.width - 33, _rect.height - 54 - 50), _scrollItems, new Rect(0, 0, WIDTH + 60, height));
+        _scrollItems = GUITools.BeginScrollView(new Rect(1, 2, _rect.width - 33, _rect.height - 54 - 50), _scrollItems, new Rect(0, 0, WIDTH + 60, height));
         {
             //System
             Rect systemGroupRect = new Rect(14, 16, WIDTH + 30, height - 30);
@@ -96,14 +107,14 @@ public class HelpPanelGUI : PanelGuiBase
             }
             GUI.EndGroup();
         }
-        GUI.EndScrollView();
+        GUITools.EndScrollView();
     }
 
     private void DrawGeneralGroup()
     {
         GUI.skin = BlueStonez.Skin;
         int height = 490;
-        _scrollBasics = GUI.BeginScrollView(new Rect(1, 2, _rect.width - 33, _rect.height - 54 - 50), _scrollBasics, new Rect(0, 0, WIDTH + 60, height));
+        _scrollBasics = GUITools.BeginScrollView(new Rect(1, 2, _rect.width - 33, _rect.height - 54 - 50), _scrollBasics, new Rect(0, 0, WIDTH + 60, height));
         {
             //System
             Rect systemGroupRect = new Rect(14, 16, WIDTH + 30, height - 30); // 508
@@ -119,14 +130,14 @@ public class HelpPanelGUI : PanelGuiBase
             }
             GUI.EndGroup();
         }
-        GUI.EndScrollView();
+        GUITools.EndScrollView();
     }
 
     private void DrawGameplayGroup()
     {
         GUI.skin = BlueStonez.Skin;
         int height = 950;
-        _scrollGameplay = GUI.BeginScrollView(new Rect(1, 2, _rect.width - 33, _rect.height - 54 - 50), _scrollGameplay, new Rect(0, 0, WIDTH + 60, height));
+        _scrollGameplay = GUITools.BeginScrollView(new Rect(1, 2, _rect.width - 33, _rect.height - 54 - 50), _scrollGameplay, new Rect(0, 0, WIDTH + 60, height));
         {
             Rect systemGroupRect = new Rect(14, 16, WIDTH + 30, height - 30);
             DrawGroupControl(systemGroupRect, LocalizedStrings.Gameplay, BlueStonez.label_group_interparkbold_18pt);
@@ -149,14 +160,14 @@ public class HelpPanelGUI : PanelGuiBase
             }
             GUI.EndGroup();
         }
-        GUI.EndScrollView();
+        GUITools.EndScrollView();
     }
 
     private void DrawItemsGroup()
     {
         GUI.skin = BlueStonez.Skin;
         int height = 690;
-        _scrollItems = GUI.BeginScrollView(new Rect(1, 2, _rect.width - 33, _rect.height - 54 - 50), _scrollItems, new Rect(0, 0, WIDTH + 60, height));
+        _scrollItems = GUITools.BeginScrollView(new Rect(1, 2, _rect.width - 33, _rect.height - 54 - 50), _scrollItems, new Rect(0, 0, WIDTH + 60, height));
         {
             //System
             Rect systemGroupRect = new Rect(14, 16, WIDTH + 30, height - 30);
@@ -175,14 +186,14 @@ public class HelpPanelGUI : PanelGuiBase
             }
             GUI.EndGroup();
         }
-        GUI.EndScrollView();
+        GUITools.EndScrollView();
     }
 
     private void DrawCreditsGroup()
     {
         GUI.skin = BlueStonez.Skin;
         int height = 360;
-        _scrollItems = GUI.BeginScrollView(new Rect(1, 2, _rect.width - 33, _rect.height - 54 - 50), _scrollItems, new Rect(0, 0, WIDTH + 60, height));
+        _scrollItems = GUITools.BeginScrollView(new Rect(1, 2, _rect.width - 33, _rect.height - 54 - 50), _scrollItems, new Rect(0, 0, WIDTH + 60, height));
         {
             //System
             Rect systemGroupRect = new Rect(14, 16, WIDTH + 30, height - 30);
@@ -199,7 +210,7 @@ public class HelpPanelGUI : PanelGuiBase
             }
             GUI.EndGroup();
         }
-        GUI.EndScrollView();
+        GUITools.EndScrollView();
     }
 
     private float DrawGroupLabel(float yOffset, string header, string text, bool center = false)
