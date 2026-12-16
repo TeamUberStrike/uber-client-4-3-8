@@ -107,7 +107,7 @@ jobs:
           UNITY_VERSION=$(sed -n 's/^m_EditorVersion: //p' UberStrike.Unity/ProjectSettings/ProjectVersion.txt | tr -d '\r')
           mkdir -p /tmp/webgl-image
           {
-            echo "FROM unityci/editor:ubuntu-${UNITY_VERSION}-webgl-3"
+            echo "FROM mirror.gcr.io/unityci/editor:ubuntu-${UNITY_VERSION}-webgl-3"
             echo "RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*"
           } > /tmp/webgl-image/Dockerfile
           docker build -t "uberstrike/unity-webgl-ffmpeg:${UNITY_VERSION}" /tmp/webgl-image
@@ -126,6 +126,7 @@ jobs:
           buildMethod: ${{ matrix.buildMethod }}
           versioning: Custom
           version: ${{ steps.gitversion.outputs.informationalVersion }}
+          containerRegistryRepository: mirror.gcr.io/unityci/editor
           customImage: ${{ steps.webglimage.outputs.image }}
 
       - name: Build iOS .ipa in Xcode
