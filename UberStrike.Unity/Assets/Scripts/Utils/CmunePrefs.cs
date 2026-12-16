@@ -47,6 +47,8 @@ public static class CmunePrefs
         Options_AudioSteamMenuMusic = 141,
         // All crosshair settings as one text value (CrosshairSettings).
         Options_Crosshair = 142,
+        // Old 4.3 look for the Options and Create Game panels (grey BlueStonez styles) instead of the blue/black theme.
+        Options_LegacyHud = 143,
         Options_VideoHardcoreMode = 124,
         Options_VideoScreenRes = 125,
         Options_VideoIsFullscreen = 126,

@@ -85,6 +85,26 @@ public class GameModeObjectiveHud : Singleton<GameModeObjectiveHud>
                 break;
         }
 
+        // Instakill rooms (Deathmatch or Team Deathmatch with the Instakill flag)
+        if (Instakill.IsActive && (gameMode == GameMode.DeathMatch || gameMode == GameMode.TeamDeathMatch))
+        {
+            _gameModeText.Text = GameModes.InstakillName + GAME_MODE_TITLE_SURFIX;
+            _objectiveText.FormatText = OBJECTIVE_PREFIX + (gameMode == GameMode.TeamDeathMatch
+                ? "One hit kills. Your team must get more kills than the opposing team."
+                : "One hit kills. Get as many kills as you can before the time runs out.");
+        }
+
+        // Head Hunt rooms: the objective starts with the rule
+        if (HeadOnly.IsActive)
+        {
+            if (gameMode == GameMode.DeathMatch)
+                _objectiveText.FormatText = OBJECTIVE_PREFIX + "Headshots only. Get as many kills as you can before the time runs out.";
+            else if (gameMode == GameMode.TeamDeathMatch)
+                _objectiveText.FormatText = OBJECTIVE_PREFIX + "Headshots only. Your team must get more kills than the opposing team.";
+            else if (gameMode == GameMode.TeamElimination)
+                _objectiveText.FormatText = OBJECTIVE_PREFIX + "Headshots only. Kill all members of the opposing team to win the round.";
+        }
+
         ResetStyle();
     }
 

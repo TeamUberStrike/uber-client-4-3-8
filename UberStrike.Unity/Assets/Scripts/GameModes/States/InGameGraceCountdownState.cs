@@ -9,7 +9,7 @@
                     HudDrawFlags.InGameChat;
         HudUtil.Instance.ClearAllFeedbackHud();
         PlayerStateMsgHud.Instance.DisplayNone();
-        PopupHud.Instance.PopupRoundStart();
+        PopupHud.Instance.PopupRoundStart(FullHouse.GracePrefix);
     }
 
     public void OnExit() { }

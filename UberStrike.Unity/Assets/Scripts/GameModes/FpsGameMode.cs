@@ -21,7 +21,6 @@ public abstract class FpsGameMode : ClientGameMode
         _singleWeaponSettings = new Dictionary<GameFlags.GAME_FLAGS, int[]>(4);
 
         _singleWeaponSettings.Add(GameFlags.GAME_FLAGS.CannonArena, new int[] { 0, 1020, 0, 0 });
-        _singleWeaponSettings.Add(GameFlags.GAME_FLAGS.Instakill, new int[] { 0, 1147, 0, 0 });
         _singleWeaponSettings.Add(GameFlags.GAME_FLAGS.NinjaArena, new int[] { 1136, 0, 0, 0 });
         _singleWeaponSettings.Add(GameFlags.GAME_FLAGS.SniperArena, new int[] { 0, 1018, 0, 0 });
 
@@ -57,20 +56,74 @@ public abstract class FpsGameMode : ClientGameMode
                     GameFlags.IsFlagSet(GameFlags.GAME_FLAGS.Instakill, data.GameModifierFlags);
     }
 
+    // "Competitive" (Team Deathmatch): a suicide or a fall off the map gives the enemy team a point
+    // (team score only, no player gets a kill). The server applies the rule; the client only sets and
+    // shows the flag. The SDK's GAME_FLAGS end at CannonArena (0x10), so this is the next bit.
+    public const GameFlags.GAME_FLAGS CompetitiveFlag = (GameFlags.GAME_FLAGS)0x20;
+
+    public static bool IsCompetitive(GameMetaData data)
+    {
+        return data != null && (data.GameModifierFlags & (int)CompetitiveFlag) != 0;
+    }
+
+    // "Full House" (Team Deathmatch): nobody can move or shoot until every slot of the room is
+    // taken, then a 5-4-3-2-1 countdown starts the fight (see FullHouse).
+    public const GameFlags.GAME_FLAGS FullHouseFlag = (GameFlags.GAME_FLAGS)0x40;
+
+    public static bool IsFullHouse(GameMetaData data)
+    {
+        return data != null && (data.GameModifierFlags & (int)FullHouseFlag) != 0;
+    }
+
+    // "Head Hunt" (Deathmatch, Team Deathmatch, Team Elimination): only headshots do damage and only
+    // sniper rifles can be used (see HeadOnly). The client applies the rule; the server keeps the flag.
+    public const GameFlags.GAME_FLAGS HeadOnlyFlag = (GameFlags.GAME_FLAGS)0x80;
+
+    public static bool IsHeadOnly(GameMetaData data)
+    {
+        return data != null && (data.GameModifierFlags & (int)HeadOnlyFlag) != 0;
+    }
+
+    // "Enable SG" (only with Head Hunt): spring grenades as the only quick item, like in Instakill.
+    public const GameFlags.GAME_FLAGS HeadOnlyGrenadesFlag = (GameFlags.GAME_FLAGS)0x100;
+
+    public static bool IsHeadOnlyGrenades(GameMetaData data)
+    {
+        return IsHeadOnly(data) && (data.GameModifierFlags & (int)HeadOnlyGrenadesFlag) != 0;
+    }
+
+    // "Instakill" (a game mode in the game list, on top of a Deathmatch or Team Deathmatch room): everyone
+    // plays with one lance of their choice and one hit kills (see Instakill).
+    public static bool IsInstakill(GameMetaData data)
+    {
+        return data != null && (data.GameModifierFlags & (int)GameFlags.GAME_FLAGS.Instakill) != 0;
+    }
+
     public static string GetGameFlagText(GameMetaData data)
     {
         string str = string.Empty;
 
         if (GameFlags.IsFlagSet(GameFlags.GAME_FLAGS.CannonArena, data.GameModifierFlags))
             str = LocalizedStrings.CannonArena;
-        else if (GameFlags.IsFlagSet(GameFlags.GAME_FLAGS.Instakill, data.GameModifierFlags))
-            str = LocalizedStrings.Instakill;
+        else if (IsInstakill(data))
+            // The mode column already says "Instakill"; the team variant says it plays in teams.
+            str = (GameMode)data.GameMode == GameMode.TeamDeathMatch ? LocalizedStrings.TeamDeathMatch : string.Empty;
         else if (GameFlags.IsFlagSet(GameFlags.GAME_FLAGS.LowGravity, data.GameModifierFlags))
             str = LocalizedStrings.LowGravity;
         else if (GameFlags.IsFlagSet(GameFlags.GAME_FLAGS.NinjaArena, data.GameModifierFlags))
             str = LocalizedStrings.NinjaArena;
         else if (GameFlags.IsFlagSet(GameFlags.GAME_FLAGS.SniperArena, data.GameModifierFlags))
             str = LocalizedStrings.SniperArena;
+
+        if (IsCompetitive(data))
+            str = string.IsNullOrEmpty(str) ? "Competitive" : str + ", Competitive";
+        if (IsFullHouse(data))
+            str = string.IsNullOrEmpty(str) ? "Full House" : str + ", Full House";
+        if (IsHeadOnly(data))
+        {
+            string headHunt = IsHeadOnlyGrenades(data) ? HeadOnly.Name + " + SG" : HeadOnly.Name;
+            str = string.IsNullOrEmpty(str) ? headHunt : str + ", " + headHunt;
+        }
 
         return str;
     }
@@ -195,6 +248,8 @@ public abstract class FpsGameMode : ClientGameMode
         if (_previousLoadoutWeaponIds != null)
             LoadoutManager.Instance.SetLoadoutWeapons(_previousLoadoutWeaponIds);
 
+        Instakill.Reset();
+
         if (dispose)
         {
             IsMatchRunning = false;
@@ -221,6 +276,9 @@ public abstract class FpsGameMode : ClientGameMode
     private void ApplyGameFlags()
     {
         GameFlags.GAME_FLAGS flag = (GameFlags.GAME_FLAGS)GameData.GameModifierFlags;
+
+        // Instakill: every match starts without a picked lance (the weapon picker shows before joining).
+        Instakill.Reset();
 
         if (_singleWeaponSettings.ContainsKey(flag))
         {
@@ -841,8 +899,9 @@ public abstract class FpsGameMode : ClientGameMode
         if (GameState.CurrentGame.IsGameStarted)
         {
             //Debug.LogError("OnEmitQuickItem " + projectileID);
-            var item = ItemManager.Instance.GetItemInShop(itemId);
-            var prefab = item.Prefab as IGrenadeProjectile;
+            // the Instakill spring grenade may not be in the shop list
+            var item = Instakill.GetThrownQuickItem(itemId);
+            var prefab = item != null ? item.Prefab as IGrenadeProjectile : null;
             if (prefab != null)
             {
                 var instance = prefab.Throw(origin, direction);
@@ -918,6 +977,9 @@ public abstract class FpsGameMode : ClientGameMode
         dir.y = 0;
         Quaternion lookRot = Quaternion.LookRotation(dir);
         byte angle = Conversion.Angle2Byte(lookRot.eulerAngles.y);
+
+        // Instakill: one hit with a lance kills, whatever the armor.
+        damage = Instakill.GetDamage(weaponID, damage);
 
         SendMethodToServer(FpsGameRPC.PlayerHit, MyActorId, targetPlayer, damage, (byte)part, projectileId, angle, weaponID, (byte)weaponClass, (int)damageEffectFlag, damageEffectValue);
 

@@ -475,7 +475,7 @@ public class PregameLoadoutPageGUI : PageGUI
     {
         get
         {
-            return GameModes.GetModeName(GameState.CurrentGameMode);
+            return GameModes.GetCurrentModeName();
         }
     }
 

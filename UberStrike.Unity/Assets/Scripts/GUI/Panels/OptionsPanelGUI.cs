@@ -314,22 +314,24 @@ public class OptionsPanelGUI : PanelGuiBase
     {
         // Mobile only: a Display group with the screen edge margin below Misc.
         bool showDisplay = MobileMenuScale.Active;
-        float height = showDisplay ? 225 : 100;
+        float height = showDisplay ? 245 : 120;
         float width = (_rect.height - 55 - 46) < height ? _rect.width - 65 : _rect.width - 50;
         _scrollControls = GUITools.BeginScrollView(new Rect(1, 1, _rect.width - 33, ContentHeight - 2), _scrollControls, new Rect(0, 0, _rect.width - 50, height));
         {
-            DrawGroupControl(new Rect(GroupMarginX, 20, width, 85), LocalizedStrings.Misc, OptionsTheme.GroupTitle);
-            GUI.BeginGroup(new Rect(GroupMarginX, 20, width, 85));
+            DrawGroupControl(new Rect(GroupMarginX, 20, width, 105), LocalizedStrings.Misc, OptionsTheme.GroupTitle);
+            GUI.BeginGroup(new Rect(GroupMarginX, 20, width, 105));
             {
                 ApplicationDataManager.ApplicationOptions.GameplayAutoPickupEnabled = OptionsTheme.Toggle(new Rect(12, 15, 200, 20), ApplicationDataManager.ApplicationOptions.GameplayAutoPickupEnabled, LocalizedStrings.AutoPickupWeapons);
                 ApplicationDataManager.ApplicationOptions.GameplayAutoEquipEnabled = OptionsTheme.Toggle(new Rect(12, 35, 200, 20), ApplicationDataManager.ApplicationOptions.GameplayAutoEquipEnabled, LocalizedStrings.AutoEquipWeapons);
+                // The old grey 4.3 look for Options and Create Game, for players who prefer it.
+                ApplicationDataManager.ApplicationOptions.LegacyHud = OptionsTheme.Toggle(new Rect(12, 55, 200, 20), ApplicationDataManager.ApplicationOptions.LegacyHud, "Enable Legacy HUD");
             }
             GUI.EndGroup();
 
             if (showDisplay)
             {
-                DrawGroupControl(new Rect(GroupMarginX, 125, width, 90), "Display", OptionsTheme.GroupTitle);
-                GUI.BeginGroup(new Rect(GroupMarginX, 125, width, 90));
+                DrawGroupControl(new Rect(GroupMarginX, 145, width, 90), "Display", OptionsTheme.GroupTitle);
+                GUI.BeginGroup(new Rect(GroupMarginX, 145, width, 90));
                 {
                     // Distance from the left/right screen edges (camera cutout, rounded corners, curved
                     // edges). Far left = Auto: use the cutout the device reports. Otherwise an exact

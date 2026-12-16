@@ -73,6 +73,21 @@ class SceneGuiController : MonoBehaviour
         {
             _guiPageTabs[i] = new GUIContent(_guiPages[i].Title);
         }
+
+        // Instakill end of match: the classic tabs without Loadout & Shop (Game Lobby with the lance picker,
+        // Personal Stats, Chat)
+        var endPages = new System.Collections.Generic.List<int>();
+        for (int i = 0; i < _guiPages.Length; i++)
+        {
+            if (_guiPages[i] is EndOfRoundPageGUI) _isEndOfMatchPanel = true;
+            if (!(_guiPages[i] is ShopPageGUI)) endPages.Add(i);
+        }
+        _instakillEndPages = endPages.ToArray();
+        _instakillEndTabs = new GUIContent[_instakillEndPages.Length];
+        for (int i = 0; i < _instakillEndPages.Length; i++)
+        {
+            _instakillEndTabs[i] = _guiPageTabs[_instakillEndPages[i]];
+        }
     }
 
     private void OnEnable()
@@ -109,8 +124,57 @@ class SceneGuiController : MonoBehaviour
         _guiPageAnim.Value = _rect.width;
     }
 
+    // Instakill: the "Choose one sniper" box replaces the in-game panels (join screen, Esc/death panel) with their
+    // title, tabs and background, so the lance can be picked again there; only the chat stays. The end of match
+    // panel stays, with the scoreboard and the picker under it (EndOfRoundPageGUI).
+    private bool IsInstakillPicker
+    {
+        get
+        {
+            return Instakill.IsActive && _currentGuiPageIndex >= 0 && _currentGuiPageIndex < _guiPages.Length &&
+                !(_guiPages[_currentGuiPageIndex] is InGameChatPageGUI) && !_isEndOfMatchPanel;
+        }
+    }
+
+    private bool IsInstakillEndPanel
+    {
+        get { return Instakill.IsActive && _isEndOfMatchPanel; }
+    }
+
+    // Instakill end of match: no Loadout & Shop tab (if it was showing, the first tab is shown instead).
+    private void DrawInstakillEndTabs()
+    {
+        int selected = System.Array.IndexOf(_instakillEndPages, _currentGuiPageIndex);
+        if (selected < 0)
+        {
+            SetCurrentPage(_instakillEndPages[0]);
+            selected = 0;
+        }
+
+        GUI.changed = false;
+        selected = GUI.SelectionGrid(new Rect(0, 34, 140 * _instakillEndTabs.Length, 22), selected,
+            _instakillEndTabs, _instakillEndTabs.Length, BlueStonez.tab_medium);
+        if (GUI.changed)
+        {
+            SetCurrentPage(_instakillEndPages[selected]);
+        }
+    }
+
+    private bool _isEndOfMatchPanel;
+    private int[] _instakillEndPages;
+    private GUIContent[] _instakillEndTabs;
+
+    /// <summary>An in-game side panel (join screen, Esc/death panel, end of match) is open.</summary>
+    public static bool IsPanelOpen
+    {
+        get { return _open != null; }
+    }
+
     public void Update()
     {
+        if (IsInstakillPicker || IsInstakillEndPanel)
+            InstakillWeaponRenders.EnsureRendered();
+
         if (_guiPageAnim.IsAnimating)
         {
             _guiPageAnim.Update();
@@ -153,6 +217,17 @@ class SceneGuiController : MonoBehaviour
             _guiPages[i].IsOnGUIEnabled = false;
         }
 
+        if (IsInstakillPicker)
+        {
+            // floats over the game view (the camera covers the whole screen, see GetCameraWidth)
+            // in screen space, scaled to the screen height (same look at every resolution)
+            MobileMenuScale.End(scaleMatrix);
+            if (_instakillPicker == null) _instakillPicker = new InstakillPickerGUI();
+            _instakillPicker.Draw();
+            GuiManager.DrawTooltip();
+            return;
+        }
+
         // The background (and the title strip drawn below) run on to the real right screen edge, so no
         // strip of the game shows beside the panel. Content stays inside the safe menu area.
         MobileMenuScale.DrawBackground(_rect, BlueStonez.window_standard_grey38);
@@ -162,13 +237,20 @@ class SceneGuiController : MonoBehaviour
             string title = _hideTitleWhenAlive && GameState.HasCurrentPlayer && GameState.LocalCharacter.IsAlive ? string.Empty : _title;
             GUI.Label(new Rect(0, 0, _rect.width, 56), title, BlueStonez.tab_strip);
 
-            GUI.changed = false;
-            int selected = GUI.SelectionGrid(new Rect(0, 34, 140 * _guiPageTabs.Length, 22), _currentGuiPageIndex,
-                _guiPageTabs, _guiPageTabs.Length, BlueStonez.tab_medium);
-
-            if (GUI.changed)
+            if (IsInstakillEndPanel)
             {
-                SetCurrentPage(selected);
+                DrawInstakillEndTabs();
+            }
+            else
+            {
+                GUI.changed = false;
+                int selected = GUI.SelectionGrid(new Rect(0, 34, 140 * _guiPageTabs.Length, 22), _currentGuiPageIndex,
+                    _guiPageTabs, _guiPageTabs.Length, BlueStonez.tab_medium);
+
+                if (GUI.changed)
+                {
+                    SetCurrentPage(selected);
+                }
             }
         }
         GUI.EndGroup();
@@ -289,8 +371,14 @@ class SceneGuiController : MonoBehaviour
     /// </summary>
     private float GetCameraWidth()
     {
+        // Instakill: no panel, the picker floats over the full game view
+        if (IsInstakillPicker)
+            return 1f;
+
         return Mathf.Clamp01(MobileMenuScale.MenuToScreenX(PanelX) / Screen.width);
     }
+
+    private InstakillPickerGUI _instakillPicker;
 
     [SerializeField]
     private string _title;

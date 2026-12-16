@@ -50,6 +50,14 @@ public static class UserInput
             HorizontalDirection.Normalize();
             VerticalDirection.Normalize();
         }
+
+        // Full House: stand still until the room is full (mouse look and Tab still work). No keys at
+        // all, so there is no walk bob, footstep sound or walk animation either.
+        if (FullHouse.Holding)
+        {
+            ResetDirection();
+            GameState.LocalCharacter.Keys = KeyState.Still;
+        }
     }
 
     public static void ResetDirection()

@@ -10,7 +10,7 @@ public class QuickItemController : Singleton<QuickItemController>
 
     public bool IsEnabled
     {
-        get { return _isEnabled && !GameState.CurrentGame.IsWaitingForPlayers; }
+        get { return _isEnabled && !GameState.CurrentGame.IsWaitingForPlayers && !FullHouse.Holding; }
         set 
         {
             _isEnabled = value; 
@@ -28,14 +28,28 @@ public class QuickItemController : Singleton<QuickItemController>
     {
         Clear();
 
+        // Instakill: no quick items from the loadout, only free spring grenades in the first slot (they are not
+        // taken from the inventory). Head Hunt: the same with "Enable SG", otherwise no quick items at all.
+        bool freeGrenadesOnly = Instakill.IsLimitedLoadout;
+        bool noQuickItems = HeadOnly.IsActive && !HeadOnly.GrenadesEnabled;
+
         for (int i = 0; i < LoadoutManager.QuickSlots.Length; i++)
         {
             LoadoutSlotType slot = LoadoutManager.QuickSlots[i];
 
-            InventoryItem inventoryItem;
-            if (LoadoutManager.Instance.TryGetItemInSlot(slot, out inventoryItem) && inventoryItem.Item is QuickItem)
+            InventoryItem inventoryItem = null;
+            QuickItem quickItem = null;
+            if (freeGrenadesOnly)
             {
-                QuickItem quickItem = inventoryItem.Item as QuickItem;
+                if (i == 0 && !noQuickItems) quickItem = Instakill.GetSpringGrenade();
+            }
+            else if (LoadoutManager.Instance.TryGetItemInSlot(slot, out inventoryItem))
+            {
+                quickItem = inventoryItem.Item as QuickItem;
+            }
+
+            if (quickItem != null)
+            {
                 _quickItems[i] = quickItem.Instantiate();
                 _quickItems[i].transform.parent = GameState.LocalPlayer.WeaponAttachPoint;
 
@@ -48,12 +62,13 @@ public class QuickItemController : Singleton<QuickItemController>
                         int index = i;
                         _quickItems[i].Behaviour.OnActivated += () =>
                         {
-                            UseConsumableItem(inventoryItem);
+                            if (inventoryItem != null) UseConsumableItem(inventoryItem);
                             Restriction.DecreaseUse(index);
                             NextCooldownFinishTime = Time.time + CooldownTime;
                         };
 
-                        Restriction.InitializeSlot(i, _quickItems[i], inventoryItem.AmountRemaining);
+                        Restriction.InitializeSlot(i, _quickItems[i],
+                            inventoryItem != null ? inventoryItem.AmountRemaining : Instakill.SpringGrenadesPerLife);
                     }
                     else
                     {
@@ -74,7 +89,7 @@ public class QuickItemController : Singleton<QuickItemController>
                     {
                         ProjectileManager.Instance.AddProjectile(p, WeaponController.Instance.NextProjectileId());
 
-                        GameState.CurrentGame.EmitQuickItem(p.Position, p.Velocity, inventoryItem.Item.ItemId, GameState.LocalCharacter.PlayerNumber, p.ID);
+                        GameState.CurrentGame.EmitQuickItem(p.Position, p.Velocity, quickItem.ItemId, GameState.LocalCharacter.PlayerNumber, p.ID);
                     };
                 }
             }
