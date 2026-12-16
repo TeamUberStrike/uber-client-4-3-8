@@ -208,11 +208,11 @@ public class ChatPageGUI : PageGUI
         // dev build label sits on the bottom right
         float bottom = rect.height - (Debug.isDebugBuild ? 20 : 0);
         float footerHeight = 34;
-        float playersHeight = Mathf.Clamp(26 + ChatManager.Instance.GameUsers.Count * 22, 48, rect.height * 0.3f);
+        // no player list here (the scoreboard has the players): the history fills the panel
         // Mobile: the history runs down to the input row (the 6-unit gap shows as a black strip there).
         float historyGap = MobileMenuScale.Active ? 0 : 6;
-        DrawInGameArea(new Rect(0, 0, rect.width, playersHeight),
-            new Rect(0, playersHeight + 6, rect.width, Mathf.Max(1, bottom - footerHeight - playersHeight - 6 - historyGap)),
+        DrawInGameArea(new Rect(0, 0, rect.width, 0),
+            new Rect(0, 0, rect.width, Mathf.Max(1, bottom - footerHeight - historyGap)),
             new Rect(0, bottom - footerHeight, rect.width, footerHeight), _gamePane);
         GUI.EndGroup();
     }
@@ -220,7 +220,7 @@ public class ChatPageGUI : PageGUI
     private void DrawInGameArea(Rect players, Rect history, Rect footer, ChatGroupPanel pane)
     {
         DoDialogFooter(footer, pane, ChatManager.Instance.InGameDialog, TabArea.InGame);
-        DrawCommPane(players, pane);
+        if (players.height > 0) DrawCommPane(players, pane);
         DoDialog(history, pane, ChatManager.Instance.InGameDialog);
     }
 
