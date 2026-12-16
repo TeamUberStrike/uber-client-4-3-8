@@ -1458,6 +1458,10 @@ public class ShopPageGUI : PageGUI
 
     private void OnDropLoadout(int slotId, ShopDragSlot item)
     {
+        // the melee slot takes melee weapons only
+        if ((LoadoutSlotType)slotId == LoadoutSlotType.WeaponMelee && item.Item != null && item.Item.ItemClass != UberstrikeItemClass.WeaponMelee)
+            return;
+
         InventoryManager.Instance.CurrentWeaponSlot = (LoadoutSlotType)slotId;
 
         if (item.Slot == LoadoutSlotType.Shop)
