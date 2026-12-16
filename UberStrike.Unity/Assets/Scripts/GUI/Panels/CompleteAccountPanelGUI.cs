@@ -58,11 +58,15 @@ public class CompleteAccountPanelGUI : PanelGuiBase
 
     private void OnGUI()
     {
+        // Both-sides safe area, so the panel is centred on the screen.
+        Matrix4x4 scaleMatrix = MobileMenuScale.BeginBothSides();
+
         float width = 400;
 
         GUI.depth = (int)GuiDepth.Popup;
 
-        Rect position = new Rect((Screen.width - width) * 0.5f, (Screen.height - _height) * 0.5f, width, _height);
+        // centre against the virtual screen for mobile menu scale
+        Rect position = new Rect((MobileMenuScale.VirtualWidth - width) * 0.5f, (MobileMenuScale.VirtualHeight - _height) * 0.5f, width, _height);
 
         GUI.BeginGroup(position, GUIContent.none, BlueStonez.window);
         {
@@ -84,7 +88,7 @@ public class CompleteAccountPanelGUI : PanelGuiBase
 
                 GUI.changed = false;
                 GUI.SetNextControlName("@Name");
-                _characterName = GUI.TextField(new Rect(40, 60, 180, 22), _characterName, MAX_CHARACTER_NAME_LENGTH, BlueStonez.textField);
+                _characterName = Keyboard.TextField(new Rect(40, 60, 180, 22), _characterName, BlueStonez.textField, 160, false, MAX_CHARACTER_NAME_LENGTH);
                 _characterName = _characterName.Trim(new char[] { '\n', '\t' });
 
                 if (GUI.changed)
@@ -126,6 +130,8 @@ public class CompleteAccountPanelGUI : PanelGuiBase
             GUI.EndGroup();
         }
         GUI.EndGroup();
+
+        MobileMenuScale.EndBothSides(scaleMatrix);
     }
 
     private void DrawCheckAvailabilityButton(Rect position)

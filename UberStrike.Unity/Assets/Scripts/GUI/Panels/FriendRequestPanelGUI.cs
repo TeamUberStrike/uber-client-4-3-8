@@ -31,16 +31,22 @@ public class FriendRequestPanelGUI : PanelGuiBase
 
     private void OnGUI()
     {
+        // Both-sides safe area, so the panel is centred on the screen.
+        Matrix4x4 scaleMatrix = MobileMenuScale.BeginBothSides();
+
         GUI.depth = (int)GuiDepth.Panel;
         GUI.skin = BlueStonez.Skin;
 
-        Rect rect = new Rect((Screen.width - 480) / 2, (Screen.height - 320) / 2, 480, 320);
+        // centre against the virtual screen for mobile menu scale
+        Rect rect = new Rect((MobileMenuScale.VirtualWidth - 480) / 2, (MobileMenuScale.VirtualHeight - 320) / 2, 480, 320);
 
         GUI.Box(rect, GUIContent.none, BlueStonez.window);
 
         DoInvite(rect);
 
         GUI.enabled = true;
+
+        MobileMenuScale.EndBothSides(scaleMatrix);
     }
 
     private void DoInvite(Rect rect)
@@ -64,11 +70,11 @@ public class FriendRequestPanelGUI : PanelGuiBase
             bool tmp = GUI.enabled;
 
             GUI.enabled = tmp && !_isSelectionLocked;
-            _friendName = GUI.TextField(new Rect(textCol, nameRow, textWidth, 24), _friendName, BlueStonez.textField);
+            _friendName = Keyboard.TextField(new Rect(textCol, nameRow, textWidth, 24), _friendName, BlueStonez.textField, 170);
 
             GUI.enabled = tmp;
             GUI.changed = false;
-            _friendMessage = GUI.TextField(new Rect(textCol, msgRow, textWidth, 24), _friendMessage, BlueStonez.textField);
+            _friendMessage = Keyboard.TextField(new Rect(textCol, msgRow, textWidth, 24), _friendMessage, BlueStonez.textField, 171);
             _friendMessage = _friendMessage.Trim(new char[] { '\n' });
 
             // player list
@@ -79,7 +85,7 @@ public class FriendRequestPanelGUI : PanelGuiBase
             if (string.IsNullOrEmpty(_friendName))
                 _msgRcvCmid = 0;
 
-            _friReqScroll = GUI.BeginScrollView(pRect, _friReqScroll, new Rect(0, 0, _friReqWidth, pRect.height));
+            _friReqScroll = GUITools.BeginScrollView(pRect, _friReqScroll, new Rect(0, 0, _friReqWidth, pRect.height));
             foreach (CommActorInfo i in CommConnectionManager.CommCenter.Players)
             {
                 if (i.Cmid == PlayerDataManager.Cmid || PlayerDataManager.IsFriend(i.Cmid))
@@ -102,7 +108,7 @@ public class FriendRequestPanelGUI : PanelGuiBase
 
                 y += 24;
             }
-            GUI.EndScrollView();
+            GUITools.EndScrollView();
 
             if (y == 0)
                 GUI.Label(pRect, LocalizedStrings.Empty, BlueStonez.label_interparkmed_11pt);
