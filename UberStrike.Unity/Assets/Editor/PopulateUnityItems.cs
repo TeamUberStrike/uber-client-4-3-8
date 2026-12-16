@@ -295,6 +295,10 @@ public class PopulateUnityItems : MonoBehaviour
         GetWeaponItem("Weapons/CN/EnigmaCannon-DragonEdition/EnigmaCannon-DE.prefab", unityItemList);
         GetWeaponItem("Weapons/SR/ParticleLance-DragonEdition/ParticleLance-DE.prefab", unityItemList);
 
+        // 4.3.10.1 items ripped from 4.8.6 (see Items486.cs)
+        foreach (Items486.Entry e in Items486.Load())
+            if (e.type == "Weapon") GetWeaponItem(e.prefab.Substring("Artwork/".Length), unityItemList);
+
         return unityItemList;
     }
 
@@ -590,6 +594,10 @@ public class PopulateUnityItems : MonoBehaviour
         GetGearItem("Characters/LutzRavinoff/Gear/LowerBody/Prefabs/Terrorist_LB_Camo02.prefab", unityItemList);
         GetGearItem("Characters/LutzRavinoff/Gear/LowerBody/Prefabs/Terrorist_LB_Camo03.prefab", unityItemList);
         GetGearItem("Characters/LutzRavinoff/Gear/LowerBody/Prefabs/Terrorist_LB_Camo04.prefab", unityItemList);
+
+        // 4.3.10.1 items ripped from 4.8.6 (see Items486.cs)
+        foreach (Items486.Entry e in Items486.Load())
+            if (e.type == "Gear") GetGearItem(e.prefab.Substring("Artwork/".Length), unityItemList);
 
         return unityItemList;
     }
