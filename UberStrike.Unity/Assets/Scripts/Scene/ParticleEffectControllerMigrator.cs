@@ -975,7 +975,9 @@ public static class ParticleEffectControllerMigrator
                 totalFixed += WirePC(impact.SurfaceParameterSet.MetalEffect, psMap, "Metal");
                 totalFixed += WirePC(impact.SurfaceParameterSet.GrassEffect, psMap, "Grass");
                 totalFixed += WirePC(impact.SurfaceParameterSet.SandEffect, psMap, "Sand");
-                totalFixed += WirePC(impact.SurfaceParameterSet.Splat, psMap, "Splat");
+                // Hits on players: the original 4.3.8 data points every weapon's Splat at the PlayerStar emitter
+                // (BloodCross, an additive cross sparkle), not at the "Splat" object (Sand material, an orange smoke).
+                totalFixed += WirePC(impact.SurfaceParameterSet.Splat, psMap, "PlayerStar");
                 totalFixed += WireFPC(impact.SurfaceParameterSet.WaterCircleEffect, psMap, "WaterCircle");
                 totalFixed += WireFPC(impact.SurfaceParameterSet.WaterExtraSplashEffect, psMap, "WaterExtra");
             }
