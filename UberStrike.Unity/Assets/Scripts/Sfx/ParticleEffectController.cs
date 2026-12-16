@@ -255,7 +255,10 @@ public class ParticleEffectController : MonoSingleton<ParticleEffectController>
                         break;
 
                     case SurfaceEffectType.Splat:
-                        // Hit on a player ("Avatar"): no particles. The yellow splat cloud covered the target.
+                        if (CheckVisibility(hitPoint))
+                        {
+                            ParticleEmissionSystem.HitMaterialRotatingParticles(hitPoint, hitNormal, effect.WeaponImpactEffectConfiguration.SurfaceParameterSet.Splat);
+                        }
                         break;
 
                     case SurfaceEffectType.Default:
@@ -332,7 +335,7 @@ public class ParticleEffectController : MonoSingleton<ParticleEffectController>
                             ParticleEmissionSystem.HitMateriaHalfSphericParticles(hitPoint, hitNormal, effect.WeaponImpactEffectConfiguration.SurfaceParameterSet.SandEffect);
                             break;
                         case SurfaceEffectType.Splat:
-                            // Explosion on a player: no yellow splat cloud (the explosion itself still shows).
+                            ParticleEmissionSystem.HitMateriaFullSphericParticles(hitPoint, hitNormal, effect.WeaponImpactEffectConfiguration.SurfaceParameterSet.Splat);
                             break;
                         default:
                             break;
