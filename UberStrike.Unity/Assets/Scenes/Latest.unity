@@ -6511,6 +6511,9 @@ MonoBehaviour:
   - _name: BGMSeletronRadio
     ID: 190
     Audio: {fileID: 8300000, guid: 7ef7dc0cca34d424b826d8e4a742445b, type: 3}
+  - _name: BGMSteamHome
+    ID: 191
+    Audio: {fileID: 8300000, guid: 92203f8a62cd4e6ebec99408ae58b803, type: 3}
   uiAudioSource: {fileID: 257}
   musicAudioSource: {fileID: 258}
 --- !u!114 &321
