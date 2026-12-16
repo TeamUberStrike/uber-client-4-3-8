@@ -106,6 +106,11 @@ public class LocalPlayer : MonoBehaviour
             {
                 // typing a chat line: Esc only closes it (InGameChatHud)
             }
+            else if (GamePageManager.IsCurrentPage(PageType.EndOfMatch))
+            {
+                // end of match screen: Esc shows the top bar and asks "Leaving Game?" (EscapeKey)
+                EscapeKey.Back();
+            }
             else if (!IsGamePaused)
             {
                 // playing: Esc pauses with the top bar (Options in reach); Esc again asks "Leaving Game?" (EscapeKey)

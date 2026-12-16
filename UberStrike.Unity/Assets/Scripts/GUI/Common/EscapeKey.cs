@@ -77,6 +77,17 @@ public class EscapeKey : MonoBehaviour
 
         if (GameState.HasCurrentGame)
         {
+            // end of match screen: the top bar and "Leaving Game?" (the round is over, nothing is lost);
+            // Cancel or Esc again stays on the end screen
+            if (GamePageManager.IsCurrentPage(PageType.EndOfMatch))
+            {
+                if (GlobalUIRibbon.Exists) GlobalUIRibbon.Instance.Show();
+                PopupSystem.ShowMessage(LocalizedStrings.LeavingGame, LocalizedStrings.AreYouSureYouWantToLeaveTheGame + "?",
+                    PopupSystem.AlertType.OKCancel, () => GameStateController.Instance.UnloadLevelAndLoadPage(PageType.Home),
+                    LocalizedStrings.LeaveCaps, null, LocalizedStrings.CancelCaps, PopupSystem.ActionType.Negative);
+                return;
+            }
+
             // paused by Esc (no side panel, alive): the second Esc asks "Leaving Game?"
             if (GameState.LocalPlayer != null && GameState.LocalPlayer.IsGamePaused && GameState.HasCurrentPlayer &&
                 GameState.LocalCharacter.IsAlive && GamePageManager.IsCurrentPage(PageType.None))
