@@ -211,7 +211,8 @@ public class MenuPageManager : MonoSingleton<MenuPageManager>
         {
             PopupSystem.ShowMessage(
                             LocalizedStrings.LeavingGame,
-                            LocalizedStrings.LeaveGameWarningMsg,
+                            // the end of match screen: the round is over, nothing is lost
+                            GamePageManager.IsCurrentPage(PageType.EndOfMatch) ? LocalizedStrings.AreYouSureYouWantToLeaveTheGame + "?" : LocalizedStrings.LeaveGameWarningMsg,
                             PopupSystem.AlertType.OKCancel,
                             () => GameStateController.Instance.UnloadLevelAndLoadPage(page),
                             LocalizedStrings.LeaveCaps,

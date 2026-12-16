@@ -69,6 +69,17 @@ public abstract class BasePopupDialog : IPopupDialog
 
     public GuiDepth Depth { get { return GuiDepth.Popup; } }
 
+    // Esc: the same as the Cancel button, for popups that have one (an OK-only message stays until it is clicked).
+    public bool CancelByEscape()
+    {
+        if (_alertType != PopupSystem.AlertType.Cancel && _alertType != PopupSystem.AlertType.OKCancel)
+            return false;
+
+        PopupSystem.HideMessage(this);
+        if (_callbackCancel != null) _callbackCancel();
+        return true;
+    }
+
     private void DoOKButton()
     {
         GUIStyle style = BlueStonez.button;

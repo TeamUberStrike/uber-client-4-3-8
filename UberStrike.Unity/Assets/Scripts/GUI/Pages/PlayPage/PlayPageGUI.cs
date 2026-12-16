@@ -1590,6 +1590,20 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
         set { _checkForPassword = value; }
     }
 
+    // Esc: from the game list like the "< BACK" button (to the region list), from the region list to Home.
+    public void BackByEscape()
+    {
+        if (_isConnectedToGameServer)
+        {
+            SfxManager.Play2dAudioClip(SoundEffectType.UILeaveServer);
+            ShowServerSelection();
+        }
+        else
+        {
+            MenuPageManager.Instance.LoadPage(PageType.Home);
+        }
+    }
+
     public bool IsConnectedToGameServer
     {
         get { return _isConnectedToGameServer; }
