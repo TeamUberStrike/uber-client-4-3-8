@@ -151,7 +151,8 @@ public class InventoryManager : Singleton<InventoryManager>
                             }
                             else
                             {
-                                if (slotType == LoadoutSlotType.None)
+                                // guns only go into the primary, secondary or tertiary slot (never the melee slot)
+                                if (slotType != LoadoutSlotType.WeaponPrimary && slotType != LoadoutSlotType.WeaponSecondary && slotType != LoadoutSlotType.WeaponTertiary)
                                     slotType = GetNextFreeWeaponSlot();
 
                                 LoadoutSlotType newslot = slotType;

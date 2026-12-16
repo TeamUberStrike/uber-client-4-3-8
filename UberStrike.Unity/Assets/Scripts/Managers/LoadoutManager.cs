@@ -133,6 +133,7 @@ public class LoadoutManager : Singleton<LoadoutManager>
             _loadout[LoadoutSlotType.WeaponPrimary] = view.Weapon1;
             _loadout[LoadoutSlotType.WeaponSecondary] = view.Weapon2;
             _loadout[LoadoutSlotType.WeaponTertiary] = view.Weapon3;
+            MoveGunOutOfMeleeSlot();
             EquippedVersion++;
 
             UpdateArmor();
@@ -141,6 +142,28 @@ public class LoadoutManager : Singleton<LoadoutManager>
         {
             throw;
         }
+    }
+
+    // The melee slot holds melee weapons only. The server's loadout can come back with a gun there (seen when no
+    // gun was equipped and one was put in): it goes to the first free gun slot instead, or comes off if all three
+    // are taken.
+    private void MoveGunOutOfMeleeSlot()
+    {
+        int id = _loadout[LoadoutSlotType.WeaponMelee];
+        if (id == 0) return;
+
+        IUnityItem item = ItemManager.Instance.GetItemInShop(id);
+        if (item == null || item.ItemType != UberstrikeItemType.Weapon || item.ItemClass == UberstrikeItemClass.WeaponMelee) return;
+
+        _loadout[LoadoutSlotType.WeaponMelee] = 0;
+        LoadoutSlotType target = LoadoutSlotType.None;
+        foreach (LoadoutSlotType s in new[] { LoadoutSlotType.WeaponPrimary, LoadoutSlotType.WeaponSecondary, LoadoutSlotType.WeaponTertiary })
+        {
+            if (_loadout[s] == id) return;   // already in a gun slot too
+            if (target == LoadoutSlotType.None && _loadout[s] == 0) target = s;
+        }
+        if (target != LoadoutSlotType.None) _loadout[target] = id;
+        Debug.LogWarning("[Loadout] server loadout had " + item.Name + " (" + item.ItemClass + ") in the melee slot: " + (target != LoadoutSlotType.None ? "moved to " + target : "taken off"));
     }
 
     public bool RemoveDuplicateWeaponClass(InventoryItem baseItem)
@@ -392,6 +415,12 @@ public class LoadoutManager : Singleton<LoadoutManager>
         bool isSuccess = false;
         if (slotA != slotB)
         {
+            // the melee slot never swaps with a gun slot (a gun would land in it)
+            if (IsWeaponSlotType(slotA) && IsWeaponSlotType(slotB) &&
+                (slotA == LoadoutSlotType.WeaponMelee || slotB == LoadoutSlotType.WeaponMelee))
+            {
+                return false;
+            }
             if (IsWeaponSlotType(slotA) && IsWeaponSlotType(slotB))
             {
                 InventoryItem a = null, b = null;
@@ -435,6 +464,11 @@ public class LoadoutManager : Singleton<LoadoutManager>
 
     public void SetSlot(LoadoutSlotType loadoutSlotType, IUnityItem item)
     {
+        // the melee slot takes melee weapons only, whatever puts an item there
+        if (loadoutSlotType == LoadoutSlotType.WeaponMelee && item != null && item.ItemType == UberstrikeItemType.Weapon &&
+            item.ItemClass != UberstrikeItemClass.WeaponMelee)
+            return;
+
         // unequip item
         InventoryItem inventoryItem;
         if (item == null)
