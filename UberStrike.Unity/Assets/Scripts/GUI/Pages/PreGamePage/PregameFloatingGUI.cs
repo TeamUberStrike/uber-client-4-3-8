@@ -11,9 +11,8 @@ public class PregameFloatingGUI : MonoBehaviour
     private MeshGUIText _gameModeText = null;
     private MeshGUIText _idleKickText = null;
 
-    // gap in screen pixels between the ribbon's bottom edge and the top of the title, and title to countdown
-    private const float TitleGap = 20;
-    private const float CountdownGap = 8;
+    // gap in menu units between the ribbon's bottom edge and the top of the title
+    private const float TitleGap = 50;
 
     private void OnEnable()
     {
@@ -39,16 +38,15 @@ public class PregameFloatingGUI : MonoBehaviour
         if (GameState.HasCurrentSpace)
         {
             // The title is a screen-space mesh text (it ignores GUI.matrix; its camera covers only the 3D view,
-            // which puts x = Screen.width / 2 at the view's centre). Its top edge goes TitleGap pixels below the
-            // ribbon's real bottom edge (the ribbon is drawn at the menu scale on mobile), so the ribbon never
-            // covers it at any resolution. Position is the text's anchor (MiddleCenter), so it is moved down by
-            // however far the top edge (Rect.y) still sits above that line.
-            float ribbonBottom = GlobalUIRibbon.Instance.GetHeight() * (MobileMenuScale.Active ? MobileMenuScale.Scale : 1f);
-            float titleTop = ribbonBottom + TitleGap;
+            // which puts x = Screen.width / 2 at the view's centre). Its top edge goes TitleGap menu units below
+            // the ribbon's bottom edge. The ribbon is drawn at the menu scale (mobile, and desktop above 1080p),
+            // so its height in pixels is GetHeight() * Scale. Position is the text's anchor (MiddleCenter), so it
+            // is moved down by however far the top edge (Rect.y) still sits above that line.
+            float titleTop = (GlobalUIRibbon.Instance.GetHeight() + TitleGap) * MobileMenuScale.Scale;
             _gameModeText.Position = new Vector2(Screen.width / 2, titleTop);
             _gameModeText.Position = new Vector2(Screen.width / 2, titleTop + (titleTop - _gameModeText.Rect.y));
 
-            UpdateIdleKickText(_gameModeText.Rect.yMax + CountdownGap);
+            UpdateIdleKickText();
 
             // The join buttons are laid out in menu units, at MobileJoinAreaScale of the menu's size.
             // The area is the whole camera view (the part of the screen left of the panel), not the
@@ -120,9 +118,9 @@ public class PregameFloatingGUI : MonoBehaviour
         }
     }
 
-    // Red 10..0 countdown under the game mode title before the idle disconnect (InGamePregameLoadoutState).
+    // Red 10..0 countdown in the middle of the screen before the idle disconnect (InGamePregameLoadoutState).
     // A mesh text like the title and the death screen's "Disconnection in" countdown.
-    private void UpdateIdleKickText(float top)
+    private void UpdateIdleKickText()
     {
         int secondsLeft = InGamePregameLoadoutState.IdleKickSecondsLeft;
         if (secondsLeft < 0)
@@ -142,8 +140,10 @@ public class PregameFloatingGUI : MonoBehaviour
         _idleKickText.Text = "JOIN THE GAME OR YOU WILL BE DISCONNECTED IN " + secondsLeft;
         _idleKickText.Color = Color.red;
         _idleKickText.Show();
-        _idleKickText.Position = new Vector2(Screen.width / 2, top);
-        _idleKickText.Position = new Vector2(Screen.width / 2, top + (top - _idleKickText.Rect.y));
+        // centre of the text on the centre of the screen
+        float middle = Screen.height / 2f;
+        _idleKickText.Position = new Vector2(Screen.width / 2, middle);
+        _idleKickText.Position = new Vector2(Screen.width / 2, middle + (middle - _idleKickText.Center.y));
     }
 
     private void DrawJoinArea(Rect rect)
