@@ -167,6 +167,14 @@ public class PickupItem : MonoBehaviour
         IsAvailable = isVisible;
     }
 
+    protected void CacheWeaponRenderers(Transform weapon)
+    {
+        // Pickup visibility must not enable initially hidden firing effects.
+        var renderers = new List<MeshRenderer>(weapon.GetComponentsInChildren<MeshRenderer>(true));
+        renderers.RemoveAll(renderer => !renderer.enabled);
+        _renderers = renderers.ToArray();
+    }
+
     protected virtual bool OnPlayerPickup() { return true; }
 
     protected virtual bool CanPlayerPickup { get { return true; } }
