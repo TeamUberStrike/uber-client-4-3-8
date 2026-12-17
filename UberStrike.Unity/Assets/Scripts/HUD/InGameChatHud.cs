@@ -185,9 +185,10 @@ public class InGameChatHud : Singleton<InGameChatHud>
             if (msg.IsPlayer)
             {
                 // players: white name, grey text (staff lines stay all in their role color)
-                DrawChatText(line, msg.Sender + ": " + msg.Content, PlayerTextColor, alpha);
+                string full = msg.Sender + ": " + msg.Content;
+                DrawChatText(line, full, PlayerTextColor, alpha);
                 GUI.color = Color.white.SetAlpha(alpha);
-                GUI.Label(line, msg.Sender + ": ", ChatLineStyle);
+                GUI.Label(FirstLine(line, full, msg.Sender + ": ", ChatLineStyle), msg.Sender + ": ", ChatLineStyle);
             }
             else
             {
@@ -227,6 +228,30 @@ public class InGameChatHud : Singleton<InGameChatHud>
             _chatLineStyle.wordWrap = true;
             return _chatLineStyle;
         }
+    }
+
+    // The rect of the first text line of 'full' drawn in 'r': the name drawn there lands exactly on the name in the
+    // full line, also when the line wraps (the style centers the text block vertically, so a one-line label in the
+    // whole rect would end up on the middle line).
+    private static Rect FirstLine(Rect r, string full, string firstPart, GUIStyle style)
+    {
+        float block = style.CalcHeight(new GUIContent(full), r.width);
+        float oneLine = style.CalcHeight(new GUIContent(firstPart), r.width);
+        float top = r.y;
+        switch (style.alignment)
+        {
+            case TextAnchor.MiddleLeft:
+            case TextAnchor.MiddleCenter:
+            case TextAnchor.MiddleRight:
+                top += (r.height - block) * 0.5f;
+                break;
+            case TextAnchor.LowerLeft:
+            case TextAnchor.LowerCenter:
+            case TextAnchor.LowerRight:
+                top += r.height - block;
+                break;
+        }
+        return new Rect(r.x, top, r.width, oneLine);
     }
 
     // A player's message text (their name stays white): light grey, like the grey names in the 4.3 chat.
