@@ -84,16 +84,22 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 }
             }
         }
-
-        _windowRect.x = (Screen.width - _windowRect.width) * 0.5f;
-        _windowRect.y = (Screen.height - _windowRect.height) * 0.5f + 25;
     }
 
     private void OnGUI()
     {
+        // Both-sides safe area, so the panel is centred on the screen.
+        Matrix4x4 scaleMatrix = MobileMenuScale.BeginBothSides();
+
+        // Centred here, inside the scale block, so it uses the same scale and inset as the drawing.
+        _windowRect.x = (MobileMenuScale.VirtualWidth - _windowRect.width) * 0.5f;
+        _windowRect.y = (MobileMenuScale.VirtualHeight - _windowRect.height) * 0.5f + 25;
+
         GUI.BeginGroup(_windowRect, GUIContent.none, BlueStonez.window);
         DrawCreateGamePanel();
         GUI.EndGroup();
+
+        MobileMenuScale.EndBothSides(scaleMatrix);
 
         GuiManager.DrawTooltip();
     }
@@ -174,7 +180,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
     {
         float buttonWidth = (LevelManager.Instance.Count > 8) ? (rect.width - 18) : rect.width;
 
-        _scroll = GUI.BeginScrollView(rect, _scroll, new Rect(0, 0, rect.width - 18, 10 + LevelManager.Instance.Count * 35));
+        _scroll = GUITools.BeginScrollView(rect, _scroll, new Rect(0, 0, rect.width - 18, 10 + LevelManager.Instance.Count * 35));
         {
             int i = 0;
             foreach (var map in LevelManager.Instance.AllMaps)
@@ -203,7 +209,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 i++;
             }
         }
-        GUI.EndScrollView();
+        GUITools.EndScrollView();
     }
 
     private void DrawGameModeSelection(Rect rect)
@@ -296,7 +302,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 /* Game Name */
                 GUI.Label(new Rect(OFFSET, 3, 100, 30), LocalizedStrings.GameName, BlueStonez.label_interparkbold_18pt_left);
                 GUI.SetNextControlName("GameName");
-                _gameName = GUI.TextField(new Rect(120, 8, _textFieldWidth, 24), _gameName, 18, BlueStonez.textField);
+                _gameName = Keyboard.TextField(new Rect(120, 8, _textFieldWidth, 24), _gameName, BlueStonez.textField, 190, false, 18);
 
                 if (string.IsNullOrEmpty(_gameName) && !GUI.GetNameOfFocusedControl().Equals("GameName"))
                 {
@@ -314,7 +320,7 @@ public class CreateGamePanelGUI : MonoBehaviour, IPanelGui
                 /* Game Passwd */
                 GUI.Label(new Rect(OFFSET, 36, 100, 30), LocalizedStrings.Password, BlueStonez.label_interparkbold_18pt_left);
                 GUI.SetNextControlName("GamePasswd");
-                _password = GUI.PasswordField(new Rect(120, 38, _textFieldWidth, 24), _password, '*', 8);
+                _password = Keyboard.TextField(new Rect(120, 38, _textFieldWidth, 24), _password, null, 191, true, 8);
                 _password = _password.Trim(new char[] { '\n' });
 
                 if (string.IsNullOrEmpty(_password) && !GUI.GetNameOfFocusedControl().Equals("GamePasswd"))

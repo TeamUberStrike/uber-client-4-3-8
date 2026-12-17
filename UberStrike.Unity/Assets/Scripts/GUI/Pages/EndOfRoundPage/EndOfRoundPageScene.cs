@@ -25,16 +25,21 @@ public class EndOfRoundPageScene : PageScene
 
     private void OnGUI()
     {
+        // Not mobile-menu-scaled: this is an in-game results overlay whose MeshGUIText splats are
+        // drawn in screen space and do not respect GUI.matrix, so a scale would desync them.
         GUI.depth = (int)GuiDepth.Hud;
 
         if (GameState.HasCurrentGame)
         {
             float x = Screen.height * 0.2f;
             Rect pixelRect = GameState.CurrentSpace.Camera.pixelRect;
+            // Top of the score boxes in screen pixels. On mobile the ribbon is drawn at the menu scale, so they
+            // start 30 units below its real bottom edge instead of under it.
+            float top = MobileMenuScale.Active ? (GlobalUIRibbon.Instance.GetHeight() + 30) * MobileMenuScale.Scale : GlobalUIRibbon.HEIGHT + 30;
             if (GameState.CurrentGameMode == GameMode.TeamDeathMatch ||
                 GameState.CurrentGameMode == GameMode.TeamElimination)
             {
-                Rect rect = new Rect((pixelRect.width - x * 2 - 40) / 2, GlobalUIRibbon.HEIGHT + 30, x * 2 + 40, x);
+                Rect rect = new Rect((pixelRect.width - x * 2 - 40) / 2, top, x * 2 + 40, x);
 
                 GUI.BeginGroup(rect);
                 {
@@ -67,7 +72,13 @@ public class EndOfRoundPageScene : PageScene
                 }
                 GUI.EndGroup();
             }
-            DrawReadyButton(new Rect((pixelRect.width - x * 2 - 60) / 2, GlobalUIRibbon.HEIGHT + x + 40, x * 2 + 60, 50));
+            // Scale the READY toggle like the other menu buttons; the MeshGUI score splats stay
+            // in raw screen space (they ignore GUI.matrix).
+            Matrix4x4 readyScale = MobileMenuScale.Begin();
+            Rect readyRect = new Rect(MobileMenuScale.ScreenToMenu(new Vector2((pixelRect.width - x * 2 - 60) / 2, top + x + 10)),
+                new Vector2((x * 2 + 60) / MobileMenuScale.Scale, 50f));
+            DrawReadyButton(readyRect);
+            MobileMenuScale.End(readyScale);
         }
     }
 
@@ -122,7 +133,20 @@ public class EndOfRoundPageScene : PageScene
                 GUITools.PushGUIState();
                 GUI.enabled = !GameState.IsReadyForNextGame;
 
-                bool b = GUI.Toggle(new Rect(rect.width / 2 - 70, rect.height / 2 - 23, 140, 45), GameState.IsReadyForNextGame, caption, StormFront.ButtonGray);
+                if (_readyButtonStyle == null)
+                {
+                    _readyButtonStyle = new GUIStyle(StormFront.ButtonGray);
+                    _readyButtonStyle.normal.background = StormFront.ButtonGray.normal.background;
+                    _readyButtonStyle.hover.background = StormFront.ButtonGray.normal.background;
+                    _readyButtonStyle.active.background = StormFront.ButtonGray.normal.background;
+                    _readyButtonStyle.focused.background = StormFront.ButtonGray.normal.background;
+                    _readyButtonStyle.onNormal.background = StormFront.ButtonGray.normal.background;
+                    _readyButtonStyle.onHover.background = StormFront.ButtonGray.normal.background;
+                    _readyButtonStyle.onActive.background = StormFront.ButtonGray.normal.background;
+                    _readyButtonStyle.onFocused.background = StormFront.ButtonGray.normal.background;
+                }
+
+                bool b = GUI.Toggle(new Rect(rect.width / 2 - 70, rect.height / 2 - 23, 140, 45), GameState.IsReadyForNextGame, caption, _readyButtonStyle);
 
                 GUITools.PopGUIState();
                 
@@ -153,6 +177,7 @@ public class EndOfRoundPageScene : PageScene
     }
 
     private int _endOfMatchCountdown;
+    private GUIStyle _readyButtonStyle;
     private MeshGUIText _redTeamText;
     private MeshGUIText _blueTeamText;
     private MeshGUIText _redTeamSplats;
