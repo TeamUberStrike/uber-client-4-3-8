@@ -101,13 +101,17 @@ public class InGameChatHud : Singleton<InGameChatHud>
 
         EnsureStyles();
 
-        // Drawn in screen pixels (see Px); on mobile shift right by the safe-area inset, like the menus.
-        Rect group = Px(MsgPosition);
-        if (MobileMenuScale.Active) group.x += Mathf.Round(MobileMenuScale.InsetLeftPixels);
-        GUI.BeginGroup(group);
-        {
-            DoChatMessages();
+        // the chat lines get a few pixels of room on the sides, so outline and glow are not cut off
+        Rect lines = Px(MsgPosition);
+        // mobile: shift right by the safe-area inset, like the menus
+        if (MobileMenuScale.Active) lines.x += Mathf.Round(MobileMenuScale.InsetLeftPixels);
+        float lineMargin = Mathf.Round(LineMargin * Scale);
+        GUI.BeginGroup(new Rect(lines.x - lineMargin, lines.y, lines.width + 2 * lineMargin, lines.height));
+        DoChatMessages();
+        GUI.EndGroup();
 
+        GUI.BeginGroup(lines);
+        {
             if (ClientCommCenter.IsPlayerMuted)
                 DoMuteMessage();
             else if (_spamTimer > 0)
@@ -166,28 +170,105 @@ public class InGameChatHud : Singleton<InGameChatHud>
         }
     }
 
+    // Each line "Name: message" in the sender's role color (white for players), with one small shadow. Same chat
+    // font as before.
     private void DoChatMessages()
     {
         MsgStyle.wordWrap = true;
-
         for (int i = 0; i < _chatMsgs.Count; i++)
         {
             ChatMessage msg = _chatMsgs[i];
-            string senderStr = msg.Sender + ": ";
             Rect p = Px(msg.Position);
-            int nameHeight = Mathf.CeilToInt(MsgStyle.CalcHeight(new GUIContent(senderStr), p.width));
-            string contentStr = senderStr + msg.Content;
-
+            float lineMargin = Mathf.Round(LineMargin * Scale);
+            Rect line = new Rect(p.x + lineMargin, p.y, p.width, p.height);
             float alpha = Mathf.Clamp01(msg.Timer);
-            GUI.color = msg.Color.SetAlpha(alpha);
-            GUI.Label(new Rect(p.x + ShadowOffset, p.y + ShadowOffset, p.width, p.height), contentStr, MsgStyle);
-            GUI.color = new Color(1, 1, 1, alpha);
-            GUI.Label(p, contentStr, MsgStyle);
-            GUI.color = new Color(0, 0, 0, alpha * 0.4f);
-            GUI.Label(new Rect(p.x, p.y, p.width, nameHeight), senderStr, MsgStyle);
+            if (msg.IsPlayer)
+            {
+                // players: white name, grey text (staff lines stay all in their role color)
+                string full = msg.Sender + ": " + msg.Content;
+                DrawChatText(line, full, PlayerTextColor, alpha);
+                GUI.color = Color.white.SetAlpha(alpha);
+                GUI.Label(FirstLine(line, full, msg.Sender + ": ", ChatLineStyle), msg.Sender + ": ", ChatLineStyle);
+            }
+            else
+            {
+                DrawChatText(line, msg.Sender + ": " + msg.Content, msg.Color, alpha);
+            }
         }
-
         MsgStyle.wordWrap = false;
+        GUI.color = Color.white;
+    }
+
+    private void DrawChatText(Rect r, string text, Color color, float alpha)
+    {
+        GUIStyle style = ChatLineStyle;
+
+        // Just the color and one small, light shadow right behind it, down right, in whole screen pixels so it stays
+        // sharp (the chat is drawn at screen resolution). It grows with the text: 1 px at 1080p, 2 px at 1440p, 3 px
+        // at 4K. Reads like a soft edge on bright maps, without the heavy look of an outline.
+        float s = Mathf.Max(1f, Mathf.Floor(Scale * 1.25f + 0.01f));
+        GUI.color = new Color(0, 0, 0, alpha * 0.5f);
+        GUI.Label(new Rect(r.x + s, r.y + s, r.width, r.height), text, style);
+
+        GUI.color = color.SetAlpha(alpha);
+        GUI.Label(r, text, style);
+    }
+
+    // The chat style a bit brighter than the old one, so the role colors stand out.
+    private GUIStyle ChatLineStyle
+    {
+        get
+        {
+            if (_chatLineStyle == null || _chatLineSource != MsgStyle)
+            {
+                _chatLineSource = MsgStyle;
+                _chatLineStyle = new GUIStyle(MsgStyle);
+                _chatLineStyle.normal.textColor = Color.Lerp(MsgStyle.normal.textColor, Color.white, 0.5f);
+            }
+            _chatLineStyle.wordWrap = true;
+            return _chatLineStyle;
+        }
+    }
+
+    // The rect of the first text line of 'full' drawn in 'r': the name drawn there lands exactly on the name in the
+    // full line, also when the line wraps (the style centers the text block vertically, so a one-line label in the
+    // whole rect would end up on the middle line).
+    private static Rect FirstLine(Rect r, string full, string firstPart, GUIStyle style)
+    {
+        float block = style.CalcHeight(new GUIContent(full), r.width);
+        float oneLine = style.CalcHeight(new GUIContent(firstPart), r.width);
+        float top = r.y;
+        switch (style.alignment)
+        {
+            case TextAnchor.MiddleLeft:
+            case TextAnchor.MiddleCenter:
+            case TextAnchor.MiddleRight:
+                top += (r.height - block) * 0.5f;
+                break;
+            case TextAnchor.LowerLeft:
+            case TextAnchor.LowerCenter:
+            case TextAnchor.LowerRight:
+                top += r.height - block;
+                break;
+        }
+        return new Rect(r.x, top, r.width, oneLine);
+    }
+
+    // A player's message text (their name stays white): light grey, like the grey names in the 4.3 chat.
+    private static readonly Color PlayerTextColor = new Color(0.7f, 0.7f, 0.7f);
+
+    // In-game chat colors by staff role; players are white.
+    public static Color GetRoleColor(MemberAccessLevel accessLevel)
+    {
+        switch (accessLevel)
+        {
+            case MemberAccessLevel.QA: return new Color(0.72f, 0.47f, 1f);                // QA: purple
+            case MemberAccessLevel.ChatModerator: return new Color(1f, 0.47f, 0.80f);     // Senior QA: pink
+            case MemberAccessLevel.JuniorModerator: return new Color(1f, 0.58f, 0.12f);   // Mod: orange
+            case MemberAccessLevel.SeniorModerator: return new Color(0.95f, 0.94f, 0.02f); // Global Mod: yellow
+            case MemberAccessLevel.Admin: return new Color(1f, 0.24f, 0.22f);             // Admin: red
+            default: return Color.white;
+        }
     }
 
     private void DoChatInput()
@@ -273,7 +354,8 @@ public class InGameChatHud : Singleton<InGameChatHud>
             Timer = MsgLifespan,
             Height = height,
             Position = new Rect(0, 0, MsgPosition.width, height),
-            Color = accessLevel == MemberAccessLevel.Admin ? ColorScheme.ChatNameAdminUser : (accessLevel == MemberAccessLevel.Default ? Color.black : ColorScheme.ChatNameModeratorUser),
+            Color = GetRoleColor(accessLevel),
+            IsPlayer = GetRoleColor(accessLevel) == Color.white,
         };
 
         _chatMsgs.Insert(0, msg);
@@ -505,6 +587,9 @@ public class InGameChatHud : Singleton<InGameChatHud>
     private GUIStyle _textFieldStyleSource;
     private float _styleScale;
     private Font _chatFont;
+    private GUIStyle _chatLineStyle;
+    private const float LineMargin = 4f;
+    private GUIStyle _chatLineSource;
     private bool _paused;
     private bool _doFocusOnChat;
     private bool _skipEnterUp;
@@ -524,6 +609,7 @@ public class InGameChatHud : Singleton<InGameChatHud>
         public int Height;
         public Rect Position;
         public Color Color;
+        public bool IsPlayer;   // no staff role: white name, grey text
     }
 
     private enum State
