@@ -75,6 +75,8 @@ class InGamePlayingState : IState
 
     private void OnPlayerDead(OnPlayerDeadEvent ev)
     {
+        // dying ends the kill combo: triple kill, die, respawn kill = no "Quad Kill"
+        _killComboCounter.ResetCounter();
         _stateMachine.PushState((int)GameStateId.Killed);
     }
 
