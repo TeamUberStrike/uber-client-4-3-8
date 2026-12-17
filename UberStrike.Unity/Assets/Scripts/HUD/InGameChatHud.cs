@@ -180,7 +180,19 @@ public class InGameChatHud : Singleton<InGameChatHud>
             ChatMessage msg = _chatMsgs[i];
             Rect p = Px(msg.Position);
             float lineMargin = Mathf.Round(LineMargin * Scale);
-            DrawChatText(new Rect(p.x + lineMargin, p.y, p.width, p.height), msg.Sender + ": " + msg.Content, msg.Color, Mathf.Clamp01(msg.Timer));
+            Rect line = new Rect(p.x + lineMargin, p.y, p.width, p.height);
+            float alpha = Mathf.Clamp01(msg.Timer);
+            if (msg.IsPlayer)
+            {
+                // players: white name, grey text (staff lines stay all in their role color)
+                DrawChatText(line, msg.Sender + ": " + msg.Content, PlayerTextColor, alpha);
+                GUI.color = Color.white.SetAlpha(alpha);
+                GUI.Label(line, msg.Sender + ": ", ChatLineStyle);
+            }
+            else
+            {
+                DrawChatText(line, msg.Sender + ": " + msg.Content, msg.Color, alpha);
+            }
         }
         MsgStyle.wordWrap = false;
         GUI.color = Color.white;
@@ -216,6 +228,9 @@ public class InGameChatHud : Singleton<InGameChatHud>
             return _chatLineStyle;
         }
     }
+
+    // A player's message text (their name stays white): light grey, like the grey names in the 4.3 chat.
+    private static readonly Color PlayerTextColor = new Color(0.7f, 0.7f, 0.7f);
 
     // In-game chat colors by staff role; players are white.
     public static Color GetRoleColor(MemberAccessLevel accessLevel)
@@ -315,6 +330,7 @@ public class InGameChatHud : Singleton<InGameChatHud>
             Height = height,
             Position = new Rect(0, 0, MsgPosition.width, height),
             Color = GetRoleColor(accessLevel),
+            IsPlayer = GetRoleColor(accessLevel) == Color.white,
         };
 
         _chatMsgs.Insert(0, msg);
@@ -566,6 +582,7 @@ public class InGameChatHud : Singleton<InGameChatHud>
         public int Height;
         public Rect Position;
         public Color Color;
+        public bool IsPlayer;   // no staff role: white name, grey text
     }
 
     private enum State
