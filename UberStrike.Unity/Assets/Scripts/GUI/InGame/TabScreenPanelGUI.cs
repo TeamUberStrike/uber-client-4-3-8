@@ -45,10 +45,13 @@ public class TabScreenPanelGUI : MonoSingleton<TabScreenPanelGUI>
         }
         else
         {
-            _panelSize.x = Mathf.Floor(virtualWidth * 7 / 8);
+            // with a side page open (join screen, end of match) the 3D view is narrower: stay inside it, so
+            // the page's buttons on the right do not show through the scoreboard
+            float areaWidth = virtualWidth * CameraRectController.Instance.Width;
+            _panelSize.x = Mathf.Floor(areaWidth * 7 / 8);
             _panelSize.y = Mathf.Floor(virtualHeight * 8 / 9);
 
-            _rect.x = (virtualWidth - _panelSize.x) * 0.5f;
+            _rect.x = (areaWidth - _panelSize.x) * 0.5f;
             _rect.y = (virtualHeight - _panelSize.y) * 0.5f;
 
             if (ribbon)
@@ -67,7 +70,8 @@ public class TabScreenPanelGUI : MonoSingleton<TabScreenPanelGUI>
             (InputManager.Instance.RawValue(GameInputKey.Tabscreen) > 0 || ForceShow) &&
             !InGameChatPageGUI.IsOpen &&
             !PanelManager.IsAnyPanelOpen &&
-            GameState.CurrentGame.CanShowTabscreen;
+            // also on the team-join screen, to see who is in which team before picking one
+            (GameState.CurrentGame.CanShowTabscreen || GamePageManager.IsCurrentPage(PageType.PreGame));
 
         if (Enabled != showTabScreen)
         {
