@@ -285,6 +285,7 @@ var UberDeviceDiag = {
                 nav: {
                     ua: nav.userAgent, platform: nav.platform, vendor: nav.vendor, appVersion: nav.appVersion, product: nav.product,
                     productSub: nav.productSub, language: nav.language, languages: S(function() { return Array.prototype.slice.call(nav.languages || [], 0, 5); }, []),
+                    oscpu: S(function() { return nav.oscpu; }, null),
                     cookie: nav.cookieEnabled, pdf: S(function() { return nav.pdfViewerEnabled; }, null),
                     java: S(function() { return nav.javaEnabled ? nav.javaEnabled() : null; }, null),
                     webdriver: S(function() { return nav.webdriver; }, null),
