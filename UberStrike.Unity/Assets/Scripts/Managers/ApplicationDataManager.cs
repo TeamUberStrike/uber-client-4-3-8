@@ -87,6 +87,17 @@ public class ApplicationDataManager : MonoSingleton<ApplicationDataManager>
     }
 #endif
 
+    // Secure memory (PlayerDataManager cmid, name, points ...) encrypts with Cryptography.Policy.
+    // Set it before any scene Awake: if PlayerDataManager was created first, its values were stored
+    // with the default null policy, the first CheatDetection check could not decrypt them and the
+    // player got "You have been disconnected. Please restart UberStrike." on the login screen.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void SetCryptographyPolicy()
+    {
+        if (!(Cryptography.Policy is CryptographyPolicy))
+            Cryptography.Policy = new CryptographyPolicy();
+    }
+
     private void Awake()
     {
         // Configure Unity player options
@@ -97,7 +108,7 @@ public class ApplicationDataManager : MonoSingleton<ApplicationDataManager>
         CmuneDebug.DebugLevel = 0;
         CmuneDebug.AddDebugChannel(new UnityDebug());
 
-        Cryptography.Policy = new CryptographyPolicy();
+        SetCryptographyPolicy();
 
         // Kick off the coroutine to calc screen size
         StartCoroutine(GUITools.StartScreenSizeListener(1));
