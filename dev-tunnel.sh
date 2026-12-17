@@ -12,7 +12,7 @@ usage() {
 Usage: ./dev-tunnel.sh [webplayer|webservice]
 
   webplayer   Cloudflare quick tunnel for the WebGL client (localhost:8000)
-  webservice  Cloudflare quick tunnel for the IIS webservice (localhost:9000),
+  webservice  Cloudflare quick tunnel for the Windows webservice (localhost:9000),
               updates WebServiceBaseUrl in ${CONFIG_XML}
 
 If no option is given, you are prompted to choose.
@@ -65,11 +65,24 @@ Tunnel logs:     docker logs -f cloudflared-webplayer
 EOF
 }
 
+webservice_reachable() {
+    local url code
+    # Self-hosted WcfSvcHost returns 400 for the .svc path without trailing slash
+    # (normal for basicHttpBinding); the trailing-slash URL returns 200.
+    # IIS may answer either form, so accept a 2xx/3xx from both.
+    for url in "${WEBSERVICE_HEALTH_URL}/" "${WEBSERVICE_HEALTH_URL}"; do
+        code="$(curl -sS -o /dev/null --max-time 5 -w '%{http_code}' "$url" 2>/dev/null || true)"
+        case "$code" in
+            2??|3??) return 0 ;;
+        esac
+    done
+    return 1
+}
+
 start_webservice() {
-    # the site root returns 403 without a default document, so probe the .svc endpoint
-    if ! curl -fsS -o /dev/null "$WEBSERVICE_HEALTH_URL" 2>/dev/null; then
-        log 'ERROR: webservice not reachable on http://localhost:9000 (Windows VM IIS).' >&2
-        log '       Start the Windows container and make sure IIS listens on port 9000.' >&2
+    if ! webservice_reachable; then
+        log 'ERROR: webservice not reachable on http://localhost:9000 (Windows VM WCF/IIS).' >&2
+        log '       Start the Windows container and make sure the webservice listens on port 9000.' >&2
         exit 1
     fi
     log 'local webservice running on http://localhost:9000'
@@ -105,7 +118,7 @@ Update the hardcoded URL in SceneExporter.cs
 (${CONFIG_XML}) if this URL changed, then rebuild.
 
 Requirements for login to work from the phone:
-  - IIS must serve CORS headers (payment branch Global.asax, see
+  - the webservice must serve CORS headers (payment branch Global.asax, see
     windows-docker/shared/handover-cors-deploy.md)
   - the test account must exist in the DB the IIS webservice uses
 
