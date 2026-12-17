@@ -6,8 +6,9 @@ using UnityEngine;
 
 // The 4.3.10.1 items that 4.3.8 did not have (ItemAssetBundle 43101), taken from the ForgeRipper export of 4.8.6
 // (TeamUberStrike/uber-4-8-6, branch unity6) into Artwork/Items486. Items486/Items486.json lists them:
-//   id        the new 4.3.8 item id (1600 and up; the server needs a row with this id)
-//   id486     the item's id in 4.8.6 (its stats, prices and description in the 4.8.6 item data)
+//   id        the item id in 4.3.8 (the server needs a row with this id): the Steam (4.8.6) id where 4.3.8 does not
+//             use it yet, else 3000 and up (steamIdUsedIn438By names the 4.3.8 item that has the Steam id)
+//   id486     the item's Steam (4.8.6) id (its stats, prices and description in the 4.8.6 item data)
 //   prefab    the prefab under Assets/
 //   icon      the shop icon under Assets/ (empty: the weapon template's icon)
 //   template  weapons only: the 4.3.8 weapon with the same behaviour in 4.8.6 (class, zoom, secondary action,
