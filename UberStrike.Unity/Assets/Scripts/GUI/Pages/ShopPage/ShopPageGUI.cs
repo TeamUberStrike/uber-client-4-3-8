@@ -192,10 +192,6 @@ public class ShopPageGUI : PageGUI
 
         StartCoroutine(StartNotifyLoadoutArea());
 
-        // override mouseorbit to prevent scrolling interfering with orbit
-        // (the panel's left edge in screen pixels: menu scale + safe-area inset on mobile, unchanged on PC)
-        MouseOrbit.Instance.MaxX = MobileMenuScale.MenuToScreenX(MobileMenuScale.VirtualWidth - ShopWidth);
-
         if (IsOnGUIEnabled)
         {
             StartCoroutine(ScrollShopFromRight(0.25f));
@@ -272,6 +268,8 @@ public class ShopPageGUI : PageGUI
     private void OnGUI()
     {
         Matrix4x4 scaleMatrix = MobileMenuScale.Begin();
+        // Keep drag-to-rotate off the panel (its list scrolls); set every frame so it follows the panel.
+        MouseOrbit.Instance.MaxX = MobileMenuScale.MenuToScreenX(MobileMenuScale.VirtualWidth - ShopWidth);
 
         if (IsOnGUIEnabled)
         {
@@ -1002,7 +1000,8 @@ public class ShopPageGUI : PageGUI
                 Rect itemRect = new Rect(0, itemY, position.width - decreaseWidth, height);
                 Rect hoverRect = new Rect(itemRect.x, itemRect.y, itemRect.width - 100, itemRect.height);
 
-                list[i].Draw(itemRect, itemRect.Contains(Event.current.mousePosition));
+                // No highlight during a finger scroll (stale pointer).
+                list[i].Draw(itemRect, itemRect.Contains(Event.current.mousePosition) && !GUITools.IsHoverSuppressedByTouchScroll);
 
                 if (showTooltip && hoverRect.Contains(Event.current.mousePosition) && !DragAndDrop.Instance.IsDragging)
                 {
@@ -1611,6 +1610,9 @@ public class ShopPageGUI : PageGUI
 
     private void ApplyCurrentSorting()
     {
+        // Sorting changes index meanings without changing the list reference or count.
+        _filteredIndicesListRef = null;
+
         switch (_shopAreaSelection.Current)
         {
             case ShopArea.Inventory:
