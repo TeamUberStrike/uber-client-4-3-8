@@ -5,7 +5,7 @@ using Cmune.DataCenter.Common.Entities;
 public abstract class LotteryWinningPopup : IPopupDialog
 {
     private const int Width = 100 + ItemPackGuiUtil.Columns * 48;
-    private const int Height = ApplicationDataManager.MinimalHeight - GlobalUIRibbon.HEIGHT - 10;
+    private static readonly int Height = ApplicationDataManager.MinimalHeight - GlobalUIRibbon.HEIGHT - 10;
 
     private float _deltaY;
     private DynamicTexture _bkImage;
@@ -32,6 +32,9 @@ public abstract class LotteryWinningPopup : IPopupDialog
 
     public void OnGUI()
     {
+        // Both-sides safe area, so the popup is centred on the screen.
+        Matrix4x4 scaleMatrix = MobileMenuScale.BeginBothSides();
+
         Rect rect = GetPosition();
 
         GUI.Box(rect, GUIContent.none, BlueStonez.window);
@@ -93,6 +96,8 @@ public abstract class LotteryWinningPopup : IPopupDialog
         GUI.EndGroup();
 
         _tooltip.OnGui();
+
+        MobileMenuScale.EndBothSides(scaleMatrix);
     }
 
     public void OnHide()
@@ -108,8 +113,9 @@ public abstract class LotteryWinningPopup : IPopupDialog
 
     private Rect GetPosition()
     {
-        float offsetX = (Screen.width - Width) * 0.5f;
-        float offsetY = GlobalUIRibbon.HEIGHT + (Screen.height - GlobalUIRibbon.HEIGHT - Height) * 0.5f;
+        //center against the virtual (scaled) screen
+        float offsetX = (MobileMenuScale.VirtualWidth - Width) * 0.5f;
+        float offsetY = GlobalUIRibbon.HEIGHT + (MobileMenuScale.VirtualHeight - GlobalUIRibbon.HEIGHT - Height) * 0.5f;
 
         return new Rect(offsetX, offsetY - _deltaY, Width, Height);
     }

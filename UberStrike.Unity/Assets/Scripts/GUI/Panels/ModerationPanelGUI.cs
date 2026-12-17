@@ -17,10 +17,16 @@ public class ModerationPanelGUI : PanelGuiBase
 
     private void OnGUI()
     {
-        _rect = new Rect(GUITools.ScreenHalfWidth - 320, GUITools.ScreenHalfHeight - 202, 640, 404);
+        // Both-sides safe area, so the panel is centred on the screen.
+        Matrix4x4 scaleMatrix = MobileMenuScale.BeginBothSides();
+
+        // centre against the virtual screen for mobile menu scale
+        _rect = new Rect((MobileMenuScale.VirtualWidth * 0.5f) - 320, (MobileMenuScale.VirtualHeight * 0.5f) - 202, 640, 404);
         GUI.BeginGroup(_rect, GUIContent.none, BlueStonez.window_standard_grey38);
         DrawModerationPanel();
         GUI.EndGroup();
+
+        MobileMenuScale.EndBothSides(scaleMatrix);
     }
 
     public override void Show()
@@ -146,7 +152,7 @@ public class ModerationPanelGUI : PanelGuiBase
             bool hasSearchString = !string.IsNullOrEmpty(_filterText);
 
             GUI.SetNextControlName("Filter");
-            _filterText = GUI.TextField(new Rect(0, 26, hasSearchString ? position.width - 26 : position.width, 24), _filterText, 20, BlueStonez.textField);
+            _filterText = Keyboard.TextField(new Rect(0, 26, hasSearchString ? position.width - 26 : position.width, 24), _filterText, BlueStonez.textField, 200, false, 20);
 
             if (!hasSearchString && GUI.GetNameOfFocusedControl() != "Filter")
             {
@@ -168,7 +174,7 @@ public class ModerationPanelGUI : PanelGuiBase
             GUI.Label(new Rect(10, 52, position.width, 25), online, BlueStonez.label_interparkbold_18pt_left);
             GUI.Label(new Rect(0, 76, position.width, position.height - 76), GUIContent.none, BlueStonez.box_grey50);
 
-            _playerScroll = GUI.BeginScrollView(new Rect(0, 77, position.width, position.height - 78), _playerScroll, new Rect(0, 0, position.width - 20, _playerCount * 20));
+            _playerScroll = GUITools.BeginScrollView(new Rect(0, 77, position.width, position.height - 78), _playerScroll, new Rect(0, 0, position.width - 20, _playerCount * 20));
             {
                 int i = 0;
                 string s = _filterText.ToLower();
@@ -199,7 +205,7 @@ public class ModerationPanelGUI : PanelGuiBase
 
                 _playerCount = i;
             }
-            GUI.EndScrollView();
+            GUITools.EndScrollView();
         }
         GUI.EndGroup();
     }
@@ -211,14 +217,14 @@ public class ModerationPanelGUI : PanelGuiBase
         {
             GUI.Label(new Rect(0, 0, position.width, position.height), GUIContent.none, BlueStonez.box_grey50);
 
-            _moderationScroll = GUI.BeginScrollView(new Rect(0, 0, position.width, position.height), _moderationScroll, new Rect(0, 1, position.width - 20, moderationHeight));
+            _moderationScroll = GUITools.BeginScrollView(new Rect(0, 0, position.width, position.height), _moderationScroll, new Rect(0, 1, position.width - 20, moderationHeight));
             {
                 for (int i = 0, j = 0; i < _moderations.Count; i++)
                 {
                     _moderations[i].Draw(_moderations[i], new Rect(10, j++ * 100, 360, 100));
                 }
             }
-            GUI.EndScrollView();
+            GUITools.EndScrollView();
         }
         GUI.EndGroup();
     }
@@ -288,7 +294,7 @@ public class ModerationPanelGUI : PanelGuiBase
 
             GUI.enabled = (_moderationSelection == Actions.SEND_MESSAGE);
             GUI.SetNextControlName("ModCustom");
-            _message = GUI.TextField(new Rect(0, 70, 250, 24), _message, BlueStonez.textField);
+            _message = Keyboard.TextField(new Rect(0, 70, 250, 24), _message, BlueStonez.textField, 201);
             GUI.enabled = true;
 
             bool result = GUI.Toggle(new Rect(0, 7, position.width, 16), moderation.Selected, GUIContent.none, BlueStonez.radiobutton);
