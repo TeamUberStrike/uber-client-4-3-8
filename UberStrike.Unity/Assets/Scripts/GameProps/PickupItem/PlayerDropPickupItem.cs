@@ -35,7 +35,7 @@ public class PlayerDropPickupItem : PickupItem
                 LayerUtil.SetLayerRecursively(decorator.transform, UberstrikeLayer.Props);
 
                 //don's show the weapon immedeatly
-                _renderers = decorator.GetComponentsInChildren<MeshRenderer>(true);
+                CacheWeaponRenderers(decorator.transform);
                 foreach (Renderer r in _renderers)
                     r.enabled = false;
 
