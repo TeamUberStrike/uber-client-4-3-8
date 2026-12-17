@@ -48,6 +48,10 @@ public abstract class Projectile : MonoBehaviour, IProjectile
         _rigidbody = GetComponent<Rigidbody>();
         _source = GetComponent<AudioSource>();
 
+        // flight loop (cannon rocket sound) follows the effects volume like the shot and explosion
+        if (_source)
+            _source.volume *= ApplicationDataManager.ApplicationOptions.AudioEffectsVolume;
+
         TimeOut = 5;
 
         CmuneDebug.Assert(_collider != null || _trigger != null, "The Projectile " + gameObject.name + " has not assigned Collider or Trigger! Check your Inspector settings.");
