@@ -105,6 +105,33 @@ public class PregameFloatingGUI : MonoBehaviour
         }
     }
 
+    // red 10..0 countdown under the game mode title before the idle disconnect (InGamePregameLoadoutState)
+    private static void DrawIdleKickCountdown(Rect rect)
+    {
+        int secondsLeft = InGamePregameLoadoutState.IdleKickSecondsLeft;
+        if (secondsLeft < 0)
+            return;
+
+        if (_countdownStyle == null)
+        {
+            _countdownStyle = new GUIStyle(BlueStonez.label_interparkbold_18pt);
+            _countdownStyle.alignment = TextAnchor.MiddleCenter;
+            _countdownStyle.normal.textColor = Color.white;
+        }
+
+        string text = "Join the game or you will be disconnected in " + secondsLeft;
+        Rect line = new Rect(0, 70, rect.width, 30);
+
+        Color oldColor = GUI.color;
+        GUI.color = Color.black;
+        GUI.Label(new Rect(line.x + 1, line.y + 1, line.width, line.height), text, _countdownStyle);
+        GUI.color = Color.red;
+        GUI.Label(line, text, _countdownStyle);
+        GUI.color = oldColor;
+    }
+
+    private static GUIStyle _countdownStyle;
+
     private void DrawJoinArea(Rect rect)
     {
         _gameModeText.Draw();
@@ -113,6 +140,8 @@ public class PregameFloatingGUI : MonoBehaviour
         {
             _joinGameGUI.Draw(rect);
         }
+
+        DrawIdleKickCountdown(rect);
 
 #if UNITY_EDITOR
         if (GUI.Button(new Rect(0, rect.height / 2, 100, 30), "Test SpawnPoint"))
