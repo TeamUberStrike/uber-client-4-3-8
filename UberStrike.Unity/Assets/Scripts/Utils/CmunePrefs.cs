@@ -45,6 +45,8 @@ public static class CmunePrefs
         Options_AudioMusicVolume = 122,
         Options_AudioMasterVolume = 123,
         Options_AudioSteamMenuMusic = 141,
+        // All crosshair settings as one text value (CrosshairSettings).
+        Options_Crosshair = 142,
         Options_VideoHardcoreMode = 124,
         Options_VideoScreenRes = 125,
         Options_VideoIsFullscreen = 126,

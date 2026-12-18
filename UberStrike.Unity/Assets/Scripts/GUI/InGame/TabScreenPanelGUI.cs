@@ -417,7 +417,17 @@ public class TabScreenPanelGUI : MonoSingleton<TabScreenPanelGUI>
     // styles the PC rows use.
     private static void EnsureLargeStyles()
     {
-        if (_largeValue != null) return;
+        if (_largeValue != null)
+        {
+            // Fonts again from the skin every time: CrispMenuFonts gives the skin styles a new font copy when the
+            // glyph atlas is rebuilt, and the copy these styles were made with would show scrambled glyphs.
+            _largeValue.font = BlueStonez.label_interparkbold_16pt_left.font;
+            _largeValueRight.font = BlueStonez.label_interparkbold_16pt_right.font;
+            _largeName.font = BlueStonez.label_interparkbold_16pt_left.font;
+            _largeSmallHeader.font = BlueStonez.label_interparkbold_13pt_left.font;
+            _largeWeaponName.font = BlueStonez.label_interparkbold_13pt_left.font;
+            return;
+        }
 
         _largeValue = new GUIStyle(BlueStonez.label_interparkbold_16pt_left);
         _largeValue.normal.textColor = BlueStonez.label_interparkbold_11pt_left.normal.textColor;
