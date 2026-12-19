@@ -70,9 +70,6 @@ public class DeviceLock : MonoBehaviour
 
     private static void FreezeAll()
     {
-        // Deactivate every active scene-root object, including those living in the
-        // hidden DontDestroyOnLoad scene (its name is not reliably queryable via
-        // SceneManager.GetSceneByName in this Unity version).
         var all = Resources.FindObjectsOfTypeAll<Transform>();
         foreach (var t in all)
         {
