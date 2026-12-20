@@ -239,6 +239,11 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
         return _weapons[1];
     }
 
+    public WeaponSlot GetCurrentWeapon()
+    {
+        return _weapon;
+    }
+
     public void InitializeAllWeapons(Transform _weaponAttachPoint)
     {
         for (int i = 0; i < _weapons.Length; i++)
@@ -308,10 +313,20 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
         if (seconds <= 0)
         {
             _pickUpWeaponAutoRemovalTime = 0;
+            if (HudAssets.Exists) TemporaryWeaponHud.Instance.Enabled = false;
         }
         else
         {
             _pickUpWeaponAutoRemovalTime = Time.time + seconds;
+
+            // Picking up a drop switches to it before the timer is set, so ShowWeapon saw no time
+            // left and the countdown never appeared: the weapon looked permanent. Show it now.
+            if (HudAssets.Exists && _weapon != null && _weapon.Slot == LoadoutSlotType.WeaponPickup)
+            {
+                TemporaryWeaponHud.Instance.Enabled = true;
+                TemporaryWeaponHud.Instance.StartCounting(seconds);
+                TemporaryWeaponHud.Instance.RemainingSeconds = TimeLeftForPickUpWeapon;
+            }
         }
     }
 
@@ -686,6 +701,10 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
 
     private void PrimaryFireCallback(InputChangeEvent ev, LoadoutSlotType slotType)
     {
+        Debug.Log("[FireDiag] PrimaryFire isDown=" + ev.IsDown + " weapon=" + (_weapon != null) + " hasWeapon=" + (_weapon != null && _weapon.HasWeapon) +
+            " canShoot=" + CanPlayerShoot + " isEnabled=" + IsEnabled + " inputEnabled=" + InputManager.Instance.IsInputEnabled +
+            " alive=" + (GameState.HasCurrentPlayer && GameState.LocalCharacter != null && GameState.LocalCharacter.IsAlive) +
+            " switchDone=" + IsSwitchDone);
         if (_weapon == null || !_weapon.HasWeapon) return;
 
         if (ev.IsDown)
@@ -746,7 +765,7 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
             {
                 bool ready = IsWeaponReady;
 
-                if (Input.GetMouseButton(0))
+                if (!TouchInput.IsSupported && Input.GetMouseButton(0))
                 {
                     _bufferedTapTime = -1f;
 

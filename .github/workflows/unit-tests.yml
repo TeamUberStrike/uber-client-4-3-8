@@ -1,0 +1,45 @@
+name: Unit Tests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nakama-tests:
+    name: Nakama unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # LinkTests compile against the shipped NakamaLink and Nakama.dll.
+      - name: Checkout nakama-unity
+        uses: actions/checkout@v4
+        with:
+          repository: heroiclabs/nakama-unity
+          ref: v3.22.1
+          path: .ci/nakama-unity
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build unit tests
+        run: |
+          NAKAMA_DLL="${{ github.workspace }}/.ci/nakama-unity/Packages/Nakama/Runtime/Plugins/Nakama.dll"
+          test -f "$NAKAMA_DLL"
+          dotnet build NakamaTests/NakamaTests.csproj \
+            -c Release \
+            -f net8.0 \
+            -p:NakamaDll="$NAKAMA_DLL"
+
+      - name: Run unit tests
+        run: dotnet NakamaTests/bin/Release/net8.0/NakamaTests.dll
