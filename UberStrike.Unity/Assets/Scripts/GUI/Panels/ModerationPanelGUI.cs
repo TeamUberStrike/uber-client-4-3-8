@@ -17,7 +17,8 @@ public class ModerationPanelGUI : PanelGuiBase
 
     private void OnGUI()
     {
-        Matrix4x4 scaleMatrix = MobileMenuScale.Begin();
+        // Both-sides safe area, so the panel is centred on the screen.
+        Matrix4x4 scaleMatrix = MobileMenuScale.BeginBothSides();
 
         // centre against the virtual screen for mobile menu scale
         _rect = new Rect((MobileMenuScale.VirtualWidth * 0.5f) - 320, (MobileMenuScale.VirtualHeight * 0.5f) - 202, 640, 404);
@@ -25,7 +26,7 @@ public class ModerationPanelGUI : PanelGuiBase
         DrawModerationPanel();
         GUI.EndGroup();
 
-        MobileMenuScale.End(scaleMatrix);
+        MobileMenuScale.EndBothSides(scaleMatrix);
     }
 
     public override void Show()
@@ -151,7 +152,7 @@ public class ModerationPanelGUI : PanelGuiBase
             bool hasSearchString = !string.IsNullOrEmpty(_filterText);
 
             GUI.SetNextControlName("Filter");
-            _filterText = GUI.TextField(new Rect(0, 26, hasSearchString ? position.width - 26 : position.width, 24), _filterText, 20, BlueStonez.textField);
+            _filterText = Keyboard.TextField(new Rect(0, 26, hasSearchString ? position.width - 26 : position.width, 24), _filterText, BlueStonez.textField, 200, false, 20);
 
             if (!hasSearchString && GUI.GetNameOfFocusedControl() != "Filter")
             {
@@ -293,7 +294,7 @@ public class ModerationPanelGUI : PanelGuiBase
 
             GUI.enabled = (_moderationSelection == Actions.SEND_MESSAGE);
             GUI.SetNextControlName("ModCustom");
-            _message = GUI.TextField(new Rect(0, 70, 250, 24), _message, BlueStonez.textField);
+            _message = Keyboard.TextField(new Rect(0, 70, 250, 24), _message, BlueStonez.textField, 201);
             GUI.enabled = true;
 
             bool result = GUI.Toggle(new Rect(0, 7, position.width, 16), moderation.Selected, GUIContent.none, BlueStonez.radiobutton);
