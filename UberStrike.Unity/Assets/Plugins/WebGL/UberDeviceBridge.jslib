@@ -49,6 +49,24 @@ var UberDeviceBridge = {
         }
     },
 
+    // iOS Safari tap-to-reveal zone: the top strip of the page where taps are consumed by the
+    // browser UI instead of reaching the game. The strip is a fixed CSS-pixel height on every
+    // iPhone (browser chrome does not scale with the screen), but Unity sees canvas pixels, so
+    // it is converted with the canvas' CSS-to-buffer scale (device pixel ratio and any render
+    // resolution scaling). The C# side only uses this on iOS (UberGetDeviceType == 1).
+    UberGetTopDeadZonePixels: function() {
+        try {
+            var cssPixels = 28;
+            var canvas = document.getElementById("unity-canvas");
+            var scale = (canvas && canvas.clientWidth > 0)
+                ? (canvas.width / canvas.clientWidth)
+                : (window.devicePixelRatio || 1);
+            return Math.round(cssPixels * scale);
+        } catch (e) {
+            return 0;
+        }
+    },
+
     // 1 = the physical notch is on the left in landscape, 0 = on the right,
     // -1 = unknown/portrait. iOS reports equal left/right safe-area insets for
     // landscape (notch plus rounded corners), so the menu needs the orientation
@@ -81,6 +99,10 @@ var UberDeviceBridge = {
                 var ctx = WEBAudio.audioContext;
                 if (ctx.state !== "running" && ctx.state !== "closed") {
                     var p = ctx.resume();
+                    if (p && typeof p.then === "function") {
+                        p.catch(function() {
+                        });
+                    }
                     var src = ctx.createBufferSource();
                     src.buffer = ctx.createBuffer(1, 1, 22050);
                     src.connect(ctx.destination);
@@ -101,12 +123,18 @@ var UberDeviceBridge = {
             }
         };
 
-        var events = ["touchend", "pointerup", "click", "keydown"];
+        var events = ["touchend", "pointerup", "click", "keydown", "focus"];
         for (var i = 0; i < events.length; i++) {
             window.addEventListener(events[i], unlock, true);
         }
         document.addEventListener("visibilitychange", function(ev) {
             if (!document.hidden) unlock(ev);
+        });
+        window.addEventListener("pageshow", function(ev) {
+            if (ev.persisted) {
+                setTimeout(unlock, 0);
+                setTimeout(unlock, 250);
+            }
         });
     },
 
@@ -115,8 +143,9 @@ var UberDeviceBridge = {
     // gesture normally works. If it is blocked (iOS Safari blocks it because
     // Unity IMGUI callbacks run outside the browser's user-activation window),
     // show a real link overlay so the player's tap is a genuine user gesture.
-    UberOpenUrl: function(url) {
+    UberOpenUrl: function(url, labelPtr) {
         var target = UTF8ToString(url);
+        var label = labelPtr ? UTF8ToString(labelPtr) : "";
         try {
             var win = window.open(target, "_blank");
             if (win) return;
@@ -131,14 +160,14 @@ var UberDeviceBridge = {
         overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:sans-serif;";
 
         var msg = document.createElement("div");
-        msg.textContent = "Tap below to open the payment page";
+        msg.textContent = label || "Tap below to open the link in a new tab";
         msg.style.cssText = "color:#fff;font-size:16px;text-align:center;padding:0 24px;";
 
         var link = document.createElement("a");
         link.href = target;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.textContent = "BUY NOW";
+        link.textContent = "OPEN LINK";
         link.style.cssText = "display:inline-block;background:#1a73e8;color:#fff;font-size:18px;font-weight:bold;padding:14px 28px;border-radius:8px;text-decoration:none;";
         link.addEventListener("click", function() {
             if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
@@ -155,6 +184,11 @@ var UberDeviceBridge = {
         document.body.appendChild(overlay);
 
     },
+
+    // Mobile WebGL keyboard lives in Keyboard.jslib (UberOpenTextKeyboard,
+    // UberAddKeyboardLayout, UberLoadKeyboardLayout, UberCloseKeyboard).
+
 };
+
 
 mergeInto(LibraryManager.library, UberDeviceBridge);

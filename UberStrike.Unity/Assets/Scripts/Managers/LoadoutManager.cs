@@ -392,6 +392,12 @@ public class LoadoutManager : Singleton<LoadoutManager>
         bool isSuccess = false;
         if (slotA != slotB)
         {
+            // the melee slot never swaps with a gun slot (a gun would land in it)
+            if (IsWeaponSlotType(slotA) && IsWeaponSlotType(slotB) &&
+                (slotA == LoadoutSlotType.WeaponMelee || slotB == LoadoutSlotType.WeaponMelee))
+            {
+                return false;
+            }
             if (IsWeaponSlotType(slotA) && IsWeaponSlotType(slotB))
             {
                 InventoryItem a = null, b = null;
@@ -435,6 +441,11 @@ public class LoadoutManager : Singleton<LoadoutManager>
 
     public void SetSlot(LoadoutSlotType loadoutSlotType, IUnityItem item)
     {
+        // the melee slot takes melee weapons only, whatever puts an item there
+        if (loadoutSlotType == LoadoutSlotType.WeaponMelee && item != null && item.ItemType == UberstrikeItemType.Weapon &&
+            item.ItemClass != UberstrikeItemClass.WeaponMelee)
+            return;
+
         // unequip item
         InventoryItem inventoryItem;
         if (item == null)
