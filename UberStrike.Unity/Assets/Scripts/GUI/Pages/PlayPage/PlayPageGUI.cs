@@ -102,7 +102,8 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
 
         if (_checkForPassword)
         {
-            PasswordCheck(new Rect((MobileMenuScale.VirtualWidth - 280) / 2, (MobileMenuScale.VirtualHeight - 200) / 2, 280, 200));
+            // The bleed terms centre it on the screen, not in the page's notch-side safe area.
+            PasswordCheck(new Rect((MobileMenuScale.VirtualWidth + MobileMenuScale.BleedRight - MobileMenuScale.BleedLeft - 280) / 2, (MobileMenuScale.VirtualHeight - 200) / 2, 280, 200));
         }
 
         MobileMenuScale.End(scaleMatrix);
@@ -1094,7 +1095,7 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
             GUI.SetNextControlName("EnterPassword");
             Rect nameRect = new Rect((position.width - 188) / 2, 56 + 24, 188, 24);
 
-            _inputedPassword = GUI.PasswordField(nameRect, _inputedPassword, '*', 18, BlueStonez.textField);
+            _inputedPassword = Keyboard.TextField(nameRect, _inputedPassword, BlueStonez.textField, 140, true, 18);
             _inputedPassword = _inputedPassword.Trim(new char[] { '\n' });
 
             if (string.IsNullOrEmpty(_inputedPassword) && GUI.GetNameOfFocusedControl() != "EnterPassword")

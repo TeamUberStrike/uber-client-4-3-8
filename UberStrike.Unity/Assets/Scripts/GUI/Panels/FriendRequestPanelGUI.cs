@@ -31,7 +31,8 @@ public class FriendRequestPanelGUI : PanelGuiBase
 
     private void OnGUI()
     {
-        Matrix4x4 scaleMatrix = MobileMenuScale.Begin();
+        // Both-sides safe area, so the panel is centred on the screen.
+        Matrix4x4 scaleMatrix = MobileMenuScale.BeginBothSides();
 
         GUI.depth = (int)GuiDepth.Panel;
         GUI.skin = BlueStonez.Skin;
@@ -45,7 +46,7 @@ public class FriendRequestPanelGUI : PanelGuiBase
 
         GUI.enabled = true;
 
-        MobileMenuScale.End(scaleMatrix);
+        MobileMenuScale.EndBothSides(scaleMatrix);
     }
 
     private void DoInvite(Rect rect)
@@ -69,11 +70,11 @@ public class FriendRequestPanelGUI : PanelGuiBase
             bool tmp = GUI.enabled;
 
             GUI.enabled = tmp && !_isSelectionLocked;
-            _friendName = GUI.TextField(new Rect(textCol, nameRow, textWidth, 24), _friendName, BlueStonez.textField);
+            _friendName = Keyboard.TextField(new Rect(textCol, nameRow, textWidth, 24), _friendName, BlueStonez.textField, 170);
 
             GUI.enabled = tmp;
             GUI.changed = false;
-            _friendMessage = GUI.TextField(new Rect(textCol, msgRow, textWidth, 24), _friendMessage, BlueStonez.textField);
+            _friendMessage = Keyboard.TextField(new Rect(textCol, msgRow, textWidth, 24), _friendMessage, BlueStonez.textField, 171);
             _friendMessage = _friendMessage.Trim(new char[] { '\n' });
 
             // player list
