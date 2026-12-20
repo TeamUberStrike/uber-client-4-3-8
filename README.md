@@ -133,7 +133,7 @@ Cloudflare edge, no insecure-connection warnings):
   `webplayer_serve.py`.
 - **Webservice tunnel** — docker container `cloudflared-ws`,
   Cloudflare quick tunnel `--url http://localhost:9000` → forwards to the
-  IIS webservice in the Windows VM (docker port map `9000:9000`).
+  webservice in the Windows VM (WcfSvcHost or IIS; docker port map `9000:9000`).
 
 Both quick-tunnel URLs are random and change on every restart. The script
 just starts the requested tunnel and prints its URL; it does NOT rewrite
