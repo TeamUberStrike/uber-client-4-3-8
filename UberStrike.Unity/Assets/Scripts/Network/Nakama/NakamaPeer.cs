@@ -32,7 +32,7 @@ namespace UberStrike.Realtime.NakamaAdapter
         string _matchId;
         int _room;
         bool _joining;
-        bool _stopped;
+        volatile bool _stopped;
         long _bytesIn;
         long _bytesOut;
         int _inFlight;
@@ -101,15 +101,20 @@ namespace UberStrike.Realtime.NakamaAdapter
 
         public void StopThread()
         {
+            if (_stopped)
+                return;
+
             _stopped = true;
-            if (_matchId != null)
-                DropMatch();
+            _state = PeerStateValue.Disconnected;
+            NewGeneration();
+            DropMatch();
             _link.Detach(this);
         }
 
         public void FetchServerTimestamp()
         {
-            _link.SyncClock();
+            if (!_stopped)
+                _link.SyncClock();
         }
 
         public bool SendOperation(byte operationCode, Dictionary<byte, object> parameters, bool sendReliable)
@@ -219,6 +224,9 @@ namespace UberStrike.Realtime.NakamaAdapter
 
         void Post(int gen, Func<bool> run)
         {
+            if (_stopped)
+                return;
+
             _queue.Enqueue(new Item { Gen = gen, Run = run });
         }
 

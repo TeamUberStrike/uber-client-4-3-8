@@ -638,6 +638,109 @@ namespace NakamaTests
         }
 
         [Test]
+        static void StopWhileConnectingDropsLateAttach()
+        {
+            var r = new Rig();
+            A.True(r.Peer.Connect(GameAddr, "1"), "connect started");
+            var ready = r.Link.Waiting[r.Peer];
+            r.Peer.StopThread();
+            ready(LinkResult.Success);
+            r.Pump();
+            A.Eq(0, r.L.Statuses.Count, "stopped peer must not report connected");
+        }
+
+        [Test]
+        static void StopWhileJoiningDropsLateRpc()
+        {
+            var r = new Rig();
+            r.Connected();
+            A.True(r.Send(88, JoinParams()), "join requested");
+            var rpc = r.Link.LastRpc("uber_room_join");
+            r.Peer.StopThread();
+            rpc.Done("{\"rc\":0,\"match\":\"stopped\",\"number\":101}", null);
+            r.Pump();
+            A.Eq(0, r.Link.Joins.Count, "stopped peer must not join a match");
+        }
+
+        [Test]
+        static void StoppedPeerRefusesNewOperations()
+        {
+            var r = new Rig();
+            r.Connected();
+            r.Peer.StopThread();
+            A.Eq(PeerStateValue.Disconnected, r.Peer.PeerState, "stopped state");
+            bool sent = r.Send(66, new Dictionary<byte, object>
+            {
+                { 100, (byte)2 }, { 61, (short)9 }, { 103, new byte[] { 7 } }
+            });
+            A.True(!sent, "stopped peer must refuse operations");
+            A.Eq(0, r.Link.Rpcs.Count, "no RPC after stop");
+        }
+
+        [Test]
+        static void StopDropsAlreadyQueuedConnect()
+        {
+            var r = new Rig();
+            A.True(r.Peer.Connect(GameAddr, "1"), "connect started");
+            r.Link.Complete(r.Peer, LinkResult.Success);
+            r.Peer.StopThread();
+            A.Eq(0, r.Peer.QueuedIncomingCommands, "queued connect cleared");
+            A.Eq(0, r.Pump(), "no callback after stop");
+            A.Eq(0, r.L.Statuses.Count, "no connected status");
+        }
+
+        [Test]
+        static void StopJoinedPeerLeavesOnceAndDropsEvents()
+        {
+            var r = new Rig();
+            r.Connected();
+            r.Joined();
+            r.Link.Deliver("m1", 0, new byte[] { 1, 0, 1 });
+            r.Peer.StopThread();
+            r.Peer.StopThread();
+            A.Eq(1, r.Link.Leaves.Count, "leave once");
+            A.Eq("m1", r.Link.Leaves[0].Key, "leave current match");
+            A.True(!r.Link.Attached.Contains(r.Peer), "detached");
+            A.True(!r.Peer.InGameRoom("m1"), "no heartbeat after stop");
+            A.Eq(0, r.Pump(), "queued events cleared");
+            r.Peer.OnMatchData("m1", 0, new byte[] { 1, 0, 2 });
+            A.Eq(0, r.Peer.QueuedIncomingCommands, "late event ignored");
+            A.Eq(0, r.L.Events.Count, "no stale listener event");
+        }
+
+        [Test]
+        static void StopPreventsClockSync()
+        {
+            var r = new Rig();
+            r.Connected();
+            int before = r.Link.SyncRequests;
+            r.Peer.StopThread();
+            r.Peer.FetchServerTimestamp();
+            A.Eq(before, r.Link.SyncRequests, "no clock request after stop");
+        }
+
+        [Test]
+        static void DisconnectThenStopIgnoresLateRpc()
+        {
+            var r = new Rig();
+            r.Connected();
+            r.Joined();
+            A.True(r.Send(66, new Dictionary<byte, object>
+            {
+                { 100, (byte)2 }, { 61, (short)9 }, { 103, new byte[] { 7 } }
+            }), "RPC pending");
+            var rpc = r.Link.LastRpc("uber_op66");
+            int responses = r.L.Responses.Count;
+            r.Peer.Disconnect();
+            r.Peer.StopThread();
+            rpc.Done("{\"rc\":0,\"i\":9}", null);
+            A.Eq(0, r.Pump(), "no pending work after SDK shutdown order");
+            A.Eq(responses, r.L.Responses.Count, "no late response");
+            A.Eq(1, r.Link.Leaves.Count, "no duplicate leave");
+            A.Eq(PeerStateValue.Disconnected, r.Peer.PeerState, "stopped state");
+        }
+
+        [Test]
         static void OneCallbackPerDispatch()
         {
             var r = new Rig();
