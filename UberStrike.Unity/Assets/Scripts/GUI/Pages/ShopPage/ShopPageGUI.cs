@@ -285,6 +285,16 @@ public class ShopPageGUI : PageGUI
 
     public override void DrawGUI(Rect rect)
     {
+        // An item dragged out of the loadout and let go anywhere outside the loadout panel comes off, as when it
+        // is dropped on the shop list or the 3D view. Handled first: on an empty spot of the shop (or with the
+        // death screen up) no drop zone got the release, so the item stayed on.
+        if (Event.current.type == EventType.MouseUp && DragAndDrop.Instance.IsDragging && DragAndDrop.Instance.DraggedItem is ShopDragSlot)
+        {
+            ShopDragSlot dragged = (ShopDragSlot)DragAndDrop.Instance.DraggedItem;
+            if (dragged.Slot != LoadoutSlotType.Shop && _loadoutArea.width > 0 && !_loadoutArea.Contains(Event.current.mousePosition))
+                UnequipItem(dragged.Item);
+        }
+
         GUI.depth = (int)GuiDepth.Page;
         GUI.skin = BlueStonez.Skin;
 
@@ -1458,6 +1468,10 @@ public class ShopPageGUI : PageGUI
 
     private void OnDropLoadout(int slotId, ShopDragSlot item)
     {
+        // the melee slot takes melee weapons only
+        if ((LoadoutSlotType)slotId == LoadoutSlotType.WeaponMelee && item.Item != null && item.Item.ItemClass != UberstrikeItemClass.WeaponMelee)
+            return;
+
         InventoryManager.Instance.CurrentWeaponSlot = (LoadoutSlotType)slotId;
 
         if (item.Slot == LoadoutSlotType.Shop)
