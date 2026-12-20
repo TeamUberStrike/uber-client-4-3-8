@@ -192,10 +192,6 @@ public class ShopPageGUI : PageGUI
 
         StartCoroutine(StartNotifyLoadoutArea());
 
-        // override mouseorbit to prevent scrolling interfering with orbit
-        // (the panel's left edge in screen pixels: menu scale + safe-area inset on mobile, unchanged on PC)
-        MouseOrbit.Instance.MaxX = MobileMenuScale.MenuToScreenX(MobileMenuScale.VirtualWidth - ShopWidth);
-
         if (IsOnGUIEnabled)
         {
             StartCoroutine(ScrollShopFromRight(0.25f));
@@ -272,6 +268,8 @@ public class ShopPageGUI : PageGUI
     private void OnGUI()
     {
         Matrix4x4 scaleMatrix = MobileMenuScale.Begin();
+        // Keep drag-to-rotate off the panel (its list scrolls); set every frame so it follows the panel.
+        MouseOrbit.Instance.MaxX = MobileMenuScale.MenuToScreenX(MobileMenuScale.VirtualWidth - ShopWidth);
 
         if (IsOnGUIEnabled)
         {
@@ -287,6 +285,16 @@ public class ShopPageGUI : PageGUI
 
     public override void DrawGUI(Rect rect)
     {
+        // An item dragged out of the loadout and let go anywhere outside the loadout panel comes off, as when it
+        // is dropped on the shop list or the 3D view. Handled first: on an empty spot of the shop (or with the
+        // death screen up) no drop zone got the release, so the item stayed on.
+        if (Event.current.type == EventType.MouseUp && DragAndDrop.Instance.IsDragging && DragAndDrop.Instance.DraggedItem is ShopDragSlot)
+        {
+            ShopDragSlot dragged = (ShopDragSlot)DragAndDrop.Instance.DraggedItem;
+            if (dragged.Slot != LoadoutSlotType.Shop && _loadoutArea.width > 0 && !_loadoutArea.Contains(Event.current.mousePosition))
+                UnequipItem(dragged.Item);
+        }
+
         GUI.depth = (int)GuiDepth.Page;
         GUI.skin = BlueStonez.Skin;
 
@@ -1460,6 +1468,10 @@ public class ShopPageGUI : PageGUI
 
     private void OnDropLoadout(int slotId, ShopDragSlot item)
     {
+        // the melee slot takes melee weapons only
+        if ((LoadoutSlotType)slotId == LoadoutSlotType.WeaponMelee && item.Item != null && item.Item.ItemClass != UberstrikeItemClass.WeaponMelee)
+            return;
+
         InventoryManager.Instance.CurrentWeaponSlot = (LoadoutSlotType)slotId;
 
         if (item.Slot == LoadoutSlotType.Shop)
@@ -1612,6 +1624,9 @@ public class ShopPageGUI : PageGUI
 
     private void ApplyCurrentSorting()
     {
+        // Sorting changes index meanings without changing the list reference or count.
+        _filteredIndicesListRef = null;
+
         switch (_shopAreaSelection.Current)
         {
             case ShopArea.Inventory:
