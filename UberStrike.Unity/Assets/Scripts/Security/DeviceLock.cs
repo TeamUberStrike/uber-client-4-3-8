@@ -70,14 +70,16 @@ public class DeviceLock : MonoBehaviour
 
     private static void FreezeAll()
     {
-        for (int i = 0; i < SceneManager.sceneCount; i++)
+        var all = Resources.FindObjectsOfTypeAll<Transform>();
+        foreach (var t in all)
         {
-            var scene = SceneManager.GetSceneAt(i);
-            if (scene.isLoaded) Freeze(scene);
+            if (t == null || t.parent != null) continue;
+            var go = t.gameObject;
+            if (!go.scene.IsValid()) continue;      // skip prefab/asset objects
+            if (_instance != null && go == _instance.gameObject) continue;
+            if (go.name == "DeviceCheck") continue; // diagnostics sender draws nothing
+            if (go.activeSelf) go.SetActive(false);
         }
-
-        var persistent = SceneManager.GetSceneByName("DontDestroyOnLoad");
-        if (persistent.IsValid() && persistent.isLoaded) Freeze(persistent);
     }
 
     private static void Freeze(Scene scene)
