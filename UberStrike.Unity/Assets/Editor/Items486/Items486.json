@@ -96,18 +96,6 @@
   "template": "Artwork/Weapons/MG/AK47/AK47.prefab"
  },
  {
-  "name": "ShotGun",
-  "display": "Shotgun",
-  "id": 44,
-  "id486": 44,
-  "type": "Weapon",
-  "class486": 4,
-  "class": 4,
-  "prefab": "Artwork/Items486/GameObject/ShotGun.prefab",
-  "icon": null,
-  "template": "Artwork/Weapons/SG/AutomaticShotGun/Prefabs/Automatic_Shotgun_Black.prefab"
- },
- {
   "name": "ExplosiveShotGun-Silver",
   "display": "The Persuader",
   "id": 53,
@@ -214,18 +202,6 @@
   "prefab": "Artwork/Items486/items/weapons/automaticshotgun-snake-sg/AutomaticShotgunSnake.prefab",
   "icon": "Artwork/Items486/items/weapons/automaticshotgun-snake-sg/AutomaticShotgunSnake-Icon.png",
   "template": "Artwork/Weapons/SG/AutomaticShotGun/Prefabs/Automatic_Shotgun_Black.prefab"
- },
- {
-  "name": "SniperRifle",
-  "display": "Sniper Rifle",
-  "id": 68,
-  "id486": 68,
-  "type": "Weapon",
-  "class486": 5,
-  "class": 5,
-  "prefab": "Artwork/Items486/GameObject/SniperRifle.prefab",
-  "icon": null,
-  "template": "Artwork/Weapons/SR/Deliverator/Prefabs/Deliverator.prefab"
  },
  {
   "name": "G3SG1-Military",
@@ -986,79 +962,6 @@
   "template": null
  },
  {
-  "name": "NinjaFaceBlack-DE-NinjaFaceBlack-DE",
-  "display": "Ninja Maw Black [Dragon]",
-  "id": 1064,
-  "id486": 1064,
-  "type": "Gear",
-  "class486": 14,
-  "class": 14,
-  "prefab": "Artwork/Items486/items/gear/ninja-black-de-face/NinjaFaceBlack-DE-NinjaFaceBlack-DE.prefab",
-  "icon": "Artwork/Items486/items/gear/ninja-black-de-face/NinjaFaceBlack-DE-NinjaFaceBlack-DE-Icon.png",
-  "template": null
- },
- {
-  "name": "NinjaMaskBlack-NinjaMaskBlack",
-  "display": "SForce Ninja Mask",
-  "id": 1069,
-  "id486": 1069,
-  "type": "Gear",
-  "class486": 14,
-  "class": 14,
-  "prefab": "Artwork/Items486/items/gear/ninja-black-face/NinjaMaskBlack-NinjaMaskBlack.prefab",
-  "icon": "Artwork/Items486/items/gear/ninja-black-face/NinjaMaskBlack-NinjaMaskBlack-Icon.png",
-  "template": null
- },
- {
-  "name": "NinjaMaskTeeth-NinjaMaskTeeth",
-  "display": "SForce Ninja Maw",
-  "id": 1070,
-  "id486": 1070,
-  "type": "Gear",
-  "class486": 14,
-  "class": 14,
-  "prefab": "Artwork/Items486/items/gear/ninja-teeth-face/NinjaMaskTeeth-NinjaMaskTeeth.prefab",
-  "icon": "Artwork/Items486/items/gear/ninja-teeth-face/NinjaMaskTeeth-NinjaMaskTeeth-Icon.png",
-  "template": null
- },
- {
-  "name": "NinjaFaceWhite-DE-NinjaFaceWhite-DE",
-  "display": "Ninja Maw White [Dragon]",
-  "id": 1072,
-  "id486": 1072,
-  "type": "Gear",
-  "class486": 14,
-  "class": 14,
-  "prefab": "Artwork/Items486/items/gear/ninja-white-de-face/NinjaFaceWhite-DE-NinjaFaceWhite-DE.prefab",
-  "icon": "Artwork/Items486/items/gear/ninja-white-de-face/NinjaFaceWhite-DE-NinjaFaceWhite-DE-Icon.png",
-  "template": null
- },
- {
-  "name": "Sunglasses-Sunglasses",
-  "display": "Sunglasses",
-  "id": 1077,
-  "id486": 1077,
-  "type": "Gear",
-  "class486": 14,
-  "class": 14,
-  "prefab": "Artwork/Items486/items/gear/sunglasses-face/Sunglasses-Sunglasses.prefab",
-  "icon": "Artwork/Items486/items/gear/sunglasses-face/Sunglasses-Sunglasses-Icon.png",
-  "template": null
- },
- {
-  "name": "SantaBeard-SantaBeard",
-  "display": "UberSanta Beard",
-  "id": 3026,
-  "id486": 1117,
-  "type": "Gear",
-  "class486": 14,
-  "class": 14,
-  "prefab": "Artwork/Items486/items/gear/santa-face/SantaBeard-SantaBeard.prefab",
-  "icon": "Artwork/Items486/items/gear/santa-face/SantaBeard-SantaBeard-Icon.png",
-  "template": null,
-  "steamIdUsedIn438By": "The Muscle Suit"
- },
- {
   "name": "GhostPirate-Face",
   "display": "Ghost Pirate Face",
   "id": 3027,
@@ -1279,32 +1182,6 @@
   "icon": "Artwork/Items486/items/gear/headphone-head/Headphone-Icon.png",
   "template": null,
   "steamIdUsedIn438By": "T500 Red Boots"
- },
- {
-  "name": "WhiteSkull-WhiteSkull",
-  "display": "The Bonehead",
-  "id": 3033,
-  "id486": 1227,
-  "type": "Gear",
-  "class486": 13,
-  "class": 13,
-  "prefab": "Artwork/Items486/items/gear/skull-face/WhiteSkull-WhiteSkull.prefab",
-  "icon": "Artwork/Items486/items/gear/skull-face/WhiteSkull-WhiteSkull-Icon.png",
-  "template": null,
-  "steamIdUsedIn438By": "T500 Blue Legs"
- },
- {
-  "name": "Vampire_Face-Vampire_Face",
-  "display": "Fangs of Lucius the Cruel",
-  "id": 3034,
-  "id486": 1230,
-  "type": "Gear",
-  "class486": 14,
-  "class": 14,
-  "prefab": "Artwork/Items486/items/gear/vampire-face/Vampire_Face-Vampire_Face.prefab",
-  "icon": "Artwork/Items486/items/gear/vampire-face/Vampire_Face-Vampire_Face-Icon.png",
-  "template": null,
-  "steamIdUsedIn438By": "T500 Blue Armor"
  },
  {
   "name": "BaggyShorts",
@@ -1534,18 +1411,6 @@
   "steamIdUsedIn438By": "ArcticDreads Boots"
  },
  {
-  "name": "PirateEyepatch-PirateEyepatch",
-  "display": "Captain Bradfords Patch",
-  "id": 1264,
-  "id486": 1264,
-  "type": "Gear",
-  "class486": 14,
-  "class": 14,
-  "prefab": "Artwork/Items486/items/gear/pirate-face/PirateEyepatch-PirateEyepatch.prefab",
-  "icon": "Artwork/Items486/items/gear/pirate-face/PirateEyepatch-PirateEyepatch-Icon.png",
-  "template": null
- },
- {
   "name": "SkateSneakers",
   "display": "Kicks of Sergio Sanchez",
   "id": 1270,
@@ -1556,19 +1421,6 @@
   "prefab": "Artwork/Items486/items/gear/skatesneakers-boots/SkateSneakers.prefab",
   "icon": "Artwork/Items486/items/gear/skatesneakers-boots/SkateSneakers-Icon.png",
   "template": null
- },
- {
-  "name": "Terrorist_Face-Terrorist_Face",
-  "display": "Rebel Balaclava",
-  "id": 3046,
-  "id486": 1276,
-  "type": "Gear",
-  "class486": 13,
-  "class": 13,
-  "prefab": "Artwork/Items486/items/gear/terrorist-face/Terrorist_Face-Terrorist_Face.prefab",
-  "icon": "Artwork/Items486/items/gear/terrorist-face/Terrorist_Face-Terrorist_Face-Icon.png",
-  "template": null,
-  "steamIdUsedIn438By": "Black Corps Leg Armor"
  },
  {
   "name": "UberCommando-Blue-LB",
