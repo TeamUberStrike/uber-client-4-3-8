@@ -6,14 +6,19 @@ log() { printf '\033[1;36mdev-tunnel:\033[0m %s\n' "$*"; }
 WEBPLAYER_DIR="UberStrike.Unity/Latest/WebPlayer"
 CONFIG_XML="${WEBPLAYER_DIR}/UberStrike.xml"
 WEBSERVICE_HEALTH_URL='http://localhost:9000/UberStrike.DataCenter.WebService.CWS.AuthenticationWebServiceContract.svc'
+NAKAMA_LOCAL_URL="${NAKAMA_LOCAL_URL:-http://192.168.1.51:7350}"
+NAKAMA_JSON_PATHS="UberStrike.Unity/Latest/WebPlayer/StreamingAssets/nakama.json UberStrike.Unity/Assets/StreamingAssets/nakama.json"
 
 usage() {
     cat <<EOF
-Usage: ./dev-tunnel.sh [webplayer|webservice]
+Usage: ./dev-tunnel.sh [webplayer|webservice|nakama]
 
   webplayer   Cloudflare quick tunnel for the WebGL client (localhost:8000)
   webservice  Cloudflare quick tunnel for the Windows webservice (localhost:9000),
               updates WebServiceBaseUrl in ${CONFIG_XML}
+  nakama      Cloudflare quick tunnel for the local Nakama node
+              (${NAKAMA_LOCAL_URL}), writes the tunnel URL into the client's
+              nakama.json so the game dials it directly (pinned endpoint)
 
 If no option is given, you are prompted to choose.
 EOF
@@ -127,14 +132,65 @@ Tunnel logs:     docker logs -f cloudflared-ws
 EOF
 }
 
+start_nakama() {
+    if ! curl -fsS -o /dev/null "${NAKAMA_LOCAL_URL}/healthcheck" 2>/dev/null; then
+        log "ERROR: Nakama not reachable on ${NAKAMA_LOCAL_URL}/healthcheck" >&2
+        log '       Start it: cd photon-migration/nakama/server && docker compose up -d' >&2
+        exit 1
+    fi
+    log "local Nakama running on ${NAKAMA_LOCAL_URL}"
+
+    log 'starting cloudflared tunnel for nakama'
+    docker rm -f cloudflared-nakama >/dev/null 2>&1 || true
+    docker run -d --name cloudflared-nakama --network host \
+        cloudflare/cloudflared:latest tunnel --no-autoupdate --url "${NAKAMA_LOCAL_URL}" \
+        >/dev/null
+
+    URL=""
+    for _ in $(seq 1 60); do
+        URL="$(docker logs cloudflared-nakama 2>&1 | grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' | head -1 || true)"
+        [ -n "$URL" ] && break
+        sleep 2
+    done
+    if [ -z "$URL" ]; then
+        log 'ERROR: no tunnel URL, check "docker logs cloudflared-nakama"' >&2
+        exit 1
+    fi
+
+    # Pin the client to the tunnel: 'endpoint' ignores the DB row for the dial
+    # target (Pinned=true), Cloudflare serves a real cert (works on iOS too).
+    JSON="{\"devAuth\":true,\"endpoint\":\"${URL}\"}"
+    for p in $NAKAMA_JSON_PATHS; do
+        if [ -f "$p" ] || [ -d "$(dirname "$p")" ]; then
+            mkdir -p "$(dirname "$p")"
+            printf '%s' "$JSON" > "$p"
+            log "wrote $p"
+        fi
+    done
+
+    cat <<EOF
+
+Tunnel ready:
+  Nakama (in-game): ${URL}
+
+The client's nakama.json now pins the endpoint to this URL, so the game
+dials Nakama through Cloudflare (real TLS cert, works from anywhere and on
+iOS). Reload the game page to pick it up.
+
+Stop the tunnel: docker rm -f cloudflared-nakama
+Tunnel logs:     docker logs -f cloudflared-nakama
+EOF
+}
+
 ACTION="${1:-}"
 
 if [ -z "$ACTION" ]; then
-    printf 'Select tunnel:\n  (1) webplayer\n  (2) webservice\nChoice: '
+    printf 'Select tunnel:\n  (1) webplayer\n  (2) webservice\n  (3) nakama\nChoice: '
     read -r CHOICE
     case "$CHOICE" in
         1|webplayer) ACTION="webplayer" ;;
         2|webservice) ACTION="webservice" ;;
+        3|nakama) ACTION="nakama" ;;
         *) log "invalid choice: $CHOICE" >&2; exit 1 ;;
     esac
 fi
@@ -142,6 +198,7 @@ fi
 case "$ACTION" in
     webplayer) start_webplayer ;;
     webservice) start_webservice ;;
+    nakama) start_nakama ;;
     -h|--help|help) usage ;;
     *) usage >&2; exit 1 ;;
 esac
