@@ -818,6 +818,7 @@ var UberKeyboardBridge = {
                                 var touch = ev.changedTouches[i];
                                 var press = activePresses[touch.identifier];
                                 if (!press) continue;
+                                if (!press.slide) continue; // OK/cancel circle buttons don't join the slide hit-test
                                 var hit = hitTestKey(touch.clientX, touch.clientY);
                                 if (!hit) {
                                     if (!press.isCancelled()) press.cancel();
