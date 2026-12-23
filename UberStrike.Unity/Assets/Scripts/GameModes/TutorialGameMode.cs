@@ -55,6 +55,8 @@ public class TutorialGameMode : FpsGameMode, ITutorialCinematicSequenceListener
 
     public TutorialCinematicSequence Sequence { get { return _sequence; } }
 
+    public bool IsTutorialComplete { get; private set; }
+
     public ObjectiveTick ObjShootTarget3 { get { return _objShootTarget3; } }
     public ObjectiveTick ObjShootTarget6 { get { return _objShootTarget6; } }
 
@@ -62,8 +64,6 @@ public class TutorialGameMode : FpsGameMode, ITutorialCinematicSequenceListener
         : base(rmi, new GameMetaData(0, string.Empty, 120, 0, (short)GameMode.Tutorial))
     {
         _sequence = new TutorialCinematicSequence(this);
-
-        LoadoutManager.Instance.SetLoadoutWeapons(new int[] { 0, 0, 0, 0 });
 
         MonoRoutine.Start(StartTutorialMode());
     }
@@ -1169,7 +1169,10 @@ public class TutorialGameMode : FpsGameMode, ITutorialCinematicSequenceListener
     public void OnTutorialEnd()
     {
         if (LevelTutorial.Exists)
+        {
+            IsTutorialComplete = true;
             LevelTutorial.Instance.StartCoroutine(StartTerminateTutorial());
+        }
     }
 
     private void EnableObjectives(bool enabled)
