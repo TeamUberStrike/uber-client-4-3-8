@@ -1,0 +1,1253 @@
+{
+"groups": [
+[
+"default-machinegun"
+],
+[
+"shadowgun-mg"
+],
+[
+"umg-mg",
+"umg-newyearedition-mg"
+],
+[
+"battlesnake-mg",
+"battlesnake-de-mg",
+"sabertooth-mg"
+],
+[
+"tec9-mg",
+"tec9-silver-mg"
+],
+[
+"uzi-mg",
+"uzi-camo-mg",
+"uzi-gold-mg",
+"uzi-tiger-mg",
+"uzi-pimp-mg"
+],
+[
+"assaultrifle-brown-mg",
+"assaultrifle-mg",
+"assaultrifle-camo-mg",
+"assaultrifle-pimp-mg"
+],
+[
+"m4-mg",
+"m4-black-mg",
+"m4-camo-mg",
+"m4-tiger-mg"
+],
+[
+"m4-silenced-mg",
+"m4-black-silenced-mg",
+"m4-camo-silenced-mg",
+"m4-tiger-silenced-mg",
+"m4silencedvalentine-mg"
+],
+[
+"ak47-mg",
+"ak47-black-mg",
+"ak47-camo-mg",
+"ak47-tiger-mg",
+"ak47-snake-mg"
+],
+[
+"default-shotgun"
+],
+[
+"snotgun-sg"
+],
+[
+"firewave-sg",
+"thunderbuss-de-sg"
+],
+[
+"thunderbuss-sg"
+],
+[
+"painhammer-sg"
+],
+[
+"deathhammer-sg"
+],
+[
+"oblivionhammer-sg"
+],
+[
+"vlad-sr"
+],
+[
+"explosiveshotgun-silver-sg",
+"explosiveshotgun-sg",
+"explosiveshotgun-gold-sg",
+"explosiveshotgun-tiger-sg"
+],
+[
+"jerichoblue-sg",
+"jerichoyellow-sg"
+],
+[
+"sawedoffshotgun-sg",
+"sawedoffshotgun-silver-sg"
+],
+[
+"shotgun_deathflower"
+],
+[
+"automaticshotgun-roughed-sg",
+"automaticshotgun-sg",
+"automaticshotgun-camo-sg",
+"automaticshotgun-pimp-sg",
+"automaticshotgun-snake-sg"
+],
+[
+"shotgun_spas"
+],
+[
+"default-sniperrifle"
+],
+[
+"deliverator-sr",
+"ordinatorrifle-sr"
+],
+[
+"snapshot-sr"
+],
+[
+"nefariousneedler-sr"
+],
+[
+"g3sg1-military-sr",
+"g3sg1-black-sr",
+"g3sg1-camo-sr",
+"g3sg1-tiger-sr"
+],
+[
+"snipermsr-sr",
+"snipermsr-black-sr",
+"snipermsr-camo-sr",
+"snipermsr-tiger-sr"
+],
+[
+"particlelance-sr",
+"fusionlance-sr",
+"arcticlance-sr",
+"particlelancesnake-sr",
+"particlelance-de-sr"
+],
+[
+"vanquisher-sr",
+"vanquisher-newyearedition-sr",
+"darkvanquisher-sr",
+"vanquishervalentine-sr"
+],
+[
+"annihilatorblue-sr",
+"annihilatoryellow-sr"
+],
+[
+"awp-roughed-sr",
+"awp-sr",
+"awp-camo-sr",
+"awp-pimp-sr",
+"awp-snake"
+],
+[
+"default-cannon",
+"paintzerfaust-cn",
+"forcecannon-cn",
+"forcecannonplus-cn"
+],
+[
+"ultimacannon-cn"
+],
+[
+"enigmacannon-cn",
+"enigmacannon-de-cn",
+"enigmacannon-valentine2012-cn"
+],
+[
+"halocannon-cn",
+"halocannon-camo-cn",
+"halocannon-veteran-cn"
+],
+[
+"default-splattergun"
+],
+[
+"arcticrifle-sp",
+"magmarifle-sp",
+"magmarifle-newyearedition-sp"
+],
+[
+"splattergun_manowar"
+],
+[
+"default-launcher"
+],
+[
+"mortarexporter-lr"
+],
+[
+"launcher_acidgun"
+],
+[
+"finalword-lr",
+"finalwordvalentines-lr"
+],
+[
+"demolisher-lr"
+],
+[
+"wreckeryellow-lr"
+],
+[
+"ilauncher-lr"
+],
+[
+"usp-nosilencer-hg",
+"usp-black-nosilencer-hg",
+"usp-camo-nosilencer-hg",
+"usp-pimp-nosilencer-hg"
+],
+[
+"godfather-hg"
+],
+[
+"beretta-hg",
+"beretta-silver-hg"
+],
+[
+"jury-hg",
+"executioner-hg",
+"judge-hg"
+],
+[
+"spitefulskewer-hg"
+],
+[
+"usp-hg",
+"usp-black-hg",
+"usp-camo-hg",
+"usp-pimp-hg"
+],
+[
+"missiletow-lr"
+],
+[
+"eradicatorblue-cn",
+"eradicatoryellow-cn"
+],
+[
+"biolanceblue-hg",
+"biolanceyellow-hg"
+],
+[
+"default-handgun"
+]
+],
+"pick": {
+"default-machinegun": [
+0.7906026557711952,
+"fine_f65",
+165,
+20,
+-3
+],
+"shadowgun-mg": [
+0.7423076923076923,
+"fine_f50",
+145,
+20,
+-6
+],
+"umg-mg": [
+0.6096385542168675,
+"fine_f35",
+135,
+5,
+3
+],
+"battlesnake-mg": [
+0.7526350547533486,
+"redo_f35",
+140,
+20,
+-10
+],
+"battlesnake-de-mg": [
+0.7526350547533486,
+"redo_f35",
+140,
+20,
+-10
+],
+"sabertooth-mg": [
+0.7526350547533486,
+"redo_f35",
+140,
+20,
+-10
+],
+"tec9-mg": [
+0.34285714285714286,
+"redo_f35",
+60,
+10,
+45
+],
+"tec9-silver-mg": [
+0.34285714285714286,
+"redo_f35",
+60,
+10,
+45
+],
+"uzi-mg": [
+0.46956521739130436,
+"fine_f65",
+150,
+10,
+9
+],
+"uzi-camo-mg": [
+0.4681647940074906,
+"fine_f65",
+150,
+10,
+9
+],
+"uzi-gold-mg": [
+0.5474189675870348,
+"fine_f65",
+150,
+10,
+9
+],
+"uzi-tiger-mg": [
+0.5406060606060606,
+"fine_f65",
+150,
+10,
+9
+],
+"assaultrifle-brown-mg": [
+0.5085803432137286,
+"fine_f50",
+145,
+10,
+-3
+],
+"assaultrifle-mg": [
+0.27631578947368424,
+"fine_f50",
+145,
+10,
+-3
+],
+"assaultrifle-camo-mg": [
+0.4094076655052265,
+"fine_f50",
+145,
+10,
+-3
+],
+"assaultrifle-pimp-mg": [
+0.5292397660818714,
+"fine_f50",
+145,
+10,
+-3
+],
+"m4-mg": [
+0.5559322033898305,
+"fine_f50",
+120,
+25,
+-12
+],
+"m4-silenced-mg": [
+0.5121951219512195,
+"fine_f35",
+120,
+25,
+-12
+],
+"m4-black-mg": [
+0.5461956521739131,
+"fine_f50",
+120,
+25,
+-12
+],
+"m4-black-silenced-mg": [
+0.6840148698884758,
+"fine_f35",
+120,
+25,
+-12
+],
+"m4-camo-mg": [
+0.6530612244897959,
+"fine_f50",
+120,
+25,
+-12
+],
+"m4-camo-silenced-mg": [
+0.5804195804195804,
+"fine_f35",
+120,
+25,
+-12
+],
+"m4-tiger-mg": [
+0.6385135135135135,
+"fine_f50",
+120,
+25,
+-12
+],
+"m4-tiger-silenced-mg": [
+0.5571428571428572,
+"fine_f35",
+120,
+25,
+-12
+],
+"m4silencedvalentine-mg": [
+0.44341801385681295,
+"fine_f35",
+120,
+25,
+-12
+],
+"ak47-mg": [
+0.5527065527065527,
+"fine_f35",
+125,
+30,
+-12
+],
+"ak47-black-mg": [
+0.4676258992805755,
+"fine_f35",
+125,
+30,
+-12
+],
+"ak47-camo-mg": [
+0.5094339622641509,
+"fine_f35",
+125,
+30,
+-12
+],
+"ak47-tiger-mg": [
+0.5510204081632653,
+"fine_f35",
+125,
+30,
+-12
+],
+"ak47-snake-mg": [
+0.2982456140350877,
+"fine_f35",
+125,
+30,
+-12
+],
+"default-shotgun": [
+0.7534791252485089,
+"fine_f50",
+150,
+15,
+-9
+],
+"snotgun-sg": [
+0.8054968287526427,
+"fine_f65",
+135,
+15,
+3
+],
+"firewave-sg": [
+0.692156862745098,
+"fine_f50",
+140,
+10,
+-3
+],
+"thunderbuss-sg": [
+0.7696969696969697,
+"fine_f65",
+130,
+10,
+-3
+],
+"thunderbuss-de-sg": [
+0.6226415094339622,
+"fine_f50",
+140,
+10,
+-3
+],
+"painhammer-sg": [
+0.6879120879120879,
+"fine_f35",
+150,
+20,
+-12
+],
+"deathhammer-sg": [
+0.5484848484848485,
+"fine_f50",
+135,
+20,
+0
+],
+"oblivionhammer-sg": [
+0.7667161961367014,
+"redo_f60",
+150,
+20,
+-20
+],
+"vlad-sr": [
+0.5179153094462541,
+"fine_f50",
+150,
+30,
+-6
+],
+"explosiveshotgun-silver-sg": [
+0.6587112171837709,
+"fine_f35",
+120,
+15,
+-9
+],
+"explosiveshotgun-sg": [
+0.6133004926108374,
+"fine_f35",
+120,
+15,
+-9
+],
+"explosiveshotgun-gold-sg": [
+0.684085510688836,
+"fine_f35",
+120,
+15,
+-9
+],
+"jerichoblue-sg": [
+0.8656716417910447,
+"fine_f50",
+140,
+10,
+3
+],
+"jerichoyellow-sg": [
+0.8577464788732394,
+"fine_f50",
+140,
+10,
+3
+],
+"sawedoffshotgun-sg": [
+0.6306532663316583,
+"fine_f35",
+120,
+10,
+-6
+],
+"shotgun_deathflower": [
+0.7854137447405329,
+"fine_f65",
+145,
+10,
+-3
+],
+"automaticshotgun-roughed-sg": [
+0.6153846153846154,
+"fine_f50",
+150,
+10,
+3
+],
+"shotgun_spas": [
+0.6333333333333333,
+"fine_f50",
+150,
+30,
+3
+],
+"automaticshotgun-sg": [
+0.5719489981785064,
+"fine_f50",
+150,
+10,
+3
+],
+"automaticshotgun-camo-sg": [
+0.6127167630057804,
+"fine_f50",
+150,
+10,
+3
+],
+"automaticshotgun-pimp-sg": [
+0.5141776937618148,
+"fine_f50",
+150,
+10,
+3
+],
+"automaticshotgun-snake-sg": [
+0.3628158844765343,
+"fine_f50",
+150,
+10,
+3
+],
+"default-sniperrifle": [
+0.668769716088328,
+"fine_f50",
+150,
+20,
+-12
+],
+"deliverator-sr": [
+0.6410256410256411,
+"fine_f50",
+135,
+25,
+-6
+],
+"ordinatorrifle-sr": [
+0.5880281690140845,
+"fine_f50",
+135,
+25,
+-6
+],
+"snapshot-sr": [
+0.750788643533123,
+"fine_f65",
+155,
+5,
+3
+],
+"nefariousneedler-sr": [
+0.75,
+"fine_f65",
+135,
+25,
+-9
+],
+"g3sg1-military-sr": [
+0.5813148788927336,
+"fine_f35",
+120,
+20,
+-12
+],
+"g3sg1-black-sr": [
+0.5733788395904437,
+"fine_f35",
+120,
+20,
+-12
+],
+"g3sg1-camo-sr": [
+0.5622895622895623,
+"fine_f35",
+120,
+20,
+-12
+],
+"g3sg1-tiger-sr": [
+0.6698717948717948,
+"fine_f35",
+120,
+20,
+-12
+],
+"snipermsr-sr": [
+0.6126760563380281,
+"fine_f35",
+120,
+25,
+-12
+],
+"snipermsr-black-sr": [
+0.4268292682926829,
+"fine_f35",
+120,
+25,
+-12
+],
+"snipermsr-camo-sr": [
+0.551440329218107,
+"fine_f35",
+120,
+25,
+-12
+],
+"snipermsr-tiger-sr": [
+0.45867768595041325,
+"fine_f35",
+120,
+25,
+-12
+],
+"particlelance-sr": [
+0.3617021276595745,
+"fine_f50",
+145,
+10,
+-12
+],
+"fusionlance-sr": [
+0.49224806201550386,
+"fine_f50",
+145,
+10,
+-12
+],
+"arcticlance-sr": [
+0.47733333333333333,
+"fine_f50",
+145,
+10,
+-12
+],
+"particlelancesnake-sr": [
+0.4652777777777778,
+"fine_f50",
+145,
+10,
+-12
+],
+"particlelance-de-sr": [
+0.32222222222222224,
+"fine_f50",
+145,
+10,
+-12
+],
+"vanquisher-sr": [
+0.6950146627565983,
+"fine_f50",
+150,
+10,
+-3
+],
+"vanquisher-newyearedition-sr": [
+0.4114441416893733,
+"fine_f50",
+150,
+10,
+-3
+],
+"darkvanquisher-sr": [
+0.39308176100628933,
+"fine_f50",
+150,
+10,
+-3
+],
+"vanquishervalentine-sr": [
+0.662125340599455,
+"fine_f50",
+150,
+10,
+-3
+],
+"annihilatorblue-sr": [
+0.6903225806451613,
+"fine_f50",
+155,
+5,
+-9
+],
+"annihilatoryellow-sr": [
+0.7362068965517241,
+"fine_f50",
+155,
+5,
+-9
+],
+"awp-roughed-sr": [
+0.6373239436619719,
+"fine_f50",
+140,
+5,
+6
+],
+"awp-sr": [
+0.6498054474708171,
+"fine_f50",
+140,
+5,
+6
+],
+"awp-camo-sr": [
+0.6107142857142858,
+"fine_f50",
+140,
+5,
+6
+],
+"awp-pimp-sr": [
+0.6498054474708171,
+"fine_f50",
+140,
+5,
+6
+],
+"awp-snake": [
+0.3107142857142857,
+"fine_f50",
+140,
+5,
+6
+],
+"default-cannon": [
+0.7996469549867609,
+"fine_f50",
+140,
+15,
+6
+],
+"paintzerfaust-cn": [
+0.7695690413368513,
+"fine_f50",
+140,
+15,
+6
+],
+"ultimacannon-cn": [
+0.803030303030303,
+"fine_f65",
+135,
+15,
+3
+],
+"enigmacannon-cn": [
+0.7728055077452668,
+"fine_f50",
+150,
+5,
+9
+],
+"enigmacannon-de-cn": [
+0.8161829375549692,
+"fine_f50",
+150,
+5,
+9
+],
+"forcecannon-cn": [
+0.7915904936014625,
+"fine_f50",
+140,
+15,
+6
+],
+"forcecannonplus-cn": [
+0.7696917808219178,
+"fine_f50",
+140,
+15,
+6
+],
+"halocannon-cn": [
+0.5329815303430079,
+"fine_f35",
+130,
+20,
+-12
+],
+"halocannon-camo-cn": [
+0.5138888888888888,
+"fine_f35",
+130,
+20,
+-12
+],
+"default-splattergun": [
+0.7784090909090909,
+"fine_f35",
+145,
+20,
+-12
+],
+"arcticrifle-sp": [
+0.8012232415902141,
+"fine_f65",
+140,
+10,
+9
+],
+"magmarifle-sp": [
+0.7901119402985075,
+"fine_f65",
+140,
+10,
+9
+],
+"magmarifle-newyearedition-sp": [
+0.8186274509803921,
+"fine_f65",
+140,
+10,
+9
+],
+"splattergun_manowar": [
+0.7601809954751131,
+"fine_f65",
+140,
+0,
+3
+],
+"default-launcher": [
+0.671875,
+"fine_f50",
+145,
+15,
+-6
+],
+"mortarexporter-lr": [
+0.7290470723306545,
+"fine_f65",
+145,
+15,
+3
+],
+"launcher_acidgun": [
+0.7105921601334445,
+"fine_f50",
+120,
+0,
+6
+],
+"finalword-lr": [
+0.6850618458610847,
+"fine_f65",
+145,
+15,
+-6
+],
+"demolisher-lr": [
+0.819432502149613,
+"fine_f50",
+145,
+10,
+3
+],
+"wreckeryellow-lr": [
+0.8065506653019447,
+"fine_f50",
+145,
+15,
+-3
+],
+"ilauncher-lr": [
+0.7285223367697594,
+"fine_f50",
+160,
+15,
+-9
+],
+"finalwordvalentines-lr": [
+0.8816046966731899,
+"fine_f65",
+145,
+15,
+-6
+],
+"enigmacannon-valentine2012-cn": [
+0.7323272438443209,
+"fine_f50",
+150,
+5,
+9
+],
+"umg-newyearedition-mg": [
+0.5217391304347826,
+"fine_f35",
+135,
+5,
+3
+],
+"usp-nosilencer-hg": [
+0.6202380952380953,
+"fine_f65",
+125,
+30,
+-12
+],
+"usp-black-nosilencer-hg": [
+0.5324519230769231,
+"fine_f65",
+125,
+30,
+-12
+],
+"usp-camo-nosilencer-hg": [
+0.5935251798561151,
+"fine_f65",
+125,
+30,
+-12
+],
+"usp-pimp-nosilencer-hg": [
+0.6211764705882353,
+"fine_f65",
+125,
+30,
+-12
+],
+"godfather-hg": [
+0.7517173699705594,
+"fine_f50",
+145,
+20,
+-12
+],
+"sawedoffshotgun-silver-sg": [
+0.5919811320754716,
+"fine_f35",
+120,
+10,
+-6
+],
+"beretta-hg": [
+0.6739380022962113,
+"fine_f35",
+160,
+20,
+12
+],
+"beretta-silver-hg": [
+0.7311271975180972,
+"fine_f35",
+160,
+20,
+12
+],
+"jury-hg": [
+0.832409972299169,
+"fine_f50",
+145,
+20,
+-6
+],
+"halocannon-veteran-cn": [
+0.5329815303430079,
+"fine_f35",
+130,
+20,
+-12
+],
+"spitefulskewer-hg": [
+0.6884735202492211,
+"fine_f50",
+120,
+25,
+3
+],
+"explosiveshotgun-tiger-sg": [
+0.7105882352941176,
+"fine_f35",
+120,
+15,
+-9
+],
+"usp-hg": [
+0.7948717948717948,
+"fine_f50",
+140,
+15,
+-9
+],
+"usp-black-hg": [
+0.7437858508604207,
+"fine_f50",
+140,
+15,
+-9
+],
+"usp-camo-hg": [
+0.7173076923076923,
+"fine_f50",
+140,
+15,
+-9
+],
+"usp-pimp-hg": [
+0.8235294117647058,
+"fine_f50",
+140,
+15,
+-9
+],
+"executioner-hg": [
+0.8415300546448088,
+"fine_f50",
+145,
+20,
+-6
+],
+"judge-hg": [
+0.8092643051771117,
+"fine_f50",
+145,
+20,
+-6
+],
+"missiletow-lr": [
+0.8687150837988827,
+"redo_f60",
+140,
+10,
+5
+],
+"eradicatorblue-cn": [
+0.6724137931034483,
+"fine_f50",
+150,
+15,
+-9
+],
+"eradicatoryellow-cn": [
+0.7291866028708134,
+"fine_f50",
+150,
+15,
+-9
+],
+"biolanceblue-hg": [
+0.8474466709760827,
+"fine_f50",
+135,
+10,
+3
+],
+"biolanceyellow-hg": [
+0.8449408672798949,
+"fine_f50",
+135,
+10,
+3
+],
+"default-handgun": [
+0.6156462585034014,
+"fine_f50",
+120,
+30,
+-9
+],
+"uzi-pimp-mg": [
+0.5498783454987834,
+"fine_f65",
+150,
+10,
+9
+],
+"default-splatbat": [
+0.8131147540983606,
+"mel_f60",
+45,
+15,
+20
+],
+"pirateknife-melee": [
+0.7607843137254902,
+"mel_f35",
+30,
+-15,
+25
+],
+"dundeeknife-melee": [
+0.9125295508274232,
+"mel_ortho",
+60,
+30,
+15
+],
+"ramboknife-melee": [
+0.7935779816513762,
+"mel_f60",
+90,
+45,
+15
+],
+"sickle-melee": [
+0,
+"redo_ortho",
+240,
+0,
+75
+],
+"mythicedge-de-melee": [
+0.46831955922865015,
+"mel_ortho",
+255,
+-30,
+-15
+],
+"thesplatbatsnake": [
+0.6261398176291794,
+"mel_f60",
+105,
+60,
+-5
+],
+"zombieaxe-melee": [
+0.6146632566069906,
+"mel_f60",
+45,
+45,
+10
+],
+"hammer-melee": [
+0.6895368782161235,
+"mel_f60",
+15,
+30,
+30
+],
+"melee_baguette": [
+0.8930817610062893,
+"mel_f60",
+105,
+30,
+10
+],
+"melee_malaysian_kris": [
+0.7165467625899281,
+"mel_ortho",
+75,
+45,
+0
+],
+"whiteflag-melee": [
+0.6100577081615829,
+"mel_f60",
+105,
+45,
+-30
+],
+"wreckerblue-lr": [
+0.7904109589041096,
+"redo_f60",
+120,
+0,
+5
+]
+}
+}

@@ -1,0 +1,574 @@
+[
+{
+"name": "default-splatbat",
+"prefab": "Assets/GameObject/TheSplatbat.prefab"
+},
+{
+"name": "pirateknife-melee",
+"prefab": "Assets/Resources/items/weapons/pirateknife-melee/PirateKnifeFPS.prefab"
+},
+{
+"name": "dundeeknife-melee",
+"prefab": "Assets/Resources/items/weapons/dundeeknife-melee/DundeeKnifeFPS.prefab"
+},
+{
+"name": "ramboknife-melee",
+"prefab": "Assets/Resources/items/weapons/ramboknife-melee/RamboKnifeFPS.prefab"
+},
+{
+"name": "sickle-melee",
+"prefab": "Assets/Resources/items/weapons/sickle-melee/Sickle.prefab"
+},
+{
+"name": "mythicedge-de-melee",
+"prefab": "Assets/Resources/items/weapons/mythicedge-de-melee/MythicEdge-DE.prefab"
+},
+{
+"name": "thesplatbatsnake",
+"prefab": "Assets/Resources/items/weapons/thesplatbatsnake/TheSplatbatSnake.prefab"
+},
+{
+"name": "zombieaxe-melee",
+"prefab": "Assets/Resources/items/weapons/zombieaxe-melee/ZombieAxe.prefab"
+},
+{
+"name": "hammer-melee",
+"prefab": "Assets/Resources/items/weapons/hammer-melee/Hammer.prefab"
+},
+{
+"name": "melee_baguette",
+"prefab": "Assets/Resources/items/weapons/melee_baguette/Melee_Baguette.prefab"
+},
+{
+"name": "melee_malaysian_kris",
+"prefab": "Assets/Resources/items/weapons/melee_malaysian_kris/Melee_Malaysian_Kris.prefab"
+},
+{
+"name": "default-machinegun",
+"prefab": "Assets/GameObject/MachineGun.prefab"
+},
+{
+"name": "shadowgun-mg",
+"prefab": "Assets/Resources/items/weapons/shadowgun-mg/ShadowGun.prefab"
+},
+{
+"name": "umg-mg",
+"prefab": "Assets/Resources/items/weapons/umg-mg/UMG.prefab"
+},
+{
+"name": "battlesnake-mg",
+"prefab": "Assets/Resources/items/weapons/battlesnake-mg/BattleSnake.prefab"
+},
+{
+"name": "battlesnake-de-mg",
+"prefab": "Assets/Resources/items/weapons/battlesnake-de-mg/BattleSnake-DE.prefab"
+},
+{
+"name": "sabertooth-mg",
+"prefab": "Assets/Resources/items/weapons/sabertooth-mg/Sabertooth.prefab"
+},
+{
+"name": "tec9-mg",
+"prefab": "Assets/Resources/items/weapons/tec9-mg/Tec9-MG.prefab"
+},
+{
+"name": "tec9-silver-mg",
+"prefab": "Assets/Resources/items/weapons/tec9-silver-mg/Tec9-Silver-MG.prefab"
+},
+{
+"name": "uzi-mg",
+"prefab": "Assets/Resources/items/weapons/uzi-mg/UZI_Base.prefab"
+},
+{
+"name": "uzi-camo-mg",
+"prefab": "Assets/Resources/items/weapons/uzi-camo-mg/UZI_Camo.prefab"
+},
+{
+"name": "uzi-gold-mg",
+"prefab": "Assets/Resources/items/weapons/uzi-gold-mg/UZI_Gold.prefab"
+},
+{
+"name": "uzi-tiger-mg",
+"prefab": "Assets/Resources/items/weapons/uzi-tiger-mg/UZI_Tiger.prefab"
+},
+{
+"name": "assaultrifle-brown-mg",
+"prefab": "Assets/Resources/items/weapons/assaultrifle-brown-mg/AssaultRifle_Brown.prefab"
+},
+{
+"name": "assaultrifle-mg",
+"prefab": "Assets/Resources/items/weapons/assaultrifle-mg/AssaultRifle_Blue.prefab"
+},
+{
+"name": "assaultrifle-camo-mg",
+"prefab": "Assets/Resources/items/weapons/assaultrifle-camo-mg/AssaultRifle_Camo.prefab"
+},
+{
+"name": "assaultrifle-pimp-mg",
+"prefab": "Assets/Resources/items/weapons/assaultrifle-pimp-mg/AssaultRifle_Pimp.prefab"
+},
+{
+"name": "m4-mg",
+"prefab": "Assets/Resources/items/weapons/m4-mg/M4_Standard.prefab"
+},
+{
+"name": "m4-silenced-mg",
+"prefab": "Assets/Resources/items/weapons/m4-silenced-mg/M4_Standard_S.prefab"
+},
+{
+"name": "m4-black-mg",
+"prefab": "Assets/Resources/items/weapons/m4-black-mg/M4_Black.prefab"
+},
+{
+"name": "m4-black-silenced-mg",
+"prefab": "Assets/Resources/items/weapons/m4-black-silenced-mg/M4_Black_S.prefab"
+},
+{
+"name": "m4-camo-mg",
+"prefab": "Assets/Resources/items/weapons/m4-camo-mg/M4_Camo.prefab"
+},
+{
+"name": "m4-camo-silenced-mg",
+"prefab": "Assets/Resources/items/weapons/m4-camo-silenced-mg/M4_Camo_S.prefab"
+},
+{
+"name": "m4-tiger-mg",
+"prefab": "Assets/Resources/items/weapons/m4-tiger-mg/M4_Tiger.prefab"
+},
+{
+"name": "m4-tiger-silenced-mg",
+"prefab": "Assets/Resources/items/weapons/m4-tiger-silenced-mg/M4_Tiger_S.prefab"
+},
+{
+"name": "m4silencedvalentine-mg",
+"prefab": "Assets/Resources/items/weapons/m4silencedvalentine-mg/M4Valentine.prefab"
+},
+{
+"name": "ak47-mg",
+"prefab": "Assets/Resources/items/weapons/ak47-mg/AK47.prefab"
+},
+{
+"name": "ak47-black-mg",
+"prefab": "Assets/Resources/items/weapons/ak47-black-mg/AK47_Black.prefab"
+},
+{
+"name": "ak47-camo-mg",
+"prefab": "Assets/Resources/items/weapons/ak47-camo-mg/AK47_Camo.prefab"
+},
+{
+"name": "ak47-tiger-mg",
+"prefab": "Assets/Resources/items/weapons/ak47-tiger-mg/AK47_Tiger.prefab"
+},
+{
+"name": "ak47-snake-mg",
+"prefab": "Assets/Resources/items/weapons/ak47-snake-mg/AK47-Snake.prefab"
+},
+{
+"name": "default-shotgun",
+"prefab": "Assets/GameObject/ShotGun.prefab"
+},
+{
+"name": "snotgun-sg",
+"prefab": "Assets/Resources/items/weapons/snotgun-sg/SnotGun.prefab"
+},
+{
+"name": "firewave-sg",
+"prefab": "Assets/Resources/items/weapons/firewave-sg/Firewave.prefab"
+},
+{
+"name": "thunderbuss-sg",
+"prefab": "Assets/Resources/items/weapons/thunderbuss-sg/ThunderbussBlue.prefab"
+},
+{
+"name": "thunderbuss-de-sg",
+"prefab": "Assets/Resources/items/weapons/thunderbuss-de-sg/Thunderbuss-DE.prefab"
+},
+{
+"name": "painhammer-sg",
+"prefab": "Assets/Resources/items/weapons/painhammer-sg/PainHammer.prefab"
+},
+{
+"name": "deathhammer-sg",
+"prefab": "Assets/Resources/items/weapons/deathhammer-sg/DeathHammer.prefab"
+},
+{
+"name": "oblivionhammer-sg",
+"prefab": "Assets/Resources/items/weapons/oblivionhammer-sg/OblivionHammer.prefab"
+},
+{
+"name": "vlad-sr",
+"prefab": "Assets/Resources/items/weapons/vlad-sr/Vlad.prefab"
+},
+{
+"name": "explosiveshotgun-silver-sg",
+"prefab": "Assets/Resources/items/weapons/explosiveshotgun-silver-sg/ExplosiveShotGun-Silver.prefab"
+},
+{
+"name": "explosiveshotgun-sg",
+"prefab": "Assets/Resources/items/weapons/explosiveshotgun-sg/ExplosiveShotGun.prefab"
+},
+{
+"name": "explosiveshotgun-gold-sg",
+"prefab": "Assets/Resources/items/weapons/explosiveshotgun-gold-sg/ExplosiveShotGun-Gold.prefab"
+},
+{
+"name": "jerichoblue-sg",
+"prefab": "Assets/Resources/items/weapons/jerichoblue-sg/JerichoBlue.prefab"
+},
+{
+"name": "jerichoyellow-sg",
+"prefab": "Assets/Resources/items/weapons/jerichoyellow-sg/JerichoYellow.prefab"
+},
+{
+"name": "sawedoffshotgun-sg",
+"prefab": "Assets/Resources/items/weapons/sawedoffshotgun-sg/SawedoffShotgun.prefab"
+},
+{
+"name": "shotgun_deathflower",
+"prefab": "Assets/Resources/items/weapons/shotgun_deathflower/ShotGun_DeathFlower.prefab"
+},
+{
+"name": "automaticshotgun-roughed-sg",
+"prefab": "Assets/Resources/items/weapons/automaticshotgun-roughed-sg/Automatic_Shotgun_Roughed.prefab"
+},
+{
+"name": "shotgun_spas",
+"prefab": "Assets/Resources/items/weapons/shotgun_spas/ShotGun_Spas.prefab"
+},
+{
+"name": "automaticshotgun-sg",
+"prefab": "Assets/Resources/items/weapons/automaticshotgun-sg/Automatic_Shotgun_Black.prefab"
+},
+{
+"name": "automaticshotgun-camo-sg",
+"prefab": "Assets/Resources/items/weapons/automaticshotgun-camo-sg/Automatic_Shotgun_Camo.prefab"
+},
+{
+"name": "automaticshotgun-pimp-sg",
+"prefab": "Assets/Resources/items/weapons/automaticshotgun-pimp-sg/Automatic_Shotgun_Pimp.prefab"
+},
+{
+"name": "automaticshotgun-snake-sg",
+"prefab": "Assets/Resources/items/weapons/automaticshotgun-snake-sg/AutomaticShotgunSnake.prefab"
+},
+{
+"name": "default-sniperrifle",
+"prefab": "Assets/GameObject/SniperRifle.prefab"
+},
+{
+"name": "deliverator-sr",
+"prefab": "Assets/Resources/items/weapons/deliverator-sr/Deliverator.prefab"
+},
+{
+"name": "ordinatorrifle-sr",
+"prefab": "Assets/Resources/items/weapons/ordinatorrifle-sr/OrdinatorRifle.prefab"
+},
+{
+"name": "snapshot-sr",
+"prefab": "Assets/Resources/items/weapons/snapshot-sr/Snapshot.prefab"
+},
+{
+"name": "nefariousneedler-sr",
+"prefab": "Assets/Resources/items/weapons/nefariousneedler-sr/NefariousNeedler.prefab"
+},
+{
+"name": "g3sg1-military-sr",
+"prefab": "Assets/Resources/items/weapons/g3sg1-military-sr/G3SG1-Military.prefab"
+},
+{
+"name": "g3sg1-black-sr",
+"prefab": "Assets/Resources/items/weapons/g3sg1-black-sr/G3SG1-Black.prefab"
+},
+{
+"name": "g3sg1-camo-sr",
+"prefab": "Assets/Resources/items/weapons/g3sg1-camo-sr/G3SG1-Camo.prefab"
+},
+{
+"name": "g3sg1-tiger-sr",
+"prefab": "Assets/Resources/items/weapons/g3sg1-tiger-sr/G3SG1-Tiger.prefab"
+},
+{
+"name": "snipermsr-sr",
+"prefab": "Assets/Resources/items/weapons/snipermsr-sr/SniperMSR.prefab"
+},
+{
+"name": "snipermsr-black-sr",
+"prefab": "Assets/Resources/items/weapons/snipermsr-black-sr/SniperMSR-Black.prefab"
+},
+{
+"name": "snipermsr-camo-sr",
+"prefab": "Assets/Resources/items/weapons/snipermsr-camo-sr/SniperMSR-Camo.prefab"
+},
+{
+"name": "snipermsr-tiger-sr",
+"prefab": "Assets/Resources/items/weapons/snipermsr-tiger-sr/SniperMSR-Tiger.prefab"
+},
+{
+"name": "particlelance-sr",
+"prefab": "Assets/Resources/items/weapons/particlelance-sr/ParticleLance.prefab"
+},
+{
+"name": "fusionlance-sr",
+"prefab": "Assets/Resources/items/weapons/fusionlance-sr/FusionLance.prefab"
+},
+{
+"name": "arcticlance-sr",
+"prefab": "Assets/Resources/items/weapons/arcticlance-sr/ArcticLance.prefab"
+},
+{
+"name": "particlelancesnake-sr",
+"prefab": "Assets/Resources/items/weapons/particlelancesnake-sr/ParticleLanceSnake.prefab"
+},
+{
+"name": "particlelance-de-sr",
+"prefab": "Assets/Resources/items/weapons/particlelance-de-sr/ParticleLance-DE.prefab"
+},
+{
+"name": "vanquisher-sr",
+"prefab": "Assets/Resources/items/weapons/vanquisher-sr/Vanquisher.prefab"
+},
+{
+"name": "vanquisher-newyearedition-sr",
+"prefab": "Assets/Resources/items/weapons/vanquisher-newyearedition-sr/Vanquisher_NewYearEdition.prefab"
+},
+{
+"name": "darkvanquisher-sr",
+"prefab": "Assets/Resources/items/weapons/darkvanquisher-sr/DarkVanquisher.prefab"
+},
+{
+"name": "vanquishervalentine-sr",
+"prefab": "Assets/Resources/items/weapons/vanquishervalentine-sr/VanquisherValentine.prefab"
+},
+{
+"name": "annihilatorblue-sr",
+"prefab": "Assets/Resources/items/weapons/annihilatorblue-sr/AnnihilatorBlue.prefab"
+},
+{
+"name": "annihilatoryellow-sr",
+"prefab": "Assets/Resources/items/weapons/annihilatoryellow-sr/AnnihilatorYellow.prefab"
+},
+{
+"name": "awp-roughed-sr",
+"prefab": "Assets/Resources/items/weapons/awp-roughed-sr/AWP_Roughed.prefab"
+},
+{
+"name": "awp-sr",
+"prefab": "Assets/Resources/items/weapons/awp-sr/AWP_Black.prefab"
+},
+{
+"name": "awp-camo-sr",
+"prefab": "Assets/Resources/items/weapons/awp-camo-sr/AWP_Camo.prefab"
+},
+{
+"name": "awp-pimp-sr",
+"prefab": "Assets/Resources/items/weapons/awp-pimp-sr/AWP_Pimp.prefab"
+},
+{
+"name": "awp-snake",
+"prefab": "Assets/Resources/items/weapons/awp-snake/AWP-Snake.prefab"
+},
+{
+"name": "default-cannon",
+"prefab": "Assets/GameObject/Cannon.prefab"
+},
+{
+"name": "paintzerfaust-cn",
+"prefab": "Assets/Resources/items/weapons/paintzerfaust-cn/Paintzerfaust.prefab"
+},
+{
+"name": "ultimacannon-cn",
+"prefab": "Assets/Resources/items/weapons/ultimacannon-cn/UltimaCannon.prefab"
+},
+{
+"name": "enigmacannon-cn",
+"prefab": "Assets/Resources/items/weapons/enigmacannon-cn/EnigmaCannon.prefab"
+},
+{
+"name": "enigmacannon-de-cn",
+"prefab": "Assets/Resources/items/weapons/enigmacannon-de-cn/EnigmaCannon-DE.prefab"
+},
+{
+"name": "forcecannon-cn",
+"prefab": "Assets/Resources/items/weapons/forcecannon-cn/ForceCannon.prefab"
+},
+{
+"name": "forcecannonplus-cn",
+"prefab": "Assets/Resources/items/weapons/forcecannonplus-cn/ForceCannonPlus.prefab"
+},
+{
+"name": "halocannon-cn",
+"prefab": "Assets/Resources/items/weapons/halocannon-cn/HaloCannon.prefab"
+},
+{
+"name": "halocannon-camo-cn",
+"prefab": "Assets/Resources/items/weapons/halocannon-camo-cn/HaloCannon_Camo.prefab"
+},
+{
+"name": "default-splattergun",
+"prefab": "Assets/GameObject/SplatterGun.prefab"
+},
+{
+"name": "arcticrifle-sp",
+"prefab": "Assets/Resources/items/weapons/arcticrifle-sp/ArcticRifle.prefab"
+},
+{
+"name": "magmarifle-sp",
+"prefab": "Assets/Resources/items/weapons/magmarifle-sp/MagmaRifle.prefab"
+},
+{
+"name": "magmarifle-newyearedition-sp",
+"prefab": "Assets/Resources/items/weapons/magmarifle-newyearedition-sp/MagmaRifle_NewYearEdition.prefab"
+},
+{
+"name": "splattergun_manowar",
+"prefab": "Assets/Resources/items/weapons/splattergun_manowar/SplatterGun_ManOWar.prefab"
+},
+{
+"name": "default-launcher",
+"prefab": "Assets/GameObject/Launcher.prefab"
+},
+{
+"name": "mortarexporter-lr",
+"prefab": "Assets/Resources/items/weapons/mortarexporter-lr/MortarExporter.prefab"
+},
+{
+"name": "launcher_acidgun",
+"prefab": "Assets/Resources/items/weapons/launcher_acidgun/Launcher_AcidGun.prefab"
+},
+{
+"name": "finalword-lr",
+"prefab": "Assets/Resources/items/weapons/finalword-lr/FinalWord.prefab"
+},
+{
+"name": "demolisher-lr",
+"prefab": "Assets/Resources/items/weapons/demolisher-lr/Demolisher.prefab"
+},
+{
+"name": "wreckerblue-lr",
+"prefab": "Assets/Resources/items/weapons/wreckerblue-lr/Wrecker.prefab"
+},
+{
+"name": "wreckeryellow-lr",
+"prefab": "Assets/Resources/items/weapons/wreckeryellow-lr/WreckerYellow.prefab"
+},
+{
+"name": "whiteflag-melee",
+"prefab": "Assets/Resources/items/weapons/whiteflag-melee/WhiteFlag.prefab"
+},
+{
+"name": "ilauncher-lr",
+"prefab": "Assets/Resources/items/weapons/ilauncher-lr/iLauncher.prefab"
+},
+{
+"name": "finalwordvalentines-lr",
+"prefab": "Assets/Resources/items/weapons/finalwordvalentines-lr/FinalWordValentine.prefab"
+},
+{
+"name": "enigmacannon-valentine2012-cn",
+"prefab": "Assets/Resources/items/weapons/enigmacannon-valentine2012-cn/EnigmaCannon_Valentine.prefab"
+},
+{
+"name": "umg-newyearedition-mg",
+"prefab": "Assets/Resources/items/weapons/umg-newyearedition-mg/UMG_NewYearEdition.prefab"
+},
+{
+"name": "usp-nosilencer-hg",
+"prefab": "Assets/Resources/items/weapons/usp-nosilencer-hg/USP_BaseNoSilencer.prefab"
+},
+{
+"name": "usp-black-nosilencer-hg",
+"prefab": "Assets/Resources/items/weapons/usp-black-nosilencer-hg/USP_BlackNoSilencer.prefab"
+},
+{
+"name": "usp-camo-nosilencer-hg",
+"prefab": "Assets/Resources/items/weapons/usp-camo-nosilencer-hg/USP_CamoNoSilencer.prefab"
+},
+{
+"name": "usp-pimp-nosilencer-hg",
+"prefab": "Assets/Resources/items/weapons/usp-pimp-nosilencer-hg/USP_PimpNoSilencer.prefab"
+},
+{
+"name": "godfather-hg",
+"prefab": "Assets/Resources/items/weapons/godfather-hg/GoldPistol.prefab"
+},
+{
+"name": "sawedoffshotgun-silver-sg",
+"prefab": "Assets/Resources/items/weapons/sawedoffshotgun-silver-sg/SawedoffShotgunSilver.prefab"
+},
+{
+"name": "beretta-hg",
+"prefab": "Assets/Resources/items/weapons/beretta-hg/Beretta.prefab"
+},
+{
+"name": "beretta-silver-hg",
+"prefab": "Assets/Resources/items/weapons/beretta-silver-hg/Beretta-Silver.prefab"
+},
+{
+"name": "jury-hg",
+"prefab": "Assets/Resources/items/weapons/jury-hg/Jury.prefab"
+},
+{
+"name": "halocannon-veteran-cn",
+"prefab": "Assets/Resources/items/weapons/halocannon-veteran-cn/HaloCannon_Veteran.prefab"
+},
+{
+"name": "spitefulskewer-hg",
+"prefab": "Assets/Resources/items/weapons/spitefulskewer-hg/SpitefulSkewer.prefab"
+},
+{
+"name": "explosiveshotgun-tiger-sg",
+"prefab": "Assets/Resources/items/weapons/explosiveshotgun-tiger-sg/ExplosiveShotGun-Tiger.prefab"
+},
+{
+"name": "usp-hg",
+"prefab": "Assets/Resources/items/weapons/usp-hg/USP_Base.prefab"
+},
+{
+"name": "usp-black-hg",
+"prefab": "Assets/Resources/items/weapons/usp-black-hg/USP_Black.prefab"
+},
+{
+"name": "usp-camo-hg",
+"prefab": "Assets/Resources/items/weapons/usp-camo-hg/USP_Camo.prefab"
+},
+{
+"name": "usp-pimp-hg",
+"prefab": "Assets/Resources/items/weapons/usp-pimp-hg/USP_Pimp.prefab"
+},
+{
+"name": "executioner-hg",
+"prefab": "Assets/Resources/items/weapons/executioner-hg/Executioner.prefab"
+},
+{
+"name": "judge-hg",
+"prefab": "Assets/Resources/items/weapons/judge-hg/Judge.prefab"
+},
+{
+"name": "missiletow-lr",
+"prefab": "Assets/Resources/items/weapons/missiletow-lr/MissileTOW.prefab"
+},
+{
+"name": "eradicatorblue-cn",
+"prefab": "Assets/Resources/items/weapons/eradicatorblue-cn/Eradicator.prefab"
+},
+{
+"name": "eradicatoryellow-cn",
+"prefab": "Assets/Resources/items/weapons/eradicatoryellow-cn/EradicatorYellow.prefab"
+},
+{
+"name": "biolanceblue-hg",
+"prefab": "Assets/Resources/items/weapons/biolanceblue-hg/BioLance.prefab"
+},
+{
+"name": "biolanceyellow-hg",
+"prefab": "Assets/Resources/items/weapons/biolanceyellow-hg/BioLanceYellow.prefab"
+},
+{
+"name": "default-handgun",
+"prefab": "Assets/GameObject/HandGun.prefab"
+},
+{
+"name": "uzi-pimp-mg",
+"prefab": "Assets/Resources/items/weapons/uzi-pimp-mg/UZI_Pimp.prefab"
+}
+]
