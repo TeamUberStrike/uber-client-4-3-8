@@ -25010,6 +25010,7 @@ GameObject:
   - component: {fileID: 95632457200066912}
   - component: {fileID: 114634108722742392}
   - component: {fileID: 111302127217294661}
+  - component: {fileID: 114946936116752871}
   m_Layer: 0
   m_Name: Launcher_AcidGun
   m_TagString: Untagged
@@ -25084,6 +25085,19 @@ Animation:
   m_PlayAutomatically: 1
   m_AnimatePhysics: 0
   m_CullingType: 0
+--- !u!114 &114946936116752871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1730242686860875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae101b3c9c9ebaa862aec573e3ec31f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _weaponAnimator: {fileID: 95632457200066912}
 --- !u!1 &1884547391421755
 GameObject:
   m_ObjectHideFlags: 0
