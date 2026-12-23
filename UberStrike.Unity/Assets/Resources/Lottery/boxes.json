@@ -18,10 +18,10 @@
       "CreditsAttributedWeight": 0,
       "MysteryBoxItems": [
         { "ItemId": 1013, "Name": "Snotgun", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1242, "Name": "Firewave", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
         { "ItemId": 1015, "Name": "Thunderbuss", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
+        { "ItemId": 1298, "Name": "Vlad", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
         { "ItemId": 1014, "Name": "Pain Hammer", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1298, "Name": "Vlad", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 }
+        { "ItemId": 1242, "Name": "Firewave", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 }
       ]
     },
     {
@@ -42,10 +42,10 @@
       "CreditsAttributedWeight": 0,
       "MysteryBoxItems": [
         { "ItemId": 1016, "Name": "Ordinator Rifle", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1239, "Name": "Nefarious Needler", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1018, "Name": "Vanquisher", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
         { "ItemId": 1300, "Name": "Snap Shot", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1017, "Name": "Deliverator", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 }
+        { "ItemId": 1239, "Name": "Nefarious Needler", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
+        { "ItemId": 1017, "Name": "Deliverator", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
+        { "ItemId": 1018, "Name": "Vanquisher", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 }
       ]
     },
     {
@@ -65,10 +65,10 @@
       "CreditsAttributed": 0,
       "CreditsAttributedWeight": 0,
       "MysteryBoxItems": [
-        { "ItemId": 1019, "Name": "Painzerfaust", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1145, "Name": "Enigma Cannon", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
         { "ItemId": 1299, "Name": "Ultima Cannon", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
+        { "ItemId": 1019, "Name": "Painzerfaust", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
         { "ItemId": 1020, "Name": "Force Cannon", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
+        { "ItemId": 1145, "Name": "Enigma Cannon", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
         { "ItemId": 1311, "Name": "The Lovewalking Gun", "Amount": 1, "Duration": "ThirtyDays", "ItemWeight": 10 }
       ]
     },
@@ -89,10 +89,10 @@
       "CreditsAttributed": 0,
       "CreditsAttributedWeight": 0,
       "MysteryBoxItems": [
-        { "ItemId": 1012, "Name": "Battlesnake", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1146, "Name": "UMG", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1011, "Name": "Shadow Gun", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
         { "ItemId": 1241, "Name": "Sabertooth", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
+        { "ItemId": 1012, "Name": "Battlesnake", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
+        { "ItemId": 1011, "Name": "Shadow Gun", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
+        { "ItemId": 1146, "Name": "UMG", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
         { "ItemId": 1359, "Name": "UZI", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 }
       ]
     },
@@ -108,14 +108,14 @@
       "ImageUrl": "Lottery/M4Special",
       "ExposeItemsToPlayers": true,
       "ItemsAttributed": 1,
-      "PointsAttributed": 0,
-      "PointsAttributedWeight": 0,
+      "PointsAttributed": 2000,
+      "PointsAttributedWeight": 99997,
       "CreditsAttributed": 0,
       "CreditsAttributedWeight": 0,
       "MysteryBoxItems": [
-        { "ItemId": 1509, "Name": "M4A1 Silenced Tiger", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1506, "Name": "M4A1 Silenced Camo", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1508, "Name": "M4A1 Silenced Black", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 }
+        { "ItemId": 1509, "Name": "M4A1 Silenced Tiger", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 },
+        { "ItemId": 1506, "Name": "M4A1 Silenced Camo", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 },
+        { "ItemId": 1508, "Name": "M4A1 Silenced Black", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 }
       ]
     },
     {
@@ -130,12 +130,12 @@
       "ImageUrl": "Lottery/Smiler",
       "ExposeItemsToPlayers": true,
       "ItemsAttributed": 1,
-      "PointsAttributed": 0,
-      "PointsAttributedWeight": 0,
+      "PointsAttributed": 2000,
+      "PointsAttributedWeight": 99999,
       "CreditsAttributed": 0,
       "CreditsAttributedWeight": 0,
       "MysteryBoxItems": [
-        { "ItemId": 1511, "Name": "The Smiler", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 }
+        { "ItemId": 1511, "Name": "The Smiler", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 }
       ]
     }
   ],
@@ -578,10 +578,10 @@
       "LuckyDrawSets": [
         {
           "Id": 28,
-          "SetWeight": 60,
+          "SetWeight": 66666,
           "ImageUrl": "Lottery/AwpBlack",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 0,
+          "PointsAttributed": 2000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1356, "Name": "AWP Black", "Amount": 1, "Duration": "SevenDays" }
@@ -589,10 +589,10 @@
         },
         {
           "Id": 29,
-          "SetWeight": 30,
+          "SetWeight": 33333,
           "ImageUrl": "Lottery/AwpCamo",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 0,
+          "PointsAttributed": 2000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1357, "Name": "AWP Camo", "Amount": 1, "Duration": "ThirtyDays" }
@@ -600,7 +600,7 @@
         },
         {
           "Id": 30,
-          "SetWeight": 10,
+          "SetWeight": 1,
           "ImageUrl": "Lottery/AwpTiger",
           "ExposeItemsToPlayers": true,
           "PointsAttributed": 0,
@@ -623,10 +623,10 @@
       "LuckyDrawSets": [
         {
           "Id": 31,
-          "SetWeight": 60,
+          "SetWeight": 66666,
           "ImageUrl": "Lottery/SpasBlack",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 0,
+          "PointsAttributed": 2000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1377, "Name": "SPAS-12 Black", "Amount": 1, "Duration": "SevenDays" }
@@ -634,10 +634,10 @@
         },
         {
           "Id": 32,
-          "SetWeight": 30,
+          "SetWeight": 33333,
           "ImageUrl": "Lottery/SpasCamo",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 0,
+          "PointsAttributed": 2000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1375, "Name": "SPAS-12 Camo", "Amount": 1, "Duration": "ThirtyDays" }
@@ -645,7 +645,7 @@
         },
         {
           "Id": 33,
-          "SetWeight": 10,
+          "SetWeight": 1,
           "ImageUrl": "Lottery/SpasTiger",
           "ExposeItemsToPlayers": true,
           "PointsAttributed": 0,
@@ -668,10 +668,10 @@
       "LuckyDrawSets": [
         {
           "Id": 34,
-          "SetWeight": 60,
+          "SetWeight": 66666,
           "ImageUrl": "Lottery/SigBlack",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 0,
+          "PointsAttributed": 2000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1373, "Name": "SIG 552 Black", "Amount": 1, "Duration": "SevenDays" }
@@ -679,10 +679,10 @@
         },
         {
           "Id": 35,
-          "SetWeight": 30,
+          "SetWeight": 33333,
           "ImageUrl": "Lottery/SigCamo",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 0,
+          "PointsAttributed": 2000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1371, "Name": "SIG 552 Camo", "Amount": 1, "Duration": "ThirtyDays" }
@@ -690,7 +690,7 @@
         },
         {
           "Id": 36,
-          "SetWeight": 10,
+          "SetWeight": 1,
           "ImageUrl": "Lottery/SigTiger",
           "ExposeItemsToPlayers": true,
           "PointsAttributed": 0,
