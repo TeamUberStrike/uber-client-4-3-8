@@ -12,6 +12,7 @@ public class MysteryBoxPopup : LotteryPopupDialog
     private LotteryItemGrid _lotteryItemGrid;
 
     private List<bool> _rewardHighlight;
+    private DynamicTexture _rewardImage;
 
     public MysteryBoxPopup(MysteryBoxShopItem mysteryBox)
     {
@@ -79,7 +80,7 @@ public class MysteryBoxPopup : LotteryPopupDialog
 
     public override LotteryWinningPopup ShowReward()
     {
-        return new MysteryBoxWinningPopup(mysteryBox.Image, mysteryBox, _rewardHighlight);
+        return new MysteryBoxWinningPopup(_rewardImage ?? mysteryBox.Image, mysteryBox, _rewardHighlight);
     }
 
     private void Play()
@@ -117,6 +118,7 @@ public class MysteryBoxPopup : LotteryPopupDialog
         }
 
         IsLotteryReturned = true;
+        _rewardImage = GetPointsImage(items);
 
         _rewardHighlight = new List<bool>(_lotteryItemGrid.Items.Count);
         for (int i = 0; i < _lotteryItemGrid.Items.Count; i++)
@@ -132,5 +134,17 @@ public class MysteryBoxPopup : LotteryPopupDialog
                 _rewardHighlight[index] = true;
             }
         }
+    }
+
+    /// <summary>
+    /// The box shows its rare prize. If only points were won, show those on the winning screen instead.
+    /// </summary>
+    /// <returns>null for the picture of the box</returns>
+    private static DynamicTexture GetPointsImage(List<MysteryBoxWonItemUnityView> items)
+    {
+        if (items.Count != 1 || items[0].ItemIdWon > 0 || items[0].PointWon <= 0) return null;
+
+        var picture = Resources.Load<Texture2D>("Lottery/Points" + items[0].PointWon);
+        return picture != null ? new DynamicTexture(picture) : null;
     }
 }
