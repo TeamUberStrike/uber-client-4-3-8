@@ -132,13 +132,13 @@ public abstract class LotteryPopupDialog : IPopupDialog
         IsLotteryFailed = true;
     }
 
-    protected static bool DrawPlayButton(Rect rect, ItemPrice price)
+    protected static bool DrawPlayButton(Rect rect, ItemPrice price, string freeText = "FREE SPIN")
     {
         Rect buttonRect = new Rect(rect.width * 0.5f - 70, rect.height - 47, 140, 30);
 
         return price.Price > 0 ?
             GUI.Button(buttonRect, price.PriceTag(false), BlueStonez.buttongold_large_price) :
-            GUI.Button(buttonRect, "FREE SPIN", BlueStonez.buttongold_large);
+            GUI.Button(buttonRect, freeText, BlueStonez.buttongold_large);
     }
 
     protected void DrawNaviArrows(Rect rect, LotteryShopItem item)

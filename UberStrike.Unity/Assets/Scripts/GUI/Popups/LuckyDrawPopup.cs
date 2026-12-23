@@ -86,7 +86,7 @@ public class LuckyDrawPopup : LotteryPopupDialog
             GUI.EndGroup();
         }
 
-        if (DrawPlayButton(rect, luckyDraw.Price))
+        if (DrawPlayButton(rect, luckyDraw.Price, ShowNavigationArrows ? "FREE SPIN" : "PLAY"))
         {
             Play();
         }

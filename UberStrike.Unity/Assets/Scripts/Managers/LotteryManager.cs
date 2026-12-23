@@ -16,6 +16,8 @@ public class LotteryManager : Singleton<LotteryManager>
     private LotteryPopupTask2 _task;
     private int _refreshId;
     private int _emptyLists;
+    private LuckyDrawShopItem _dailyPreview;
+    private bool _isDailyPreviewRequested;
 
     /// <summary>
     /// True while the boxes come from the client because the server has none (development builds only)
@@ -47,6 +49,8 @@ public class LotteryManager : Singleton<LotteryManager>
         _luckyDrawItems.Clear();
         IsPreview = false;
         _emptyLists = 0;
+        _dailyPreview = null;
+        _isDailyPreviewRequested = false;
         _refreshId++;
 
         GetAllLuckyDraws(_refreshId);
@@ -123,6 +127,36 @@ public class LotteryManager : Singleton<LotteryManager>
         return popup;
     }
 
+    /// <summary>
+    /// The free draw that opens after the login
+    /// </summary>
+    public void RunDailyLuckyDraw(LuckyDrawShopItem item)
+    {
+        var popup = RunLuckyDraw(item);
+        popup.ShowNavigationArrows = false;
+        popup.HelpText = string.IsNullOrEmpty(item.View.Description) ? "CLAIM YOUR DAILY LUCK" : item.View.Description;
+    }
+
+    /// <summary>
+    /// The login had no daily draw. Show the one of the preview, as soon as it is clear that there is a preview.
+    /// </summary>
+    public void RequestDailyPreview()
+    {
+        _isDailyPreviewRequested = true;
+        ShowDailyPreview();
+    }
+
+    private void ShowDailyPreview()
+    {
+        if (!_isDailyPreviewRequested || _dailyPreview == null) return;
+
+        _isDailyPreviewRequested = false;
+
+        //the player could already be somewhere else when the lists arrive late
+        if (MenuPageManager.IsCurrentPage(PageType.Home))
+            RunDailyLuckyDraw(_dailyPreview);
+    }
+
     public void RunMysteryBox(MysteryBoxShopItem item)
     {
         StartTask(new MysteryBoxPopup(item));
@@ -183,6 +217,10 @@ public class LotteryManager : Singleton<LotteryManager>
             LotteryPreview.Load(mysteryBoxes, luckyDraws);
             AddMysteryBoxes(mysteryBoxes);
             AddLuckyDraws(luckyDraws);
+
+            var daily = luckyDraws.Find(d => d.Category == BundleCategoryType.Login);
+            if (daily != null) _dailyPreview = daily.ToUnityItem();
+            ShowDailyPreview();
         }
     }
 
