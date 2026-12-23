@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using Cmune.Util;
 using Cmune.DataCenter.Common.Entities;
 
 public abstract class LotteryWinningPopup : IPopupDialog
@@ -89,11 +88,6 @@ public abstract class LotteryWinningPopup : IPopupDialog
                 PopupSystem.HideMessage(this);
                 LotteryAudioPlayer.Instance.Stop();
                 BackgroundMusicPlayer.Instance.Play();
-
-                CmuneEventHandler.Route(new SelectShopAreaEvent()
-                {
-                    ShopArea = ShopArea.Inventory,
-                });
             }
         }
         GUI.EndGroup();
