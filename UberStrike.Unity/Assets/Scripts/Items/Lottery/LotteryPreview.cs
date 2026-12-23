@@ -33,6 +33,8 @@ public static class LotteryPreview
         _boxes.Clear();
         foreach (var box in data.MysteryBoxes)
         {
+            if (!HasPrizes(box.Name, box.MysteryBoxItems)) continue;
+
             _boxes[box.Id] = box;
             mysteryBoxes.Add(new MysteryBoxUnityView()
             {
@@ -57,6 +59,8 @@ public static class LotteryPreview
 
         foreach (var draw in data.LuckyDraws)
         {
+            if (!draw.LuckyDrawSets.TrueForAll(s => HasPrizes(draw.Name, s.LuckyDrawSetItems))) continue;
+
             var sets = new List<LuckyDrawSetUnityView>();
             foreach (var set in draw.LuckyDrawSets)
             {
@@ -144,6 +148,22 @@ public static class LotteryPreview
             if (roll < 0) return i;
         }
         return weights.Count - 1;
+    }
+
+    /// <summary>
+    /// A prize can be newer than this client. Its box is left out then, as the prize could not be shown.
+    /// </summary>
+    private static bool HasPrizes(string name, List<Item> items)
+    {
+        foreach (var item in items)
+        {
+            if (ItemManager.Instance.GetItemInShop(item.ItemId) == null)
+            {
+                Debug.LogWarning("[Lottery] " + name + " is left out, item " + item.ItemId + " is not in this client");
+                return false;
+            }
+        }
+        return true;
     }
 
     private static List<BundleItemView> ToViews(List<Item> items)

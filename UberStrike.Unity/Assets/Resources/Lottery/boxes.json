@@ -522,6 +522,51 @@
       ]
     },
     {
+      "Id": 16,
+      "Name": "Sentai Samurai Silver",
+      "Description": "Play to win the Sentai Samurai Silver!",
+      "Price": 0,
+      "Currency": "Points",
+      "Category": "Pro",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/SentaiIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 46,
+          "SetWeight": 60,
+          "ImageUrl": "Lottery/Points500",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 47,
+          "SetWeight": 30,
+          "ImageUrl": "Lottery/Points1000",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 1000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 48,
+          "SetWeight": 10,
+          "ImageUrl": "Lottery/Sentai",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1570, "Name": "White Sentai Samurai Helmet", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1573, "Name": "White Sentai Samurai Harness", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1572, "Name": "White Sentai Samurai Greaves", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1571, "Name": "White Sentai Samurai Gloves", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1569, "Name": "White Sentai Samurai Boots", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
       "Id": 10,
       "Name": "AWP Special",
       "Description": "Win one of the special editions of The AWP!",
