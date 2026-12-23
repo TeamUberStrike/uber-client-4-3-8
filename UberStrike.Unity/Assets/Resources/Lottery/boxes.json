@@ -17,11 +17,11 @@
       "CreditsAttributed": 0,
       "CreditsAttributedWeight": 0,
       "MysteryBoxItems": [
-        { "ItemId": 1013, "Name": "Snotgun", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1015, "Name": "Thunderbuss", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1298, "Name": "Vlad", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1014, "Name": "Pain Hammer", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1242, "Name": "Firewave", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 }
+        { "ItemId": 1013, "Name": "Snotgun", "Amount": 1, "Duration": "OneDay", "ItemWeight": 42 },
+        { "ItemId": 1015, "Name": "Thunderbuss", "Amount": 1, "Duration": "OneDay", "ItemWeight": 42 },
+        { "ItemId": 1298, "Name": "Vlad", "Amount": 1, "Duration": "SevenDays", "ItemWeight": 10 },
+        { "ItemId": 1014, "Name": "Pain Hammer", "Amount": 1, "Duration": "ThirtyDays", "ItemWeight": 5 },
+        { "ItemId": 1242, "Name": "Firewave", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 }
       ]
     },
     {
@@ -41,11 +41,11 @@
       "CreditsAttributed": 0,
       "CreditsAttributedWeight": 0,
       "MysteryBoxItems": [
-        { "ItemId": 1016, "Name": "Ordinator Rifle", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1300, "Name": "Snap Shot", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1239, "Name": "Nefarious Needler", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1017, "Name": "Deliverator", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1018, "Name": "Vanquisher", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 }
+        { "ItemId": 1016, "Name": "Ordinator Rifle", "Amount": 1, "Duration": "OneDay", "ItemWeight": 42 },
+        { "ItemId": 1300, "Name": "Snap Shot", "Amount": 1, "Duration": "OneDay", "ItemWeight": 42 },
+        { "ItemId": 1239, "Name": "Nefarious Needler", "Amount": 1, "Duration": "SevenDays", "ItemWeight": 10 },
+        { "ItemId": 1017, "Name": "Deliverator", "Amount": 1, "Duration": "ThirtyDays", "ItemWeight": 5 },
+        { "ItemId": 1018, "Name": "Vanquisher", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 }
       ]
     },
     {
@@ -65,11 +65,11 @@
       "CreditsAttributed": 0,
       "CreditsAttributedWeight": 0,
       "MysteryBoxItems": [
-        { "ItemId": 1299, "Name": "Ultima Cannon", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1019, "Name": "Painzerfaust", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1020, "Name": "Force Cannon", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1145, "Name": "Enigma Cannon", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1311, "Name": "The Lovewalking Gun", "Amount": 1, "Duration": "ThirtyDays", "ItemWeight": 10 }
+        { "ItemId": 1299, "Name": "Ultima Cannon", "Amount": 1, "Duration": "OneDay", "ItemWeight": 42 },
+        { "ItemId": 1019, "Name": "Painzerfaust", "Amount": 1, "Duration": "OneDay", "ItemWeight": 42 },
+        { "ItemId": 1020, "Name": "Force Cannon", "Amount": 1, "Duration": "SevenDays", "ItemWeight": 10 },
+        { "ItemId": 1145, "Name": "Enigma Cannon", "Amount": 1, "Duration": "ThirtyDays", "ItemWeight": 5 },
+        { "ItemId": 1311, "Name": "The Lovewalking Gun", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 }
       ]
     },
     {
@@ -89,11 +89,11 @@
       "CreditsAttributed": 0,
       "CreditsAttributedWeight": 0,
       "MysteryBoxItems": [
-        { "ItemId": 1241, "Name": "Sabertooth", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1012, "Name": "Battlesnake", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1011, "Name": "Shadow Gun", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1146, "Name": "UMG", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 },
-        { "ItemId": 1359, "Name": "UZI", "Amount": 1, "Duration": "Permanent", "ItemWeight": 10 }
+        { "ItemId": 1241, "Name": "Sabertooth", "Amount": 1, "Duration": "OneDay", "ItemWeight": 42 },
+        { "ItemId": 1012, "Name": "Battlesnake", "Amount": 1, "Duration": "OneDay", "ItemWeight": 42 },
+        { "ItemId": 1011, "Name": "Shadow Gun", "Amount": 1, "Duration": "SevenDays", "ItemWeight": 10 },
+        { "ItemId": 1146, "Name": "UMG", "Amount": 1, "Duration": "ThirtyDays", "ItemWeight": 5 },
+        { "ItemId": 1359, "Name": "UZI", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 }
       ]
     },
     {
