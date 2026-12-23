@@ -12,6 +12,8 @@ public static class LotteryPreview
 {
     private const string ResourceName = "Lottery/boxes";
 
+    private static readonly TimeSpan DailyInterval = TimeSpan.FromHours(24);
+
     private static readonly Dictionary<int, Box> _boxes = new Dictionary<int, Box>();
 
     public static bool IsAllowed
@@ -90,6 +92,30 @@ public static class LotteryPreview
                 LuckyDrawSets = sets,
             });
         }
+    }
+
+    /// <summary>
+    /// The daily draw is back 24 hours after the last spin of this account. Only for the preview: the
+    /// real limit is on the server, which sends the daily draw with the login when it is available.
+    /// </summary>
+    public static bool IsDailyAvailable(int cmid, DateTime now)
+    {
+        long ticks;
+        if (!long.TryParse(PlayerPrefs.GetString(DailyKey(cmid), string.Empty), out ticks)) return true;
+
+        var passed = TimeSpan.FromTicks(now.Ticks - ticks);
+        return passed >= DailyInterval || passed < TimeSpan.Zero;
+    }
+
+    public static void SetDailySpin(int cmid, DateTime now)
+    {
+        PlayerPrefs.SetString(DailyKey(cmid), now.Ticks.ToString());
+        PlayerPrefs.Save();
+    }
+
+    private static string DailyKey(int cmid)
+    {
+        return "LotteryPreview_DailySpin_" + cmid;
     }
 
     /// <returns>the id of the set that was won, like the server</returns>

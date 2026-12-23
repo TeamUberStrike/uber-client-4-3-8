@@ -60,7 +60,10 @@ public class LotteryManager : Singleton<LotteryManager>
     public void RollLuckyDraw(LuckyDrawShopItem item, Action<int> onResult, Action<Exception> onError)
     {
         if (IsPreview)
+        {
+            if (item == _dailyPreview) LotteryPreview.SetDailySpin(PlayerDataManager.CmidSecure, ApplicationDataManager.ServerDateTime);
             onResult(LotteryPreview.Roll(item.View));
+        }
         else
             UberStrike.WebService.Unity.ShopWebServiceClient.RollLuckyDraw(PlayerDataManager.CmidSecure, item.View.Id, ApplicationDataManager.Channel, onResult, onError);
     }
@@ -153,7 +156,7 @@ public class LotteryManager : Singleton<LotteryManager>
         _isDailyPreviewRequested = false;
 
         //the player could already be somewhere else when the lists arrive late
-        if (MenuPageManager.IsCurrentPage(PageType.Home))
+        if (MenuPageManager.IsCurrentPage(PageType.Home) && LotteryPreview.IsDailyAvailable(PlayerDataManager.CmidSecure, ApplicationDataManager.ServerDateTime))
             RunDailyLuckyDraw(_dailyPreview);
     }
 
