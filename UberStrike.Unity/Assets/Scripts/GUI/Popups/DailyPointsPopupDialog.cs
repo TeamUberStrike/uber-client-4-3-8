@@ -35,7 +35,7 @@ class DailyPointsPopupDialog : BaseEventPopup
 
         //image
         int size = 208;
-        GUI.DrawTexture(new Rect((rect.width - size) / 2, rect.height - size - 25, size, size), UberstrikeTextures.Points48x48);
+        GUI.DrawTexture(new Rect((rect.width - size) / 2, rect.height - size - 25, size, size), PointsIcon.Get(_points.Current));
 
         //front line 
         GUI.color = ColorScheme.HudTeamBlue;
