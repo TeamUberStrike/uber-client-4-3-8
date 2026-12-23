@@ -14,6 +14,13 @@ public class LotteryManager : Singleton<LotteryManager>
     private List<LuckyDrawShopItem> _luckyDrawItems;
 
     private LotteryPopupTask2 _task;
+    private int _refreshId;
+    private int _emptyLists;
+
+    /// <summary>
+    /// True while the boxes come from the client because the server has none (development builds only)
+    /// </summary>
+    public bool IsPreview { get; private set; }
 
     private LotteryManager()
     {
@@ -35,8 +42,31 @@ public class LotteryManager : Singleton<LotteryManager>
 
     public void RefreshLotteryItems()
     {
-        GetAllLuckyDraws();
-        GetAllMysteryBoxes();
+        // This runs on every login, so start from an empty list and ignore answers to an older request
+        _lotteryItems.Clear();
+        _luckyDrawItems.Clear();
+        IsPreview = false;
+        _emptyLists = 0;
+        _refreshId++;
+
+        GetAllLuckyDraws(_refreshId);
+        GetAllMysteryBoxes(_refreshId);
+    }
+
+    public void RollLuckyDraw(LuckyDrawShopItem item, Action<int> onResult, Action<Exception> onError)
+    {
+        if (IsPreview)
+            onResult(LotteryPreview.Roll(item.View));
+        else
+            UberStrike.WebService.Unity.ShopWebServiceClient.RollLuckyDraw(PlayerDataManager.CmidSecure, item.View.Id, ApplicationDataManager.Channel, onResult, onError);
+    }
+
+    public void RollMysteryBox(MysteryBoxShopItem item, Action<List<MysteryBoxWonItemUnityView>> onResult, Action<Exception> onError)
+    {
+        if (IsPreview)
+            onResult(LotteryPreview.Roll(item.View));
+        else
+            UberStrike.WebService.Unity.ShopWebServiceClient.RollMysteryBox(PlayerDataManager.CmidSecure, item.View.Id, ApplicationDataManager.Channel, onResult, onError);
     }
 
     public bool TryGetBundle(BundleCategoryType bundle, out List<LotteryShopItem> items)
@@ -105,23 +135,66 @@ public class LotteryManager : Singleton<LotteryManager>
         PopupSystem.Show(dialog);
     }
 
-    private void GetAllMysteryBoxes()
+    private void AddItem(LotteryShopItem item)
+    {
+        List<LotteryShopItem> items;
+        if (!_lotteryItems.TryGetValue(item.Category, out items))
+        {
+            items = new List<LotteryShopItem>();
+            _lotteryItems[item.Category] = items;
+        }
+
+        items.Add(item);
+    }
+
+    private void AddMysteryBoxes(List<MysteryBoxUnityView> list)
+    {
+        foreach (var mysteryBox in list)
+        {
+            if (mysteryBox.IsAvailableInShop)
+                AddItem(mysteryBox.ToUnityItem());
+        }
+    }
+
+    private void AddLuckyDraws(List<LuckyDrawUnityView> list)
+    {
+        foreach (var luckyDraw in list)
+        {
+            if (!luckyDraw.IsAvailableInShop) continue;
+
+            var unityItem = luckyDraw.ToUnityItem();
+            AddItem(unityItem);
+            _luckyDrawItems.Add(unityItem);
+        }
+    }
+
+    private void OnListReceived(int count)
+    {
+        if (count == 0) _emptyLists++;
+
+        // Both lists came back empty: the server has no boxes yet
+        if (_emptyLists == 2 && LotteryPreview.IsAllowed)
+        {
+            Debug.Log("[Lottery] The server has no boxes, showing the preview");
+            IsPreview = true;
+
+            var mysteryBoxes = new List<MysteryBoxUnityView>();
+            var luckyDraws = new List<LuckyDrawUnityView>();
+            LotteryPreview.Load(mysteryBoxes, luckyDraws);
+            AddMysteryBoxes(mysteryBoxes);
+            AddLuckyDraws(luckyDraws);
+        }
+    }
+
+    private void GetAllMysteryBoxes(int refreshId)
     {
         UberStrike.WebService.Unity.ShopWebServiceClient.GetAllMysteryBoxs(
             (list) =>
             {
-                foreach (var mysteryBox in list)
-                {
-                    List<LotteryShopItem> boxes;
-                    if (!_lotteryItems.TryGetValue(mysteryBox.Category, out boxes))
-                    {
-                        boxes = new List<LotteryShopItem>();
-                        _lotteryItems[mysteryBox.Category] = boxes;
-                    }
+                if (refreshId != _refreshId) return;
 
-                    var unityItem = mysteryBox.ToUnityItem();
-                    boxes.Add(unityItem);
-                }
+                AddMysteryBoxes(list);
+                OnListReceived(list.Count);
             },
             (ex) =>
             {
@@ -129,28 +202,19 @@ public class LotteryManager : Singleton<LotteryManager>
             });
     }
 
-    private void GetAllLuckyDraws()
+    private void GetAllLuckyDraws(int refreshId)
     {
         UberStrike.WebService.Unity.ShopWebServiceClient.GetAllLuckyDraws(
             (list) =>
             {
-                foreach (var luckyDraw in list)
-                {
-                    List<LotteryShopItem> boxes;
-                    if (!_lotteryItems.TryGetValue(luckyDraw.Category, out boxes))
-                    {
-                        boxes = new List<LotteryShopItem>();
-                        _lotteryItems[luckyDraw.Category] = boxes;
-                    }
+                if (refreshId != _refreshId) return;
 
-                    var unityItem = luckyDraw.ToUnityItem();
-                    boxes.Add(unityItem);
-                    _luckyDrawItems.Add(unityItem);
-                }
+                AddLuckyDraws(list);
+                OnListReceived(list.Count);
             },
             (ex) =>
             {
-                Debug.LogError("MysteryBoxManager failed with: " + ex.Message);
+                Debug.LogError("GetAllLuckyDraws failed with: " + ex.Message);
             });
     }
 }

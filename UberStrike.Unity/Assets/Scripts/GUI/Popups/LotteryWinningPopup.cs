@@ -24,6 +24,9 @@ public abstract class LotteryWinningPopup : IPopupDialog
     public LotteryWinningPopup(DynamicTexture image, LotteryShopItem shopItem)
     {
         Title = LocalizedStrings.Congratulations.ToUpper();
+        Text = LotteryManager.Instance.IsPreview ?
+            "Preview: nothing is added to your inventory" :
+            "You find your winnings in the inventory!";
 
         _bkImage = image;
         _shopItem = shopItem;

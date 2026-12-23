@@ -63,7 +63,7 @@ public class MysteryBoxPopup : LotteryPopupDialog
         }
         GUI.EndGroup();
 
-        if (GUI.Button(new Rect(rect.width * 0.5f - 70, rect.height - 47, 140, 30), mysteryBox.Price.PriceTag(false), BlueStonez.buttongold_large_price))
+        if (DrawPlayButton(rect, mysteryBox.Price))
         {
             Play();
         }
@@ -103,21 +103,19 @@ public class MysteryBoxPopup : LotteryPopupDialog
 
     private void RollMysteryBox()
     {
-        if (_onLotteryRolled != null)
-        {
-            _onLotteryRolled();
-        }
+        StartRoll();
 
-        UberStrike.WebService.Unity.ShopWebServiceClient.RollMysteryBox(PlayerDataManager.CmidSecure, mysteryBox.View.Id, ApplicationDataManager.Channel,
-            OnMysteryBoxReturned,
-            (ex) =>
-            {
-                Debug.LogError("ERROR IN StartPlaying: " + ex.Message);
-            });
+        LotteryManager.Instance.RollMysteryBox(mysteryBox, OnMysteryBoxReturned, (ex) => FailRoll(ex.Message));
     }
 
     private void OnMysteryBoxReturned(List<MysteryBoxWonItemUnityView> items)
     {
+        if (items == null || items.Count == 0)
+        {
+            FailRoll("mystery box " + mysteryBox.Id + " returned no prize");
+            return;
+        }
+
         IsLotteryReturned = true;
 
         _rewardHighlight = new List<bool>(_lotteryItemGrid.Items.Count);

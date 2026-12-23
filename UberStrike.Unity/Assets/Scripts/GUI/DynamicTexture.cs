@@ -19,6 +19,15 @@ public class DynamicTexture
 
     public DynamicTexture(string url, bool loadNow = false)
     {
+        // A name without a host is a picture that ships with the client, in a Resources folder
+        if (!string.IsNullOrEmpty(url) && !url.Contains("://"))
+        {
+            _texture = Resources.Load<Texture2D>(url);
+            _state = _texture != null ? State.Success : State.Failed;
+            _alpha = 1;
+            return;
+        }
+
         _url = url;
         _texture = new Texture2D(1, 1);
 
