@@ -7,7 +7,7 @@ public class LotteryShopGUI
 {
     private int scrollHeight = 0;
     private Vector2 scroll = Vector2.zero;
-    private Dictionary<int, float> _alpha = new Dictionary<int, float>();
+    private Dictionary<LotteryShopItem, float> _alpha = new Dictionary<LotteryShopItem, float>();
 
     public void Draw(Rect position)
     {
@@ -15,6 +15,12 @@ public class LotteryShopGUI
         scroll = GUITools.BeginScrollView(position, scroll, new Rect(0, 0, position.width - 17, contentHeight), false, true);
         {
             int yOffset = 4;
+            if (LotteryManager.Instance.IsPreview)
+            {
+                GUI.Label(new Rect(4, yOffset, position.width - 20, 20), "Preview: the server has no boxes yet, prizes are not saved", BlueStonez.label_interparkbold_11pt_left);
+                yOffset += 22;
+            }
+
             foreach (BundleCategoryType bundle in Enum.GetValues(typeof(BundleCategoryType)))
             {
                 if (bundle == BundleCategoryType.None) continue;
@@ -50,12 +56,12 @@ public class LotteryShopGUI
     private void DrawLotterySlot(Rect position, LotteryShopItem item)
     {
         bool selected = position.Contains(Event.current.mousePosition);
-        if (!_alpha.ContainsKey(item.Id)) _alpha[item.Id] = 0;
-        _alpha[item.Id] = Mathf.Lerp(_alpha[item.Id], selected ? 1 : 0, Time.deltaTime * (selected ? 3 : 10));
+        if (!_alpha.ContainsKey(item)) _alpha[item] = 0;
+        _alpha[item] = Mathf.Lerp(_alpha[item], selected ? 1 : 0, Time.deltaTime * (selected ? 3 : 10));
 
         GUI.BeginGroup(position);
         {
-            GUI.color = new Color(1, 1, 1, _alpha[item.Id]);
+            GUI.color = new Color(1, 1, 1, _alpha[item]);
             if (GUI.Button(new Rect(2, 2, position.width - 4, 79), GUIContent.none, BlueStonez.gray_background))
             {
                 UseLotteryItem(item);
@@ -66,7 +72,7 @@ public class LotteryShopGUI
             GUI.Label(new Rect(81, 0, position.width - 80, 44), item.Name, BlueStonez.label_interparkbold_13pt_left);
 
             // Buy button
-            if (GUI.Button(new Rect(81, 51, position.width - 110, 20), item.Price.PriceTag(false, item.Description), BlueStonez.buttongold_medium))
+            if (GUI.Button(new Rect(81, 51, position.width - 110, 20), item.Price.Price > 0 ? item.Price.PriceTag(false, item.Description) : new GUIContent("FREE", item.Description), BlueStonez.buttongold_medium))
             {
                 UseLotteryItem(item);
             }

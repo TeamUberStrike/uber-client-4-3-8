@@ -61,7 +61,7 @@ public class LuckyDrawPopup : LotteryPopupDialog
         GUITools.OutlineLabel(new Rect(0, 10, rect.width, 30), Title, BlueStonez.label_interparkbold_18pt, 1, Color.white, ColorScheme.GuiTeamBlue.SetAlpha(0.5f));
 
         //text
-        GUI.Label(new Rect(30, 35, rect.width - 60, 40), Text, BlueStonez.label_interparkbold_16pt);
+        GUI.Label(new Rect(30, 35, rect.width - 60, 40), ShowNavigationArrows ? Text : HelpText, BlueStonez.label_interparkbold_16pt);
 
         int i = 0;
         int width = ItemPackGuiUtil.Columns * 48;
@@ -86,19 +86,9 @@ public class LuckyDrawPopup : LotteryPopupDialog
             GUI.EndGroup();
         }
 
-        if (luckyDraw.Price.Price > 0)
+        if (DrawPlayButton(rect, luckyDraw.Price, ShowNavigationArrows ? "FREE SPIN" : "PLAY"))
         {
-            if (GUI.Button(new Rect(rect.width * 0.5f - 70, rect.height - 47, 140, 30), luckyDraw.Price.PriceTag(false), BlueStonez.buttongold_large_price))
-            {
-                Play();
-            }
-        }
-        else
-        {
-            if (GUI.Button(new Rect(rect.width * 0.5f - 70, rect.height - 47, 140, 30), "PLAY", BlueStonez.buttongold_large))
-            {
-                Play();
-            }
+            Play();
         }
 
         if (ShowNavigationArrows)
@@ -141,21 +131,19 @@ public class LuckyDrawPopup : LotteryPopupDialog
 
     private void RollLuckyDraw()
     {
-        if (_onLotteryRolled != null)
-        {
-            _onLotteryRolled();
-        }
+        StartRoll();
 
-        UberStrike.WebService.Unity.ShopWebServiceClient.RollLuckyDraw(PlayerDataManager.CmidSecure, luckyDraw.View.Id, ApplicationDataManager.Channel,
-            OnLuckyDrawReturn,
-            (ex) =>
-            {
-                Debug.LogError("ERROR IN StartPlaying: " + ex.Message);
-            });
+        LotteryManager.Instance.RollLuckyDraw(luckyDraw, OnLuckyDrawReturn, (ex) => FailRoll(ex.Message));
     }
 
     private void OnLuckyDrawReturn(int result)
     {
+        if (!luckyDraw.Sets.Exists(s => s.Id == result))
+        {
+            FailRoll("lucky draw " + luckyDraw.Id + " has no set " + result);
+            return;
+        }
+
         _luckyDrawResult = result;
         IsLotteryReturned = true;
     }

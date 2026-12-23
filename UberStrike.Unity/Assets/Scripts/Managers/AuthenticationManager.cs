@@ -348,15 +348,17 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
             //lucky draw is only available 1x per day
             if (loginResult.LuckyDraw != null)
             {
-                var popup = LotteryManager.Instance.RunLuckyDraw(loginResult.LuckyDraw.ToUnityItem());
-                popup.ShowNavigationArrows = false;
-                popup.HelpText = "CLAIM YOUR DAILY LUCK";
+                LotteryManager.Instance.RunDailyLuckyDraw(loginResult.LuckyDraw.ToUnityItem());
 
                 //show facebook popup right after (1x day)
                 if (ApplicationDataManager.Channel == ChannelType.WebFacebook)
                 {
                     EventPopupManager.Instance.AddEventPopup(new FacebookInvitePopupDialog());
                 }
+            }
+            else
+            {
+                LotteryManager.Instance.RequestDailyPreview();
             }
         }
     }

@@ -13,7 +13,6 @@ public class MysteryBoxWinningPopup : LotteryWinningPopup
         _grid.HighlightState = highlight;
         _grid.SetTooltip(_tooltip);
 
-        Text = "You find your winnings in the inventory!";
     }
 
     protected override void DrawItemGrid(Rect rect, bool showItems)

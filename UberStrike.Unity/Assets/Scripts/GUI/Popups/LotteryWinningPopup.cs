@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using Cmune.Util;
 using Cmune.DataCenter.Common.Entities;
 
 public abstract class LotteryWinningPopup : IPopupDialog
@@ -24,6 +23,9 @@ public abstract class LotteryWinningPopup : IPopupDialog
     public LotteryWinningPopup(DynamicTexture image, LotteryShopItem shopItem)
     {
         Title = LocalizedStrings.Congratulations.ToUpper();
+        Text = LotteryManager.Instance.IsPreview ?
+            "Preview: nothing is added to your inventory" :
+            "You find your winnings in the inventory!";
 
         _bkImage = image;
         _shopItem = shopItem;
@@ -86,11 +88,6 @@ public abstract class LotteryWinningPopup : IPopupDialog
                 PopupSystem.HideMessage(this);
                 LotteryAudioPlayer.Instance.Stop();
                 BackgroundMusicPlayer.Instance.Play();
-
-                CmuneEventHandler.Route(new SelectShopAreaEvent()
-                {
-                    ShopArea = ShopArea.Inventory,
-                });
             }
         }
         GUI.EndGroup();

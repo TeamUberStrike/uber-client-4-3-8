@@ -40,7 +40,7 @@ public class LotteryItem
                 Credits = price;
                 break;
             case UberStrikeCurrencyType.Points:
-                Icon = UberstrikeTextures.Points48x48;
+                Icon = PointsIcon.Get(price);
                 UnityItem = new PointsUnityItem(price);
                 Credits = 0;
                 Points = price;

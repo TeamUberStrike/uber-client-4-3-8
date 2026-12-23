@@ -4,8 +4,11 @@ using UnityEngine;
 
 public class PointsUnityItem : IUnityItem
 {
+    private readonly int _points;
+
     public PointsUnityItem(int points)
     {
+        _points = points;
         Name = points.ToString("N0") + " Points";
         ItemView = new DummyItemView()
         {
@@ -13,7 +16,7 @@ public class PointsUnityItem : IUnityItem
         };
     }
 
-    public Texture2D Icon { get { return UberstrikeTextures.Points48x48; } set { } }
+    public Texture2D Icon { get { return PointsIcon.Get(_points); } set { } }
     public int ItemId { get; set; }
     public string Name { get; private set; }
 
