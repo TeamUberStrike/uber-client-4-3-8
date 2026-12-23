@@ -583,7 +583,7 @@ public class WeaponController : Singleton<WeaponController>, IWeaponController
 
     public bool IsEnabled
     {
-        get { return _isWeaponControlEnabled && InputManager.Instance.IsInputEnabled; }
+        get { return _isWeaponControlEnabled && InputManager.Instance.IsInputEnabled && !FullHouse.Holding; }
         set { _isWeaponControlEnabled = value; }
     }
 

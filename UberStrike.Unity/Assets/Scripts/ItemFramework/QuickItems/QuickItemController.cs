@@ -10,7 +10,7 @@ public class QuickItemController : Singleton<QuickItemController>
 
     public bool IsEnabled
     {
-        get { return _isEnabled && !GameState.CurrentGame.IsWaitingForPlayers; }
+        get { return _isEnabled && !GameState.CurrentGame.IsWaitingForPlayers && !FullHouse.Holding; }
         set 
         {
             _isEnabled = value; 
