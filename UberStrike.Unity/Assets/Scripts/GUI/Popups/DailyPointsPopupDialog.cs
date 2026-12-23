@@ -34,7 +34,7 @@ class DailyPointsPopupDialog : BaseEventPopup
         GUITools.OutlineLabel(new Rect(0, 10, rect.width, 50), "Daily Reward", BlueStonez.label_interparkbold_32pt, 1, Color.white, ColorScheme.GuiTeamBlue);
 
         //image
-        int size = 230;
+        int size = 208;
         GUI.DrawTexture(new Rect((rect.width - size) / 2, rect.height - size - 25, size, size), UberstrikeTextures.Points48x48);
 
         //front line 
