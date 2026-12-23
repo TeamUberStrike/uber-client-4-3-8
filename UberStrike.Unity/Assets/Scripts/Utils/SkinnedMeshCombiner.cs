@@ -33,6 +33,7 @@ public class SkinnedMeshCombiner
         GameObject returnGameObject = (GameObject)GameObject.Instantiate(baseAvatar);
 
         SuperCombineCreate(returnGameObject, smrList);
+        AttachEffects(returnGameObject, gearHead, gearFace, gearGloves, gearUpperBody, gearLowerBody, gearBoots);
 
         // Disable receive shadows for the avatar
         returnGameObject.GetComponent<SkinnedMeshRenderer>().receiveShadows = false;
@@ -41,6 +42,40 @@ public class SkinnedMeshCombiner
             GameObject.Destroy(tmp[i]);
 
         return returnGameObject;
+    }
+
+    /// <summary>
+    /// Only the skinned meshes of the gear are combined, so copy its particle effects to the same bones of the avatar.
+    /// </summary>
+    private static void AttachEffects(GameObject avatar, params GameObject[] gear)
+    {
+        Dictionary<string, Transform> bones = new Dictionary<string, Transform>();
+        foreach (Transform t in avatar.GetComponentsInChildren<Transform>(true))
+        {
+            if (System.Enum.IsDefined(typeof(BoneIndex), t.name) && !bones.ContainsKey(t.name))
+                bones.Add(t.name, t);
+        }
+
+        HashSet<Transform> effects = new HashSet<Transform>();
+        foreach (GameObject item in gear)
+        {
+            if (!item) continue;
+
+            foreach (ParticleSystem particles in item.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                // the whole effect is what hangs directly on the bone
+                Transform effect = particles.transform;
+                while (effect.parent != null && !bones.ContainsKey(effect.parent.name))
+                    effect = effect.parent;
+
+                if (effect.parent != null && effects.Add(effect))
+                {
+                    GameObject copy = (GameObject)GameObject.Instantiate(effect.gameObject, bones[effect.parent.name], false);
+                    LayerUtil.SetLayerRecursively(copy.transform, (UberstrikeLayer)avatar.layer);
+                    copy.AddComponent<GearEffect>();
+                }
+            }
+        }
     }
 
     private static GameObject SuperCombineCreate(GameObject sourceGameObject, List<SkinnedMeshRenderer> otherGear)
@@ -169,6 +204,10 @@ public class SkinnedMeshCombiner
         smrList.AddRange(prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true));
 
         SuperCombineUpdate(instance, smrList);
+
+        foreach (GearEffect effect in instance.GetComponentsInChildren<GearEffect>(true))
+            GameObject.Destroy(effect.gameObject);
+        AttachEffects(instance, gearHead, gearFace, gearGloves, gearUpperBody, gearLowerBody, gearBoots);
 
         // Disable receive shadows for the avatar
         instance.GetComponent<SkinnedMeshRenderer>().receiveShadows = false;
