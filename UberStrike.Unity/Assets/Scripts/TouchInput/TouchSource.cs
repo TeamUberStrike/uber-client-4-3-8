@@ -93,7 +93,8 @@ public static class TouchSource
                 continue;
 
             int idx = MatchRawId(raw.fingerId);
-            if (idx >= 0 && (_fingers[idx].Pos - raw.position).sqrMagnitude >= MatchDistSqr)
+            // Only for a Began: a fast swipe also moves this far in one frame, but arrives as Moved.
+            if (idx >= 0 && raw.phase == TouchPhase.Began && (_fingers[idx].Pos - raw.position).sqrMagnitude >= MatchDistSqr)
             {
                 // The raw id is known, but the finger it belonged to is far away: Unity
                 // re-assigned the removed finger's id to a different finger. End the old owner
@@ -113,8 +114,12 @@ public static class TouchSource
             {
                 TrackedFinger f = _fingers[idx];
                 f.SawRawEvent = true;
-                f.EmitDelta += raw.position - f.Pos;
-                f.Pos = raw.position;
+                // Unity can report a wrong position for a resting finger when another finger lands.
+                if (raw.phase != TouchPhase.Stationary)
+                {
+                    f.EmitDelta += raw.position - f.Pos;
+                    f.Pos = raw.position;
+                }
                 f.RawId = raw.fingerId;
 
                 if (raw.phase == TouchPhase.Began)
