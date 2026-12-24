@@ -986,8 +986,29 @@ public class TouchInput : MonoSingleton<TouchInput>
     {
         // need to push state as popping does not engage OnEnter
         _stateMachine.PopState();
-        _stateMachine.PushState(_previousState);
+        _stateMachine.PushState(StateAfterScoreboard());
         TabScreenPanelGUI.Instance.ForceShow = false;
+    }
+
+    // The player may have died, respawned or been paused while the scoreboard was held, so go by the player
+    // now, not by the state from before: a dead player got the playing controls back, without Loadout.
+    private int StateAfterScoreboard()
+    {
+        LocalPlayer player;
+        if (!TryGetLocalPlayer(out player)) return _previousState;
+        if (player.IsGamePaused) return (int)TouchState.Paused;
+        return player.IsDead ? (int)TouchState.Death : (int)TouchState.Playing;
+    }
+
+    // A dead player keeps the Loadout button while paused (focus loss, the pause button, the chat tab), like
+    // the buttons below it in PlayerStateMsgHud.
+    private bool ShowLoadoutButton()
+    {
+        if (GamePageManager.IsCurrentPage(PageType.PreGame)) return false;
+        if (_stateMachine.CurrentStateId == (int)TouchState.Death) return true;
+
+        LocalPlayer player;
+        return _stateMachine.CurrentStateId == (int)TouchState.Paused && TryGetLocalPlayer(out player) && player.IsDead;
     }
 
     void OnScoreTouchBegan(Vector2 obj)
@@ -1133,8 +1154,7 @@ public class TouchInput : MonoSingleton<TouchInput>
 
         if (GameState.HasCurrentGame)
         {
-            bool showLoadout = !GamePageManager.IsCurrentPage(PageType.PreGame) &&
-                _stateMachine.CurrentStateId == (int)TouchState.Death;
+            bool showLoadout = ShowLoadoutButton();
             if (Buttons[(int)TouchKeyType.Loadout].Enabled != showLoadout)
             {
                 Buttons[(int)TouchKeyType.Loadout].Enabled = showLoadout;
@@ -1895,7 +1915,7 @@ public class TouchInput : MonoSingleton<TouchInput>
             TouchInput.Instance.Buttons[(int)TouchKeyType.Score].Enabled = GameStateController.Instance.StateMachine.CurrentStateId != (int)GameStateId.Training;
             TouchInput.Instance.Buttons[(int)TouchKeyType.PrimaryFire].Enabled = false;
             TouchInput.Instance.Buttons[(int)TouchKeyType.SecondaryFire].Enabled = false;
-            TouchInput.Instance.Buttons[(int)TouchKeyType.Loadout].Enabled = false;
+            TouchInput.Instance.Buttons[(int)TouchKeyType.Loadout].Enabled = TouchInput.Instance.ShowLoadoutButton();
             TouchInput.Instance.Buttons[(int)TouchKeyType.MultiSecondaryFire].Enabled = false;
             TouchInput.Instance.WeaponChanger.Enabled = false;
             TouchInput.Instance.ConsumableChanger.Enabled = false;
