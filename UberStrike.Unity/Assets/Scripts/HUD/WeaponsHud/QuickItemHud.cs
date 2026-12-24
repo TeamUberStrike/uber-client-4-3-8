@@ -32,7 +32,13 @@ public class QuickItemHud
     private Vector2 _expandGroupPos;
     private Vector2 _collapseGroupPos;
 
+    // Touch: one item at a time, the others slide out. Everything grows with LayoutScale (1 = iPad pixels).
+    private readonly bool _touch = ApplicationDataManager.IsMobile || TouchInput.IsSupported;
+    private float _layoutScale = 1;
+
     #endregion
+
+    public float LayoutScale { set { _layoutScale = value; } }
 
     public string Name
     {
@@ -104,32 +110,9 @@ public class QuickItemHud
         get { return _quickItemGroup; }
     }
 
-    public void HideEditorDecorations()
-    {
-        _recharge.Alpha = 0;
-        _cooldown.Alpha = 0;
-        _cooldownFlash.Alpha = 0;
-        _descriptionText.Text = string.Empty;
-        _descriptionText.Hide();
-        _selection.IsEnabled = false;
-    }
-
-    public void HideDescription()
-    {
-        _descriptionText.Text = string.Empty;
-        _descriptionText.Hide();
-    }
-
     public Texture GetIcon()
     {
         return _icon.Texture;
-    }
-
-    public Rect GetButtonRect()
-    {
-        Vector2 center = _quickItemGroup.Position + _background.Position;
-        Vector2 size = _background.Size;
-        return new Rect(center.x - size.x / 2, center.y - size.y / 2, size.x, size.y);
     }
 
     public QuickItemHud(string name)
@@ -174,21 +157,20 @@ public class QuickItemHud
             Depth = 7,
         };
 
-        // Created unconditionally: SetSelected()/HideEditorDecorations()/ConfigureSlot()/Scale()
-        // dereference these without null checks, and on the device (TouchInput.IsSupported) the
-        // SetSelected path uses _selection. On mobile they're just not added to the rendered
-        // group below, so they stay invisible.
-        _descriptionText = new MeshGUIText("Key: 7", HudAssets.Instance.HelveticaBitmapFont, TextAnchor.LowerCenter)
+        if (!_touch)
         {
-            NamePrefix = name,
-            Depth = 8,
-        };
+            _descriptionText = new MeshGUIText("Key: 7", HudAssets.Instance.HelveticaBitmapFont, TextAnchor.LowerCenter)
+            {
+                NamePrefix = name,
+                Depth = 8,
+            };
 
-        _selection = new MeshGUIQuad(ConsumableHudTextures.CircleBlue, TextAnchor.MiddleCenter)
-        {
-            Name = name + "Selection",
-            Depth = 4,
-        };
+            _selection = new MeshGUIQuad(ConsumableHudTextures.CircleBlue, TextAnchor.MiddleCenter)
+            {
+                Name = name + "Selection",
+                Depth = 4,
+            };
+        }
 
         _icon = new MeshGUIQuad(ConsumableHudTextures.AmmoBlue, TextAnchor.MiddleCenter)
         {
@@ -204,7 +186,7 @@ public class QuickItemHud
         _quickItemGroup.Group.Add(_background);
         _quickItemGroup.Group.Add(_icon);
         _quickItemGroup.Group.Add(_countText);
-        if (!ApplicationDataManager.IsMobile)
+        if (!_touch)
         {
             _quickItemGroup.Group.Add(_descriptionText);
             _quickItemGroup.Group.Add(_selection);
@@ -213,11 +195,8 @@ public class QuickItemHud
 
     public void SetKeyBinding(string binding)
     {
-        if (!ApplicationDataManager.IsMobile)
+        if (!_touch)
         {
-#if UNITY_EDITOR || UNITY_IOS || UNITY_IPHONE || UNITY_ANDROID || UNITY_WEBGL
-            if (MobileControlLayout.EditMode) return;
-#endif
             _descriptionText.Text = "Key: " + binding;
         }
     }
@@ -251,8 +230,8 @@ public class QuickItemHud
     {
         ResetHud();
 
-        float startPos = 40;
-        if (moveNext) startPos = -40;
+        float startPos = 40 * _layoutScale;
+        if (moveNext) startPos = -startPos;
 
         _quickItemGroup.Position = new Vector2(startPos, CollapsedHeight);
         _quickItemGroup.MoveTo(new Vector2(0, CollapsedHeight), 0.3f, EaseType.Berp, 0.0f);
@@ -289,8 +268,8 @@ public class QuickItemHud
     {
         ResetHud();
 
-        float startPos = -40;
-        if (moveNext) startPos = 40;
+        float startPos = -40 * _layoutScale;
+        if (moveNext) startPos = -startPos;
 
         _quickItemGroup.Position = new Vector2(0, CollapsedHeight);
         _quickItemGroup.MoveTo(new Vector2(startPos, CollapsedHeight), 0.3f, EaseType.Berp, 0.0f);
@@ -304,7 +283,7 @@ public class QuickItemHud
     {
         if (IsEmpty) selected = false;
 
-        if (ApplicationDataManager.IsMobile && !TouchInput.IsSupported)
+        if (_touch)
         {
             if (!selected)
             {
@@ -343,7 +322,7 @@ public class QuickItemHud
         Texture selectionTexture, Texture2D icon)
     {
         HudStyleUtility.Instance.SetDefaultStyle(_countText);
-        if (!ApplicationDataManager.IsMobile)
+        if (!_touch)
             HudStyleUtility.Instance.SetDefaultStyle(_descriptionText);
 
         _recharge.Texture = rechargingTexture;
@@ -358,7 +337,7 @@ public class QuickItemHud
 
         _countText.BitmapMeshText.ShadowColor = textColor;
         _countText.BitmapMeshText.AlphaMin = 0.40f;
-        if (!ApplicationDataManager.IsMobile)
+        if (!_touch)
         {
             _selection.Texture = selectionTexture;
             _descriptionText.BitmapMeshText.ShadowColor = textColor;
@@ -378,6 +357,8 @@ public class QuickItemHud
         _cooldownFlash.StopScaling();
         _cooldownFlash.StopFading();
         _isAnimating = false;
+        // The slide-in just stopped, so put the item where it was going.
+        if (_touch && IsExpanded) _quickItemGroup.Position = new Vector2(0, CollapsedHeight);
         ResetTransform();
     }
 
@@ -386,16 +367,16 @@ public class QuickItemHud
 
     private void ResetTransform()
     {
-        const float textScaleFactor = 0.25f;
+        float textScaleFactor = 0.25f * _layoutScale;
 
-        Vector2 scale = Vector2.one * 0.8f;
+        Vector2 scale = Vector2.one * 0.8f * _layoutScale;
         _background.Scale = scale;
         _icon.Scale = scale * 0.9f;
         _recharge.Scale = scale * 0.8f;
         _cooldown.Scale = scale;
         _cooldownFlash.Scale = scale;
         _countText.Scale = Vector2.one * textScaleFactor;
-        if (!ApplicationDataManager.IsMobile)
+        if (!_touch)
         {
             _selection.Scale = scale;
             _descriptionText.Scale = Vector2.one * textScaleFactor;
@@ -408,7 +389,7 @@ public class QuickItemHud
         _cooldownFlash.Position = _background.Size / 2;
         _background.Position = _background.Size / 2;
         _countText.Position = new Vector2(_background.Size.x * 0.95f, _background.Size.y + _countText.Size.y * 0.5f);
-        if (!ApplicationDataManager.IsMobile)
+        if (!_touch)
         {
             _selection.Position = _selection.Size / 2;
         }
@@ -417,7 +398,7 @@ public class QuickItemHud
 
     private void UpdateCollapsedHeight()
     {
-        if (ApplicationDataManager.IsMobile) return;
+        if (_touch) return;
         
         Vector2 pos = _descriptionText.Position;
         _descriptionText.Position = new Vector2(_background.Size.x / 2, _background.Size.y + 5);
@@ -436,12 +417,12 @@ public class QuickItemHud
     {
         if (_amount <= 0)
         {
-            _icon.Alpha = EmptyAlpha;
+            _icon.Alpha = !_touch || IsExpanded ? EmptyAlpha : 0;
             _cooldown.Alpha = 0;
         }
         else
         {
-            if (!ApplicationDataManager.IsMobile || IsExpanded)
+            if (!_touch || IsExpanded)
                 _icon.Alpha = 1;
             else
                 _icon.Alpha = 0;
@@ -483,7 +464,7 @@ public class QuickItemHud
             {
                 OnCooldownStart();
             }
-            if (_isCooliingDown && _amount > 0 && (!ApplicationDataManager.IsMobile || IsExpanded)) _cooldown.Alpha = CooldownAlpha;
+            if (_isCooliingDown && _amount > 0 && (!_touch || IsExpanded)) _cooldown.Alpha = CooldownAlpha;
         }
         else
         {
@@ -525,7 +506,7 @@ public class QuickItemHud
         ResetCooldownFlashView(1);
 
         float animTime = 0.2f;
-        _cooldownFlash.ScaleTo(Vector2.one * 1.5f, animTime);
+        _cooldownFlash.ScaleTo(Vector2.one * 1.5f * _layoutScale, animTime);
         _cooldownFlash.Flicker(animTime);
         _cooldownFlash.FadeAlphaTo(0.0f, animTime);
         yield return new WaitForSeconds(animTime + 0.1f);
@@ -538,9 +519,9 @@ public class QuickItemHud
 
     private void ResetCooldownFlashView(float alpha)
     {
-        if (ApplicationDataManager.IsMobile && !IsExpanded) alpha = 0;
+        if (_touch && !IsExpanded) alpha = 0;
         _cooldownFlash.Alpha = alpha;
-        _cooldownFlash.Scale = Vector2.one * 0.8f;
+        _cooldownFlash.Scale = Vector2.one * 0.8f * _layoutScale;
         _cooldownFlash.Position = _background.Size / 2;
     }
 

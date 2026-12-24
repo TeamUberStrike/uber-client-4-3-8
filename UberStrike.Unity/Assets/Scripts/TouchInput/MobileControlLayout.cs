@@ -40,8 +40,14 @@ public static class MobileControlLayout
     public const float JoystickMinScale = 1f;
     public const float JoystickMaxScale = 2f;
 
+    // One circle for all quick items. Below MinScale by default on small screens, where it has to fit
+    // between the weapon icon and the scope button.
+    public const string QuickItemsId = "quickItems";
+    public const float QuickItemsMinScale = 1f;
+
     public static float MinScaleFor(string id)
     {
+        if (id == QuickItemsId) return QuickItemsMinScale;
         return id == JoystickId ? JoystickMinScale : MinScale;
     }
 

@@ -206,7 +206,7 @@ public class TouchInput : MonoSingleton<TouchInput>
     }
 
     // Records the rect of a freshly seeded default so later defaults keep their distance.
-    // DefaultGuiCenterFor / DefaultSlotCenter run as GetOrDefault arguments on every
+    // DefaultGuiCenterFor runs as a GetOrDefault argument on every
     // ApplyLayout even after their control is seeded, so skip ids that are already recorded.
     private static void RegisterSeededRect(string id, Vector2 c, float halfW, float halfH)
     {
@@ -226,16 +226,6 @@ public class TouchInput : MonoSingleton<TouchInput>
                 return _defaultSeedRects[i].Value;
         }
         return new Rect(0f, 0f, 0f, 0f);
-    }
-
-    // Quick-item slots seed their defaults from QuickItemGroupHud.DefaultSlotCenter; give them
-    // the same separate-and-register treatment as the other default markers.
-    public static Vector2 SeparateAndRegisterSlot(string id, Vector2 c, float half)
-    {
-        c = SeparateFromSeeded(id, c, half, half);
-        c = ClampCenterToSafeArea(c, half, half);
-        RegisterSeededRect(id, c, half, half);
-        return c;
     }
 
     // Keeps a control's center such that its whole footprint (half extents given) stays inside the
@@ -659,6 +649,15 @@ public class TouchInput : MonoSingleton<TouchInput>
                 halfH = wd.y * s * 0.5f;
                 break;
             }
+            case MobileControlLayout.QuickItemsId:
+            {
+                // Right below the weapon icon, as on the iPad.
+                float qs = DefaultQuickItemsScale();
+                c = new Vector2(right - 53 * qs, (105 + WeaponIconDimensions().y * 0.5f) * s + (16.5f + QuickItemCircleSize * 0.5f) * qs);
+                halfW = 49 * qs;
+                halfH = 35 * qs;
+                break;
+            }
             case "dpad":
             {
                 float dw = (MobileIcons.KeyboardDpad != null) ? MobileIcons.KeyboardDpad.width : 399f;
@@ -701,6 +700,36 @@ public class TouchInput : MonoSingleton<TouchInput>
         return c;
     }
 
+    // Diameter of the quick item circle on the iPad (a 64 pixel texture drawn at 0.8).
+    private const float QuickItemCircleSize = 51.2f;
+
+    // Like DefaultButtonScale, but without its lower limit, see MobileControlLayout.QuickItemsId.
+    private static float DefaultQuickItemsScale()
+    {
+        return Mathf.Clamp(Screen.height / 720f * 1.25f, MobileControlLayout.QuickItemsMinScale, MobileControlLayout.MaxScale);
+    }
+
+    /// <summary>Where the quick item circle goes, from the controls layout. Screen pixels.</summary>
+    public Rect QuickItemCircle(out float scale)
+    {
+        string id = MobileControlLayout.QuickItemsId;
+        MobileControlLayout.Placement p = MobileControlLayout.GetOrDefault(id, DefaultGuiCenterFor(id), DefaultQuickItemsScale());
+        scale = p.Scale;
+        float size = QuickItemCircleSize * scale;
+        Vector2 center = ClampCenterToSafeArea(MobileControlLayout.ToPixels(p), size * 0.5f, size * 0.5f);
+        return new Rect(center.x - size * 0.5f, center.y - size * 0.5f, size, size);
+    }
+
+    // The touch area of the original: 63 x 60 pixels from the circle's corner, plus the arrows.
+    private void PlaceConsumableChanger()
+    {
+        if (ConsumableChanger == null) return;
+        float scale;
+        Rect circle = QuickItemCircle(out scale);
+        ConsumableChanger.LayoutScale = scale;
+        ConsumableChanger.Boundary = new Rect(circle.x, circle.y, 63 * scale, 60 * scale);
+    }
+
     private static float TexSize(Texture tex, float fallback)
     {
         return (tex != null) ? tex.width : fallback;
@@ -736,10 +765,7 @@ public class TouchInput : MonoSingleton<TouchInput>
             case "weaponChanger": return "Weapons";
             case "dpad": return "D-Pad";
             case MobileControlLayout.JoystickId: return "Joystick";
-            case "quickItems": return "Quick Items";
-            case "quickSlot1": return "Quick Item 1";
-            case "quickSlot2": return "Quick Item 2";
-            case "quickSlot3": return "Quick Item 3";
+            case MobileControlLayout.QuickItemsId: return "Quick Items";
             default: return id;
         }
     }
@@ -840,6 +866,7 @@ public class TouchInput : MonoSingleton<TouchInput>
         {
             WeaponsHud.Instance.QuickItems.RefreshPosition();
         }
+        PlaceConsumableChanger();
 
         // Control positions/scales may have changed (layout editor, mode toggle, resolution),
         // so rebuild the Shooter's ignore zones once here.
@@ -929,28 +956,16 @@ public class TouchInput : MonoSingleton<TouchInput>
 
         if (HudAssets.Exists && WeaponsHud.Instance.QuickItems.Group != null)
         {
-            for (int i = 0; i < 3; i++)
+            float itemScale;
+            Rect circle = QuickItemCircle(out itemScale);
+            list.Add(new LayoutHandle
             {
-                QuickItemHud q = WeaponsHud.Instance.QuickItems.GetLoadoutQuickItemHud(i);
-                if (q == null) continue;
-
-                MobileControlLayout.Placement qp = MobileControlLayout.GetOrDefault("quickSlot" + (i + 1), QuickItemGroupHud.DefaultSlotCenter(i), 1f);
-                Vector2 center = MobileControlLayout.ToPixels(qp);
-
-                Texture icon = q.GetIcon();
-                float baseSize = (icon != null) ? Mathf.Max(icon.width, icon.height) : 64f;
-                float side = baseSize * 0.8f * qp.Scale;
-                center = ClampCenterToSafeArea(center, side * 0.5f, side * 0.5f);
-
-                list.Add(new LayoutHandle
-                {
-                    Id = "quickSlot" + (i + 1),
-                    DisplayName = DisplayNameFor("quickSlot" + (i + 1)),
-                    Boundary = new Rect(center.x - side / 2, center.y - side / 2, side, side),
-                    Icon = icon,
-                    Scale = qp.Scale,
-                });
-            }
+                Id = MobileControlLayout.QuickItemsId,
+                DisplayName = DisplayNameFor(MobileControlLayout.QuickItemsId),
+                Boundary = circle,
+                Icon = WeaponsHud.Instance.QuickItems.SelectedIcon,
+                Scale = itemScale,
+            });
         }
 
         return list;
@@ -1663,6 +1678,7 @@ public class TouchInput : MonoSingleton<TouchInput>
             {
                 TouchInput.Instance.Buttons[(int)TouchKeyType.Menu].Enabled = true;
                 TouchInput.Instance.WeaponChanger.Enabled = true;
+                TouchInput.Instance.ConsumableChanger.UpdateConsumablesHeld();
                 TouchInput.Instance.ConsumableChanger.Enabled = true;
             }
             else if (GameStateController.Instance.StateMachine.CurrentStateId != (int)GameStateId.Tutorial)
@@ -1682,19 +1698,6 @@ public class TouchInput : MonoSingleton<TouchInput>
             }
 
             UpdateWalkingEnabled();
-
-#if UNITY_EDITOR || UNITY_IOS || UNITY_IPHONE || UNITY_ANDROID || UNITY_WEBGL
-            Rect qiRect = default(Rect);
-            if (WeaponsHud.Instance != null && WeaponsHud.Instance.QuickItems != null)
-                qiRect = WeaponsHud.Instance.QuickItems.GetSimpleCombinedRect();
-#else
-            Rect qiRect = default(Rect);
-            if (WeaponsHud.Instance != null && WeaponsHud.Instance.QuickItems != null)
-                qiRect = WeaponsHud.Instance.QuickItems.GetCombinedRect();
-#endif
-            if (qiRect.width <= 0 || qiRect.height <= 0)
-                qiRect = new Rect(Screen.width * 0.9f, Screen.height * 0.3f, 63, 60);
-            TouchInput.Instance.ConsumableChanger.Boundary = new Rect(qiRect.x, qiRect.y, qiRect.width, qiRect.height);
 
             TouchInput.Instance.Buttons[(int)TouchKeyType.Loadout].Enabled = false;
 
