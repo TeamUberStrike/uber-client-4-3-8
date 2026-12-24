@@ -1267,6 +1267,10 @@ public class TouchInput : MonoSingleton<TouchInput>
 
     private void LateUpdate()
     {
+        // Dying, pausing or opening the chat switches the jump button off while it is held, so its finger never
+        // lifts there. Left on, the player hopped by itself afterwards and the next jump tap was ignored.
+        if (WishJump && !IsJumpHeld) WishJump = false;
+
         // Safety net for a lost TouchPhase.Ended or a fire button that got disabled while held:
         // if the fire button no longer owns a live finger, the PrimaryFire input must not stay 1.
         if (!IsFiring) return;
@@ -1288,6 +1292,16 @@ public class TouchInput : MonoSingleton<TouchInput>
             {
                 ReleasePrimaryFire("fire button no longer active");
             }
+        }
+    }
+
+    private bool IsJumpHeld
+    {
+        get
+        {
+            TouchButton jump;
+            return (Buttons != null && Buttons.TryGetValue((int)TouchKeyType.Jump, out jump) && jump != null && jump.IsActive) ||
+                (Dpad != null && Dpad.JumpButton != null && Dpad.JumpButton.IsActive);
         }
     }
 
@@ -1363,7 +1377,8 @@ public class TouchInput : MonoSingleton<TouchInput>
 
     void OnSecondaryFireTouchBegan(Vector2 obj)
     {
-        _toggleSecondaryFire = !_toggleSecondaryFire;
+        // Ask the weapon instead of the last tap: dying, pausing or switching weapons closes the scope as well.
+        _toggleSecondaryFire = !WeaponController.Instance.IsSecondaryAction;
         if (LogFireEvents) Debug.Log("[TouchFireLog] SECONDARY-FIRE button at " + obj + " toggle=" + _toggleSecondaryFire + " state=" + _stateMachine.CurrentStateId);
 
         CmuneEventHandler.Route(new InputChangeEvent(GameInputKey.SecondaryFire, _toggleSecondaryFire ? 1 : 0));
@@ -1371,7 +1386,8 @@ public class TouchInput : MonoSingleton<TouchInput>
         WeaponSlot weapon = WeaponController.Instance.GetCurrentWeapon();
         if (weapon == null) return;
 
-        if (_toggleSecondaryFire && weapon.Item.Configuration.SecondaryAction == WeaponSecondaryAction.Zoom)
+        // Not when the weapon ignored the tap (it was just being switched): the scope controls would stay on without a scope.
+        if (WeaponController.Instance.IsSecondaryAction && weapon.Item.Configuration.SecondaryAction == WeaponSecondaryAction.Zoom)
             _stateMachine.SetState((int)TouchState.Sniping);
         else
             _stateMachine.SetState((int)TouchState.Playing);
@@ -2185,6 +2201,8 @@ public class TouchInput : MonoSingleton<TouchInput>
 
     private void OnPlayerRespawned(OnPlayerRespawnEvent ev)
     {
+        // Crouch is a toggle on touch, so it has to end with the life it was used in.
+        WishCrouch = false;
         _stateMachine.SetState((int)TouchState.Playing);
     }
 
