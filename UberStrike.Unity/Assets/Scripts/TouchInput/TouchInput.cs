@@ -587,7 +587,12 @@ public class TouchInput : MonoSingleton<TouchInput>
         x = Mathf.Clamp(x, MobileMenuScale.SafeLeftPixels, Mathf.Max(MobileMenuScale.SafeLeftPixels, MobileMenuScale.SafeRightPixels - w));
         y = Mathf.Clamp(y, TopDeadZonePixels, Mathf.Max(TopDeadZonePixels, Screen.height - h));
 
-        _scopeSwipeRect = new Rect(x, y, w, h);
+        ScopeSwipe.Picture = new Rect(x, y, w, h);
+
+        // The bar is thin, so its touch area is 24 px wider, as on the iPad: up to 24 px to the right, the rest to
+        // the left where the screen ends before that.
+        float right = Mathf.Min(x + w + 24f * s, Mathf.Max(x + w, MobileMenuScale.SafeRightPixels));
+        _scopeSwipeRect = new Rect(right - w - 24f * s, y, w + 24f * s, h);
         ScopeSwipe.Boundary = _scopeSwipeRect;
         ScopeSwipe.SwipeThreshold = Mathf.RoundToInt(60f * s);
     }
