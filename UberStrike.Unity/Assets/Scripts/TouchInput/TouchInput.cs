@@ -435,6 +435,7 @@ public class TouchInput : MonoSingleton<TouchInput>
         TouchButtonCircle crouch = new TouchButtonCircle(MobileIcons.CrouchIcon);
         crouch.CenterPosition = _crouchPos;
         crouch.OnTouchBegan += OnCrouchPushed;
+        crouch.ActiveIcon = MobileIcons.CrouchIconActive;
         crouch.MinGUIAlpha = 1.0f;
         Buttons.Add((int)TouchKeyType.Crouch, crouch);
 
@@ -1286,6 +1287,11 @@ public class TouchInput : MonoSingleton<TouchInput>
         // Dying, pausing or opening the chat switches the jump button off while it is held, so its finger never
         // lifts there. Left on, the player hopped by itself afterwards and the next jump tap was ignored.
         if (WishJump && !IsJumpHeld) WishJump = false;
+
+        // Like 4.3.11: the crouch button is lit while crouched.
+        TouchButton crouch;
+        if (Buttons != null && Buttons.TryGetValue((int)TouchKeyType.Crouch, out crouch))
+            ((TouchButtonCircle)crouch).ShowHighlight = WishCrouch;
 
         // Safety net for a lost TouchPhase.Ended or a fire button that got disabled while held:
         // if the fire button no longer owns a live finger, the PrimaryFire input must not stay 1.

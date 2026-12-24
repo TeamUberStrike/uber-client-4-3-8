@@ -15,6 +15,10 @@ public class MobileIcons : MonoSingleton<MobileIcons>
     public static Texture CrouchIcon { get { return (Instance) ? Instance._crouchIcon : null; } }
 
     [SerializeField]
+    private Texture _crouchIconActive;
+    public static Texture CrouchIconActive { get { return (Instance) ? Instance._crouchIconActive : null; } }
+
+    [SerializeField]
     private Texture _secondFireIcon;
     public static Texture SecondFireIcon { get { return (Instance) ? Instance._secondFireIcon : null; } }
 
