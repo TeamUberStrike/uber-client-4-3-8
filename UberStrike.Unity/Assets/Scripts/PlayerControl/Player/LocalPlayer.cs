@@ -731,7 +731,11 @@ public class LocalPlayer : MonoBehaviour
         _isPaused = false;
 
         InputManager.Instance.IsInputEnabled = true;
-        Screen.lockCursor = true;
+
+        // Touch devices: a dead player still has to tap Respawn, and menu buttons can miss presses while the cursor
+        // is locked. Respawning ends up here again and locks it then. Spectators need the lock to follow players.
+        bool waitsForRespawnTap = IsDead && TouchInput.IsSupported && !PlayerSpectatorControl.Instance.IsEnabled;
+        if (!waitsForRespawnTap) Screen.lockCursor = true;
 
         if (GlobalUIRibbon.Exists) GlobalUIRibbon.Instance.Hide();
 
