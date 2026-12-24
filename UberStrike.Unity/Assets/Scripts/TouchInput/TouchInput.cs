@@ -593,6 +593,10 @@ public class TouchInput : MonoSingleton<TouchInput>
 
     private Vector2 DefaultGuiCenterFor(string id)
     {
+        // Worked out once per screen size: a second time the marker would dodge the others, and itself.
+        Rect known = FindSeededRect(id);
+        if (known.width > 0f) return known.center;
+
         // Spread the default positions with the same scale as the button sizes, so bigger
         // buttons do not overlap each other. Every center is anchored to the safe-area edges
         // (clear of camera cutouts) and then clamped so the control's full footprint stays
@@ -1126,6 +1130,7 @@ public class TouchInput : MonoSingleton<TouchInput>
             ScopeSwipe.Boundary = _scopeSwipeRect;
 
 #if UNITY_EDITOR || UNITY_IOS || UNITY_IPHONE || UNITY_ANDROID || UNITY_WEBGL
+        ClearDefaultSeedRects();
         ApplyLayout();
 #endif
     }
