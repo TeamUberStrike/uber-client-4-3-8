@@ -51,6 +51,8 @@ public class LocalPlayer : MonoBehaviour
         if (!_isQuitting)
         {
             _isPaused = null;
+            // Only spawning clears this, so a game left while dead would show the death buttons on the next join screen.
+            IsDead = false;
 
             Screen.lockCursor = false;
 
