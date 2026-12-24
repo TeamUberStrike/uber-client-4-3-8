@@ -268,6 +268,12 @@ public class PlayerStateMsgHud : Singleton<PlayerStateMsgHud>
         return top + MessageRowHeight + gap + Mathf.Max(Screen.height * 0.08f, 50f * scale) * 0.5f;
     }
 
+    /// <summary>Lower end of the stack, in screen pixels.</summary>
+    public static float StackBottom
+    {
+        get { return StackRowY(StackRow.Respawn) + Mathf.Max(Screen.height * 0.08f, 50f * MobileMenuScale.Scale) * 0.5f; }
+    }
+
     // Right edge of the pause, chat and score buttons between two heights, left of maxCenterX. Screen pixels.
     private static float RoundButtonsRight(float top, float bottom, float maxCenterX)
     {

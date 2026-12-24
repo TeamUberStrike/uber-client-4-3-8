@@ -57,6 +57,9 @@ public class TouchController : Singleton<TouchController>
             if (!control.Enabled || !control.Visible) continue;
             control.Draw();
         }
+
+        if (HudController.Exists)
+            InGameChatHud.Instance.DrawOverTouchButtons();
     }
 
     public void AddControl(TouchBaseControl control)

@@ -37,9 +37,21 @@ public class GameModeObjectiveHud : Singleton<GameModeObjectiveHud>
         _objectiveText.FormatText = string.Empty;
     }
 
+    /// <summary>Lower end of the text in screen pixels while it shows, otherwise 0.</summary>
+    public float ShownBottom
+    {
+        get
+        {
+            bool shows = _isDisplaying && Enabled && !string.IsNullOrEmpty(_gameModeText.Text);
+            return shows ? _entireGroup.Position.y + _objectiveText.Rect.yMax : 0f;
+        }
+    }
+
     public void DisplayGameMode(GameMode gameMode)
     {
         SetGameModeText(gameMode);
+        // Mobile: placed again for every match, as the weapon icon it stops at can be moved.
+        if (MobileMenuScale.Active) ResetTransform();
         FadeInGameModeText();
     }
 
@@ -133,14 +145,37 @@ public class GameModeObjectiveHud : Singleton<GameModeObjectiveHud>
         _objectiveText.Position = new Vector2(50.0f, Screen.height * 0.08f);
 
 #if UNITY_ANDROID || UNITY_IPHONE
-        _entireGroup.Position = new Vector2(Screen.width * 0.05f, Screen.height * 0.1f);
+        PlaceBesideRoundButtons();
 #elif UNITY_WEBGL
-        _entireGroup.Position = (ApplicationDataManager.IsMobile)
-            ? new Vector2(Screen.width * 0.05f, Screen.height * 0.1f)
-            : new Vector2(Screen.width * 0.05f, Screen.height * 0.02f);
+        if (ApplicationDataManager.IsMobile)
+            PlaceBesideRoundButtons();
+        else
+            _entireGroup.Position = new Vector2(Screen.width * 0.05f, Screen.height * 0.02f);
 #else
         _entireGroup.Position = new Vector2(Screen.width * 0.05f, Screen.height * 0.02f);
 #endif
+    }
+
+    // Mobile: right of the pause, chat and score buttons, which the text used to run over.
+    private void PlaceBesideRoundButtons()
+    {
+        float gap = 8f * MobileMenuScale.Scale;
+        float left = TouchInput.RoundButtonColumnRight + gap;
+        _entireGroup.Position = new Vector2(left, Screen.height * 0.1f);
+
+        // Up to the screen edge, or to the weapon icon where that is beside the text.
+        float right = Screen.width - MobileMenuScale.InsetRightPixels;
+        if (TouchInput.Exists && TouchInput.Instance.WeaponChanger != null)
+        {
+            Rect weapon = TouchInput.Instance.WeaponChanger.Boundary;
+            if (weapon.xMin > Screen.width * 0.5f && weapon.yMin < Screen.height * 0.28f && weapon.yMax > Screen.height * 0.18f)
+                right = Mathf.Min(right, weapon.xMin);
+        }
+
+        float room = right - gap - left - _objectiveText.Position.x;
+        float width = _objectiveText.Rect.width;
+        if (width > room)
+            _objectiveText.Scale = new Vector2(_textScale, _textScale) * (room / width);
     }
 
     private MeshGUIText _gameModeText;

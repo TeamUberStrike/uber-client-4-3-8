@@ -70,6 +70,22 @@ public class TouchInput : MonoSingleton<TouchInput>
         }
     }
 
+    /// <summary>
+    /// Right edge of the pause, chat and score column at its default place (see DefaultGuiCenterFor), wherever
+    /// the player moved the buttons. Screen pixels.
+    /// </summary>
+    public static float RoundButtonColumnRight
+    {
+        get
+        {
+#if UNITY_EDITOR || UNITY_IOS || UNITY_IPHONE || UNITY_ANDROID || UNITY_WEBGL
+            if (Exists)
+                return MobileMenuScale.SafeLeftPixels + (30f + TexSize(MobileIcons.MenuIcon, 64) * 0.5f) * Instance.DefaultButtonScale();
+#endif
+            return MobileMenuScale.SafeLeftPixels;
+        }
+    }
+
     public static bool IsChatKeyboardOpen
     {
         get
