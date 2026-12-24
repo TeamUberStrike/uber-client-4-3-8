@@ -167,6 +167,22 @@ public static class MobileMenuScale
     }
 
     /// <summary>
+    /// Screen.dpi, corrected in the browser. Browsers hide the real DPI, so Unity reports 96 per CSS pixel
+    /// there. That is too low: Android has 160 and an iPad 132 (iPhones have more, but hit the size cap).
+    /// </summary>
+    private static float PanelDpi
+    {
+        get
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (DeviceType == 2) return Mathf.Min(Screen.dpi * 160f / 96f, MaxPlausibleDpi);
+            if (DeviceType == 1) return Mathf.Min(Screen.dpi * 132f / 96f, MaxPlausibleDpi);
+#endif
+            return Screen.dpi;
+        }
+    }
+
+    /// <summary>
     /// Rendered pixels per millimetre, or 0 when the device reports no plausible DPI.
     /// Screen.dpi describes the physical panel; when the game renders below native resolution
     /// (resolution scaling / Screen.SetResolution) the rendered pixels are larger, so the density is
@@ -176,7 +192,7 @@ public static class MobileMenuScale
     {
         get
         {
-            float dpi = Screen.dpi;
+            float dpi = PanelDpi;
             if (dpi < MinPlausibleDpi || dpi > MaxPlausibleDpi)
                 return 0f;
 
