@@ -83,7 +83,7 @@ public class MobileControlLayoutEditor : MonoBehaviour
             if (Mathf.Abs(scroll) > 0.0001f && !string.IsNullOrEmpty(_selectedId) && !_dragging)
             {
                 float cur = GetScale(TouchInput.Instance.GetLayoutHandles(), _selectedId);
-                float next = Mathf.Clamp(cur + scroll * 0.1f, MobileControlLayout.MinScale, MobileControlLayout.MaxScale);
+                float next = Mathf.Clamp(cur + scroll * 0.1f, MobileControlLayout.MinScaleFor(_selectedId), MobileControlLayout.MaxScaleFor(_selectedId));
                 MobileControlLayout.SetScale(_selectedId, next);
                 TouchInput.Instance.ApplyLayout();
             }
@@ -146,7 +146,7 @@ public class MobileControlLayoutEditor : MonoBehaviour
         {
             case TouchPhase.Began:
                 if (_toolbarButtonsRect.Contains(pos)) return; // toolbar owns this area
-                if (SelectControlAtGui(pos))
+                if (SelectControlAtGui(pos) && IsMovable(_selectedId))
                 {
                     _dragArmed = true;
                     _dragging = false;
@@ -226,7 +226,7 @@ public class MobileControlLayoutEditor : MonoBehaviour
         if (string.IsNullOrEmpty(_selectedId))
             return;
 
-        float nextScale = Mathf.Clamp(_pinchBaseScale * (dist / _pinchStartDist), MobileControlLayout.MinScale, MobileControlLayout.MaxScale);
+        float nextScale = Mathf.Clamp(_pinchBaseScale * (dist / _pinchStartDist), MobileControlLayout.MinScaleFor(_selectedId), MobileControlLayout.MaxScaleFor(_selectedId));
         MobileControlLayout.SetScale(_selectedId, nextScale);
 
         // Only the D-pad is rotatable; buttons keep their upright orientation.
@@ -269,6 +269,12 @@ public class MobileControlLayoutEditor : MonoBehaviour
             }
         }
         return false;
+    }
+
+    // The joystick starts wherever the finger lands, so it can only be resized, not moved.
+    private static bool IsMovable(string id)
+    {
+        return id != MobileControlLayout.JoystickId;
     }
 
     private static Vector2 HandleCenter(string id)
@@ -344,6 +350,15 @@ public class MobileControlLayoutEditor : MonoBehaviour
                 GUIUtility.RotateAroundPivot(dp.Rotation, new Vector2(dr.x + 155f * dp.Scale, dr.y + 103f * dp.Scale));
             }
 
+            // The joystick preview shows its thumb in the middle of the ring, as in the game.
+            if (hd.Id == MobileControlLayout.JoystickId && MobileIcons.JoystickInner != null && MobileIcons.JoystickOuter != null)
+            {
+                float k = hd.Boundary.width / MobileIcons.JoystickOuter.width;
+                float tw = MobileIcons.JoystickInner.width * k;
+                float th = MobileIcons.JoystickInner.height * k;
+                GUI.DrawTexture(new Rect(hd.Boundary.center.x - tw / 2f, hd.Boundary.center.y - th / 2f, tw, th), MobileIcons.JoystickInner, ScaleMode.StretchToFill, true);
+            }
+
             if (hd.Icon != null)
             {
                 GUI.DrawTexture(hd.Boundary, hd.Icon, ScaleMode.StretchToFill, true);
@@ -413,11 +428,14 @@ public class MobileControlLayoutEditor : MonoBehaviour
                 if (_toolbarButtonsRect.Contains(mouse)) break; // toolbar buttons own this click
                 if (SelectControlAtGui(mouse))
                 {
-                    // Armed, not yet dragging — a second pointer can still start a pinch.
-                    _dragArmed = true;
-                    _dragging = false;
-                    _dragStartPos = mouse;
-                    _dragOffset = mouse - HandleCenter(_selectedId);
+                    if (IsMovable(_selectedId))
+                    {
+                        // Armed, not yet dragging — a second pointer can still start a pinch.
+                        _dragArmed = true;
+                        _dragging = false;
+                        _dragStartPos = mouse;
+                        _dragOffset = mouse - HandleCenter(_selectedId);
+                    }
                     e.Use();
                 }
                 break;

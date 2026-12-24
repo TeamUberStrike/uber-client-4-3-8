@@ -6,6 +6,10 @@ public class DynamicTexture
     private string _url;
     private State _state = 0;
     private float _alpha = 0;
+    private float _loadStart;
+
+    // A picture that arrives within this time just fades in, with no spinner.
+    private const float SpinnerDelay = 2f;
 
     private enum State
     {
@@ -25,6 +29,7 @@ public class DynamicTexture
         if (loadNow)
         {
             _state = State.Loading;
+            _loadStart = Time.time;
             _texture = TextureLoader.Instance.LoadImage(_url);
         }
     }
@@ -44,6 +49,7 @@ public class DynamicTexture
             case State.None:
                 {
                     _state = State.Loading;
+                    _loadStart = Time.time;
                     _texture = TextureLoader.Instance.LoadImage(_url);
                     break;
                 }
@@ -56,7 +62,8 @@ public class DynamicTexture
                         case 2: _state = State.Failed; break;
                     }
 
-                    WaitingTexture.Draw(rect.center);
+                    if (_state == State.Loading && Time.time - _loadStart > SpinnerDelay)
+                        WaitingTexture.Draw(rect.center);
                     break;
                 }
             case State.Success:

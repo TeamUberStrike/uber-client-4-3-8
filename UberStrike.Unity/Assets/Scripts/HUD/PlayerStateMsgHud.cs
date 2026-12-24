@@ -85,6 +85,9 @@ public class PlayerStateMsgHud : Singleton<PlayerStateMsgHud>
             _permanentMsgText.Hide();
         }
 
+        // The kill message leaves the row without any event, so look every time.
+        if (TouchPanelOpen > 0f) PlacePermanentMsg();
+
         // The buttons are laid out in menu units, inside the same scaled and safe-area shifted space
         // as the menus, so they match the ribbon's size on phones. On PC menu units are screen pixels.
         Matrix4x4 scaleMatrix = MobileMenuScale.Begin();
@@ -147,8 +150,18 @@ public class PlayerStateMsgHud : Singleton<PlayerStateMsgHud>
             !(TouchInput.IsSupported && TouchInput.Exists && TouchInput.IsChatKeyboardOpen))
         {
             // Centred on the camera view (the part of the screen left of an open side panel).
-            if (GameState.CurrentSpace != null && GUITools.Button(new Rect(ScreenToMenuX(Screen.width * cameraWidth * 0.5f) - 100,
-                virtualHeight * 0.5f + virtualHeight * 0.6f * (1 - cameraWidth), 200, 50),
+            float buttonX = ScreenToMenuX(Screen.width * cameraWidth * 0.5f) - 100;
+            float buttonY = virtualHeight * 0.5f + virtualHeight * 0.6f * (1 - cameraWidth);
+            float panelOpen = TouchPanelOpen;
+            if (panelOpen > 0f)
+            {
+                float rowY = StackRowY(StackRow.Respawn);
+                float halfHeight = 25f * MobileMenuScale.Scale;
+                float clearOfRound = RoundButtonsRight(rowY - halfHeight, rowY + halfHeight, Screen.width * cameraWidth * 0.5f);
+                buttonX = Mathf.Max(buttonX, ScreenToMenuX(clearOfRound) + StackGap);
+                buttonY = Mathf.Lerp(virtualHeight * 0.5f, rowY / MobileMenuScale.Scale - 25f, panelOpen);
+            }
+            if (GameState.CurrentSpace != null && GUITools.Button(new Rect(buttonX, buttonY, 200, 50),
                     new GUIContent(ButtonCaption), _buttonGuiStyle))
             {
                 if (OnButtonClicked != null)
@@ -187,6 +200,100 @@ public class PlayerStateMsgHud : Singleton<PlayerStateMsgHud>
         }
     }
 
+    // ---------------------------------------------------------------------------------------------
+    // Message stack, touch devices only: dead or paused with a side panel open (Loadout), the camera view
+    // is narrow and the button column fills its lower half. The messages and the Respawn / Continue button
+    // then go right below the scoreboard, in two rows, so none of them can cover another one.
+    // ---------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// From the top: one message (disconnect warning, else kill message, else waiting / following), then the
+    /// countdown or the button.
+    /// </summary>
+    public enum StackRow { Message, Respawn }
+
+    private const float StackGap = 8f;
+    private const float ScoreboardBottom = 0.09f; // of the screen height, see MatchStatusHud
+
+    /// <summary>How far the side panel is open, 0 to 1. Always 0 on PC, and while playing.</summary>
+    public static float TouchPanelOpen
+    {
+        get
+        {
+            if (!TouchInput.IsSupported || !TouchInput.Exists || !GameState.HasCurrentGame) return 0f;
+            if (!GameState.LocalPlayer.IsGamePaused && !GameState.LocalPlayer.IsDead) return 0f;
+            if (GamePageManager.IsCurrentPage(PageType.PreGame) || GamePageManager.IsCurrentPage(PageType.EndOfMatch)) return 0f;
+
+            // The open panel takes at least 40% of the screen on every device.
+            return Mathf.Clamp01((1f - CameraRectController.Instance.Width) / 0.4f);
+        }
+    }
+
+    /// <summary>
+    /// Centre of a text (HUD pixels) on its way from its normal height to its row. Clear of the round
+    /// buttons; fit is below 1 when the text has to shrink to fit its row or the space beside them.
+    /// </summary>
+    public static Vector2 StackPosition(StackRow row, float normalY, Vector2 size, out float fit)
+    {
+        float gap = StackGap * MobileMenuScale.Scale;
+        float viewWidth = Screen.width * CameraRectController.Instance.Width;
+        float y = Mathf.Lerp(normalY, StackRowY(row), TouchPanelOpen);
+        float left = RoundButtonsRight(y - size.y * 0.5f, y + size.y * 0.5f, viewWidth * 0.5f) + gap;
+        float right = viewWidth - gap;
+
+        fit = size.x > right - left ? (right - left) / size.x : 1f;
+        if (row == StackRow.Message && size.y > MessageRowHeight)
+            fit = Mathf.Min(fit, Mathf.Lerp(1f, MessageRowHeight / size.y, TouchPanelOpen));
+        float halfWidth = size.x * fit * 0.5f;
+        float x = Mathf.Clamp(viewWidth * 0.5f, left + halfWidth, right - halfWidth);
+
+        // HUD x is measured from the middle of the camera view, which sits at half the screen width.
+        return new Vector2(Screen.width * 0.5f + x - viewWidth * 0.5f, y);
+    }
+
+    private static float MessageRowHeight { get { return Screen.height * 0.05f; } }
+
+    /// <summary>Centre height of a row, in screen pixels.</summary>
+    private static float StackRowY(StackRow row)
+    {
+        float scale = MobileMenuScale.Scale;
+        float gap = StackGap * scale;
+
+        // Below the scoreboard, or below the top bar while that covers it.
+        float top = Screen.height * ScoreboardBottom;
+        if (GlobalUIRibbon.Exists) top = Mathf.Max(top, GlobalUIRibbon.Instance.GetHeight() * scale);
+        top += gap;
+
+        if (row == StackRow.Message) return top + MessageRowHeight * 0.5f;
+        return top + MessageRowHeight + gap + Mathf.Max(Screen.height * 0.08f, 50f * scale) * 0.5f;
+    }
+
+    /// <summary>Lower end of the stack, in screen pixels.</summary>
+    public static float StackBottom
+    {
+        get { return StackRowY(StackRow.Respawn) + Mathf.Max(Screen.height * 0.08f, 50f * MobileMenuScale.Scale) * 0.5f; }
+    }
+
+    // Right edge of the pause, chat and score buttons between two heights, left of maxCenterX. Screen pixels.
+    private static float RoundButtonsRight(float top, float bottom, float maxCenterX)
+    {
+        float right = MobileMenuScale.SafeLeftPixels;
+        if (TouchInput.Instance.Buttons == null) return right;
+
+        foreach (TouchInput.TouchKeyType key in _roundButtons)
+        {
+            TouchButton button;
+            if (!TouchInput.Instance.Buttons.TryGetValue((int)key, out button)) continue;
+            Rect rect = button.Boundary;
+            if (rect.yMax > top && rect.yMin < bottom && rect.center.x < maxCenterX)
+                right = Mathf.Max(right, rect.xMax);
+        }
+        return right;
+    }
+
+    private static readonly TouchInput.TouchKeyType[] _roundButtons =
+        { TouchInput.TouchKeyType.Menu, TouchInput.TouchKeyType.Chat, TouchInput.TouchKeyType.Score };
+
     /// <summary>Screen pixel x to menu-space x (inside Begin/End). Identity on PC.</summary>
     private static float ScreenToMenuX(float screenX)
     {
@@ -203,7 +310,7 @@ public class PlayerStateMsgHud : Singleton<PlayerStateMsgHud>
     {
         _temporaryMsgText.Text = LocalizedStrings.Respawn + ": " + remainingSeconds;
         _temporaryMsgText.Color = Color.white;
-        _temporaryMsgText.Position = TemporaryMsgPosition;
+        PlaceTemporaryMsg();
         ButtonEnabled = false;
     }
 
@@ -218,7 +325,7 @@ public class PlayerStateMsgHud : Singleton<PlayerStateMsgHud>
             _temporaryMsgText.Text = LocalizedStrings.ClickToRespawn;
         }
         _temporaryMsgText.Color = Color.white;
-        _temporaryMsgText.Position = TemporaryMsgPosition;
+        PlaceTemporaryMsg();
         ButtonEnabled = false;
     }
 
@@ -227,14 +334,14 @@ public class PlayerStateMsgHud : Singleton<PlayerStateMsgHud>
         _temporaryMsgText.Show();
         _temporaryMsgText.Text = LocalizedStrings.DisconnectionIn + " " + remainingSeconds;
         _temporaryMsgText.Color = Color.red;
-        _temporaryMsgText.Position = TemporaryMsgPosition;
+        PlaceTemporaryMsg();
     }
 
     public void DisplayWaitingForOtherPlayerMsg()
     {
         _permanentMsgText.Text = LocalizedStrings.WaitingForOtherPlayers;
         _permanentMsgText.Color = Color.white;
-        _permanentMsgText.Position = PermanentMsgPosition;
+        PlacePermanentMsg();
     }
 
     public void DisplaySpectatorFollowingMsg(UberStrike.Realtime.Common.CharacterInfo info)
@@ -242,14 +349,14 @@ public class PlayerStateMsgHud : Singleton<PlayerStateMsgHud>
         string playerName = info == null ? LocalizedStrings.Nobody : info.PlayerName;
         _permanentMsgText.Text = string.Format("{0} {1}", LocalizedStrings.Following, playerName);
         _permanentMsgText.Color = Color.white;
-        _permanentMsgText.Position = PermanentMsgPosition;
+        PlacePermanentMsg();
     }
 
     public void DisplaySpectatorModeMsg()
     {
         _permanentMsgText.Text = LocalizedStrings.SpectatorMode;
         _permanentMsgText.Color = Color.white;
-        _permanentMsgText.Position = PermanentMsgPosition;
+        PlacePermanentMsg();
     }
 
     #region Private
@@ -306,14 +413,46 @@ public class PlayerStateMsgHud : Singleton<PlayerStateMsgHud>
     {
         float tmpMsgScale = TemporaryMsgHeight / _temporaryMsgText.TextBounds.y;
         _temporaryMsgText.Scale = new Vector2(tmpMsgScale, tmpMsgScale);
-        _temporaryMsgText.Position = TemporaryMsgPosition;
+        _temporaryMsgScale = tmpMsgScale;
+        PlaceTemporaryMsg();
         float pmtMsgScale = PermanentMsgHeight / _temporaryMsgText.TextBounds.y;
         _permanentMsgText.Scale = new Vector2(pmtMsgScale, pmtMsgScale);
+        _permanentMsgScale = pmtMsgScale;
+        PlacePermanentMsg();
+    }
+
+    private void PlaceTemporaryMsg()
+    {
+        _temporaryMsgText.Position = TemporaryMsgPosition;
+        // The countdown and the button take turns in the same row. The disconnect warning shows together with
+        // the button, so it goes to the message row.
+        if (TouchPanelOpen > 0f)
+            PlaceInStack(_temporaryMsgText, _temporaryMsgScale, ButtonEnabled ? StackRow.Message : StackRow.Respawn, 0.5f);
+    }
+
+    private void PlacePermanentMsg()
+    {
         _permanentMsgText.Position = PermanentMsgPosition;
+        if (TouchPanelOpen > 0f)
+        {
+            PlaceInStack(_permanentMsgText, _permanentMsgScale, StackRow.Message, 0.42f);
+            // Last in line for the message row. Zero size, as other code shows and hides this text.
+            bool warning = ButtonEnabled && _temporaryMsgText.IsVisible && !string.IsNullOrEmpty(_temporaryMsgText.Text);
+            if (warning || EventFeedbackHud.Instance.IsShowing) _permanentMsgText.Scale = Vector2.zero;
+        }
+    }
+
+    private static void PlaceInStack(MeshGUIText msg, float scale, StackRow row, float normalHeight)
+    {
+        float fit;
+        msg.Position = StackPosition(row, Screen.height * normalHeight, msg.TextBounds * scale, out fit);
+        msg.Scale = new Vector2(scale * fit, scale * fit);
     }
 
     private MeshGUIText _temporaryMsgText;
     private MeshGUIText _permanentMsgText;
+    private float _temporaryMsgScale;
+    private float _permanentMsgScale;
     private GUIStyle _buttonGuiStyle;
 
     #endregion

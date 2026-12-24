@@ -14,6 +14,11 @@ public class EventFeedbackHud : Singleton<EventFeedbackHud>
         }
     }
 
+    public bool IsShowing
+    {
+        get { return Enabled && CurrentFeedbackMessage != null && !string.IsNullOrEmpty(CurrentFeedbackMessage.Message); }
+    }
+
     public void Draw()
     {
         if (Enabled == false)
@@ -144,6 +149,19 @@ public class EventFeedbackHud : Singleton<EventFeedbackHud>
         _feedbackText.LineGap = _feedbackText.LineHeight * _textScale * _textScale;
         _feedbackText.Position = new Vector2(Screen.width / 2, Screen.height * 0.3f +
             Screen.height * 0.65f * (1 - _curCameraPixelWidth));
+
+        // Touch devices with Loadout open: message row below the scoreboard instead of behind the buttons.
+        if (PlayerStateMsgHud.TouchPanelOpen > 0f)
+        {
+            Vector2 size = _feedbackText.Rect.size;
+            float fit;
+            Vector2 center = PlayerStateMsgHud.StackPosition(PlayerStateMsgHud.StackRow.Message,
+                Screen.height * 0.3f + size.y * 0.5f, size, out fit);
+            float scale = _textScale * fit;
+            _feedbackText.Scale = new Vector2(scale, scale);
+            _feedbackText.LineGap = _feedbackText.LineHeight * scale * scale;
+            _feedbackText.Position = new Vector2(center.x, center.y - _feedbackText.Rect.height * 0.5f);
+        }
     }
 
     private class FeedbackMessage

@@ -8,6 +8,7 @@ public class TouchConsumableChanger : TouchButton
 
     public float TimeBeforeTap = 0.2f;
     public float SwipeThreshold = 4;
+    public float LayoutScale = 1f; // 1 = iPad pixels; set it before Boundary
 
     public event Action OnNextConsumable;
     public event Action OnPrevConsumable;
@@ -33,8 +34,10 @@ public class TouchConsumableChanger : TouchButton
         set
         {
             float middle = value.y + value.height / 2;
-            _leftArrow = new Rect(value.x - MobileIcons.LeftIcon.width, middle - MobileIcons.LeftIcon.height / 2, MobileIcons.LeftIcon.width, MobileIcons.LeftIcon.height);
-            _rightArrow = new Rect(value.xMax, middle - MobileIcons.LeftIcon.height / 2, MobileIcons.LeftIcon.width, MobileIcons.LeftIcon.height);
+            float width = MobileIcons.LeftIcon.width * LayoutScale;
+            float height = MobileIcons.LeftIcon.height * LayoutScale;
+            _leftArrow = new Rect(value.x - width, middle - height / 2, width, height);
+            _rightArrow = new Rect(value.xMax, middle - height / 2, width, height);
 
             // increase boundary to include arrows
             value.x -= _leftArrow.width;
@@ -46,8 +49,6 @@ public class TouchConsumableChanger : TouchButton
 
     private Rect _leftArrow;
     private Rect _rightArrow;
-    private GUIContent _leftArrowContent;
-    private GUIContent _rightArrowContent;
     private bool _didStartTap = false;
 
     public TouchConsumableChanger()
@@ -56,9 +57,6 @@ public class TouchConsumableChanger : TouchButton
         OnTouchBegan += TouchConsumableChanger_OnTouchBegan;
         OnTouchMoved += TouchConsumableChanger_OnTouchMoved;
         OnTouchEnded += TouchConsumableChanger_OnTouchEnded;
-
-        _leftArrowContent = new GUIContent(MobileIcons.LeftIcon);
-        _rightArrowContent = new GUIContent(MobileIcons.RightIcon);
 
         ConsumablesHeld = 0;
     }
@@ -102,7 +100,7 @@ public class TouchConsumableChanger : TouchButton
         // only need to deal with swipes if we have more than one consumable
         if (ConsumablesHeld <= 1) return;
 
-        if (_touchStartPos.x - pos.x > SwipeThreshold)
+        if (_touchStartPos.x - pos.x > SwipeThreshold * LayoutScale)
         {
             _touchUsed = true;
             if (OnPrevConsumable != null)
@@ -110,7 +108,7 @@ public class TouchConsumableChanger : TouchButton
                 OnPrevConsumable();
             }
         }
-        else if (_touchStartPos.x - pos.x < -SwipeThreshold)
+        else if (_touchStartPos.x - pos.x < -SwipeThreshold * LayoutScale)
         {
             _touchUsed = true;
             if (OnNextConsumable != null)
@@ -134,8 +132,8 @@ public class TouchConsumableChanger : TouchButton
 
         if (ConsumablesHeld > 1)
         {
-            GUI.Label(_leftArrow, _leftArrowContent);
-            GUI.Label(_rightArrow, _rightArrowContent);
+            GUI.DrawTexture(_leftArrow, MobileIcons.LeftIcon, ScaleMode.StretchToFill, true);
+            GUI.DrawTexture(_rightArrow, MobileIcons.RightIcon, ScaleMode.StretchToFill, true);
         }
     }
 }

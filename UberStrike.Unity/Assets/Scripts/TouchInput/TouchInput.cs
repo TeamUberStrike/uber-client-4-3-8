@@ -70,6 +70,22 @@ public class TouchInput : MonoSingleton<TouchInput>
         }
     }
 
+    /// <summary>
+    /// Right edge of the pause, chat and score column at its default place (see DefaultGuiCenterFor), wherever
+    /// the player moved the buttons. Screen pixels.
+    /// </summary>
+    public static float RoundButtonColumnRight
+    {
+        get
+        {
+#if UNITY_EDITOR || UNITY_IOS || UNITY_IPHONE || UNITY_ANDROID || UNITY_WEBGL
+            if (Exists)
+                return MobileMenuScale.SafeLeftPixels + (30f + TexSize(MobileIcons.MenuIcon, 64) * 0.5f) * Instance.DefaultButtonScale();
+#endif
+            return MobileMenuScale.SafeLeftPixels;
+        }
+    }
+
     public static bool IsChatKeyboardOpen
     {
         get
@@ -190,7 +206,7 @@ public class TouchInput : MonoSingleton<TouchInput>
     }
 
     // Records the rect of a freshly seeded default so later defaults keep their distance.
-    // DefaultGuiCenterFor / DefaultSlotCenter run as GetOrDefault arguments on every
+    // DefaultGuiCenterFor runs as a GetOrDefault argument on every
     // ApplyLayout even after their control is seeded, so skip ids that are already recorded.
     private static void RegisterSeededRect(string id, Vector2 c, float halfW, float halfH)
     {
@@ -210,16 +226,6 @@ public class TouchInput : MonoSingleton<TouchInput>
                 return _defaultSeedRects[i].Value;
         }
         return new Rect(0f, 0f, 0f, 0f);
-    }
-
-    // Quick-item slots seed their defaults from QuickItemGroupHud.DefaultSlotCenter; give them
-    // the same separate-and-register treatment as the other default markers.
-    public static Vector2 SeparateAndRegisterSlot(string id, Vector2 c, float half)
-    {
-        c = SeparateFromSeeded(id, c, half, half);
-        c = ClampCenterToSafeArea(c, half, half);
-        RegisterSeededRect(id, c, half, half);
-        return c;
     }
 
     // Keeps a control's center such that its whole footprint (half extents given) stays inside the
@@ -408,6 +414,7 @@ public class TouchInput : MonoSingleton<TouchInput>
         // Crouch behaves identically in both modes: tap to toggle, like the single-input
         // crouch circle (the D-pad crouch zone must NOT be a hold-to-crouch).
         Dpad.CrouchButton.OnTouchBegan += OnCrouchPushed;
+        Dpad.CrouchLitIcon = MobileIcons.CrouchIconActive;
 
         TouchButtonCircle jump = new TouchButtonCircle(MobileIcons.JumpIcon);
         jump.CenterPosition = _jumpPos;
@@ -419,6 +426,7 @@ public class TouchInput : MonoSingleton<TouchInput>
         TouchButtonCircle crouch = new TouchButtonCircle(MobileIcons.CrouchIcon);
         crouch.CenterPosition = _crouchPos;
         crouch.OnTouchBegan += OnCrouchPushed;
+        crouch.ActiveIcon = MobileIcons.CrouchIconActive;
         crouch.MinGUIAlpha = 1.0f;
         Buttons.Add((int)TouchKeyType.Crouch, crouch);
 
@@ -541,8 +549,60 @@ public class TouchInput : MonoSingleton<TouchInput>
             Mathf.Min(MobileControlLayout.MaxScale, MobileMenuScale.SafeWidthPixels / aabbW));
     }
 
+    // The joystick's size at layout scale 1: the original mobile game drew its textures 1:1 on a
+    // 768-pixel-tall iPad screen, so keep that share of the screen height on every device.
+    private static float JoystickBaseScale()
+    {
+        return Screen.height / 768f;
+    }
+
+    // Where the layout editor shows the joystick for resizing: the middle of the area it starts in.
+    private Vector2 JoystickPreviewCenter()
+    {
+        return (Joystick != null) ? Joystick.Boundary.center : ComputeJoystickRect().center;
+    }
+
+    // The original put the zoom bar just above the scope button, a little right of its centre (on the
+    // iPad: 2 px above the button and 26.5 px right of its centre). Keep that, scaled with the scope
+    // button, and follow the button wherever the layout puts it. The swipe step grows with it, so a
+    // zoom step stays the same share of the bar.
+    private void PlaceScopeSwipe()
+    {
+        if (ScopeSwipe == null || MobileIcons.SniperSwipeIcon == null) return;
+
+        TouchButton b;
+        TouchKeyType scopeKey = UseMultiTouch ? TouchKeyType.MultiSecondaryFire : TouchKeyType.SecondaryFire;
+        if (!Buttons.TryGetValue((int)scopeKey, out b)) return;
+        TouchButtonCircle scope = b as TouchButtonCircle;
+        if (scope == null) return;
+
+        float s = scope.LayoutScale;
+        float w = MobileIcons.SniperSwipeIcon.width * s;
+        float h = MobileIcons.SniperSwipeIcon.height * s;
+        Rect button = scope.Boundary;
+        float x = button.center.x + 26.5f * s - w / 2f;
+        float y = button.y - 2f * s - h;
+        if (y < TopDeadZonePixels)
+            y = button.yMax + 2f * s; // no room above the button: put it below
+        x = Mathf.Clamp(x, MobileMenuScale.SafeLeftPixels, Mathf.Max(MobileMenuScale.SafeLeftPixels, MobileMenuScale.SafeRightPixels - w));
+        y = Mathf.Clamp(y, TopDeadZonePixels, Mathf.Max(TopDeadZonePixels, Screen.height - h));
+
+        ScopeSwipe.Picture = new Rect(x, y, w, h);
+
+        // The bar is thin, so its touch area is 24 px wider, as on the iPad: up to 24 px to the right, the rest to
+        // the left where the screen ends before that.
+        float right = Mathf.Min(x + w + 24f * s, Mathf.Max(x + w, MobileMenuScale.SafeRightPixels));
+        _scopeSwipeRect = new Rect(right - w - 24f * s, y, w + 24f * s, h);
+        ScopeSwipe.Boundary = _scopeSwipeRect;
+        ScopeSwipe.SwipeThreshold = Mathf.RoundToInt(60f * s);
+    }
+
     private Vector2 DefaultGuiCenterFor(string id)
     {
+        // Worked out once per screen size: a second time the marker would dodge the others, and itself.
+        Rect known = FindSeededRect(id);
+        if (known.width > 0f) return known.center;
+
         // Spread the default positions with the same scale as the button sizes, so bigger
         // buttons do not overlap each other. Every center is anchored to the safe-area edges
         // (clear of camera cutouts) and then clamped so the control's full footprint stays
@@ -599,6 +659,15 @@ public class TouchInput : MonoSingleton<TouchInput>
                 halfH = wd.y * s * 0.5f;
                 break;
             }
+            case MobileControlLayout.QuickItemsId:
+            {
+                // Right below the weapon icon, as on the iPad.
+                float qs = DefaultQuickItemsScale();
+                c = new Vector2(right - 53 * qs, (105 + WeaponIconDimensions().y * 0.5f) * s + (16.5f + QuickItemCircleSize * 0.5f) * qs);
+                halfW = 49 * qs;
+                halfH = 35 * qs;
+                break;
+            }
             case "dpad":
             {
                 float dw = (MobileIcons.KeyboardDpad != null) ? MobileIcons.KeyboardDpad.width : 399f;
@@ -641,6 +710,36 @@ public class TouchInput : MonoSingleton<TouchInput>
         return c;
     }
 
+    // Diameter of the quick item circle on the iPad (a 64 pixel texture drawn at 0.8).
+    private const float QuickItemCircleSize = 51.2f;
+
+    // Like DefaultButtonScale, but without its lower limit, see MobileControlLayout.QuickItemsId.
+    private static float DefaultQuickItemsScale()
+    {
+        return Mathf.Clamp(Screen.height / 720f * 1.25f, MobileControlLayout.QuickItemsMinScale, MobileControlLayout.MaxScale);
+    }
+
+    /// <summary>Where the quick item circle goes, from the controls layout. Screen pixels.</summary>
+    public Rect QuickItemCircle(out float scale)
+    {
+        string id = MobileControlLayout.QuickItemsId;
+        MobileControlLayout.Placement p = MobileControlLayout.GetOrDefault(id, DefaultGuiCenterFor(id), DefaultQuickItemsScale());
+        scale = p.Scale;
+        float size = QuickItemCircleSize * scale;
+        Vector2 center = ClampCenterToSafeArea(MobileControlLayout.ToPixels(p), size * 0.5f, size * 0.5f);
+        return new Rect(center.x - size * 0.5f, center.y - size * 0.5f, size, size);
+    }
+
+    // The touch area of the original: 63 x 60 pixels from the circle's corner, plus the arrows.
+    private void PlaceConsumableChanger()
+    {
+        if (ConsumableChanger == null) return;
+        float scale;
+        Rect circle = QuickItemCircle(out scale);
+        ConsumableChanger.LayoutScale = scale;
+        ConsumableChanger.Boundary = new Rect(circle.x, circle.y, 63 * scale, 60 * scale);
+    }
+
     private static float TexSize(Texture tex, float fallback)
     {
         return (tex != null) ? tex.width : fallback;
@@ -675,10 +774,8 @@ public class TouchInput : MonoSingleton<TouchInput>
             case "score": return "Scores";
             case "weaponChanger": return "Weapons";
             case "dpad": return "D-Pad";
-            case "quickItems": return "Quick Items";
-            case "quickSlot1": return "Quick Item 1";
-            case "quickSlot2": return "Quick Item 2";
-            case "quickSlot3": return "Quick Item 3";
+            case MobileControlLayout.JoystickId: return "Joystick";
+            case MobileControlLayout.QuickItemsId: return "Quick Items";
             default: return id;
         }
     }
@@ -765,10 +862,21 @@ public class TouchInput : MonoSingleton<TouchInput>
             WeaponChanger.Position = wc;
         }
 
+        if (Joystick != null)
+        {
+            // Only the size is stored: the joystick still starts wherever the finger lands in its area.
+            MobileControlLayout.Placement jp = MobileControlLayout.GetOrDefault(MobileControlLayout.JoystickId, JoystickPreviewCenter(), 1f);
+            Joystick.Scale = JoystickBaseScale() * jp.Scale;
+        }
+
+        // The zoom bar follows the scope button, which was placed above.
+        PlaceScopeSwipe();
+
         if (HudAssets.Exists && WeaponsHud.Instance.QuickItems.Group != null)
         {
             WeaponsHud.Instance.QuickItems.RefreshPosition();
         }
+        PlaceConsumableChanger();
 
         // Control positions/scales may have changed (layout editor, mode toggle, resolution),
         // so rebuild the Shooter's ignore zones once here.
@@ -782,6 +890,24 @@ public class TouchInput : MonoSingleton<TouchInput>
         if (Buttons == null) return list;
 
         bool multi = UseMultiTouch;
+
+        if (Joystick != null && !multi)
+        {
+            // Single input only. Shown at its real size in the middle of its area, to be pinched
+            // bigger or smaller; it is not dragged, as it starts wherever the finger lands. Listed
+            // first, so a button drawn over it is picked before it.
+            MobileControlLayout.Placement jp = MobileControlLayout.GetOrDefault(MobileControlLayout.JoystickId, JoystickPreviewCenter(), 1f);
+            float ringSize = TexSize(MobileIcons.JoystickOuter, 181f) * Joystick.Scale;
+            Vector2 jc = JoystickPreviewCenter();
+            list.Add(new LayoutHandle
+            {
+                Id = MobileControlLayout.JoystickId,
+                DisplayName = DisplayNameFor(MobileControlLayout.JoystickId),
+                Boundary = new Rect(jc.x - ringSize / 2f, jc.y - ringSize / 2f, ringSize, ringSize),
+                Icon = MobileIcons.JoystickOuter,
+                Scale = jp.Scale,
+            });
+        }
 
         foreach (var entry in _layoutKeyMap)
         {
@@ -840,28 +966,16 @@ public class TouchInput : MonoSingleton<TouchInput>
 
         if (HudAssets.Exists && WeaponsHud.Instance.QuickItems.Group != null)
         {
-            for (int i = 0; i < 3; i++)
+            float itemScale;
+            Rect circle = QuickItemCircle(out itemScale);
+            list.Add(new LayoutHandle
             {
-                QuickItemHud q = WeaponsHud.Instance.QuickItems.GetLoadoutQuickItemHud(i);
-                if (q == null) continue;
-
-                MobileControlLayout.Placement qp = MobileControlLayout.GetOrDefault("quickSlot" + (i + 1), QuickItemGroupHud.DefaultSlotCenter(i), 1f);
-                Vector2 center = MobileControlLayout.ToPixels(qp);
-
-                Texture icon = q.GetIcon();
-                float baseSize = (icon != null) ? Mathf.Max(icon.width, icon.height) : 64f;
-                float side = baseSize * 0.8f * qp.Scale;
-                center = ClampCenterToSafeArea(center, side * 0.5f, side * 0.5f);
-
-                list.Add(new LayoutHandle
-                {
-                    Id = "quickSlot" + (i + 1),
-                    DisplayName = DisplayNameFor("quickSlot" + (i + 1)),
-                    Boundary = new Rect(center.x - side / 2, center.y - side / 2, side, side),
-                    Icon = icon,
-                    Scale = qp.Scale,
-                });
-            }
+                Id = MobileControlLayout.QuickItemsId,
+                DisplayName = DisplayNameFor(MobileControlLayout.QuickItemsId),
+                Boundary = circle,
+                Icon = WeaponsHud.Instance.QuickItems.SelectedIcon,
+                Scale = itemScale,
+            });
         }
 
         return list;
@@ -914,8 +1028,29 @@ public class TouchInput : MonoSingleton<TouchInput>
     {
         // need to push state as popping does not engage OnEnter
         _stateMachine.PopState();
-        _stateMachine.PushState(_previousState);
+        _stateMachine.PushState(StateAfterScoreboard());
         TabScreenPanelGUI.Instance.ForceShow = false;
+    }
+
+    // The player may have died, respawned or been paused while the scoreboard was held, so go by the player
+    // now, not by the state from before: a dead player got the playing controls back, without Loadout.
+    private int StateAfterScoreboard()
+    {
+        LocalPlayer player;
+        if (!TryGetLocalPlayer(out player)) return _previousState;
+        if (player.IsGamePaused) return (int)TouchState.Paused;
+        return player.IsDead ? (int)TouchState.Death : (int)TouchState.Playing;
+    }
+
+    // A dead player keeps the Loadout button while paused (focus loss, the pause button, the chat tab), like
+    // the buttons below it in PlayerStateMsgHud.
+    private bool ShowLoadoutButton()
+    {
+        if (GamePageManager.IsCurrentPage(PageType.PreGame)) return false;
+        if (_stateMachine.CurrentStateId == (int)TouchState.Death) return true;
+
+        LocalPlayer player;
+        return _stateMachine.CurrentStateId == (int)TouchState.Paused && TryGetLocalPlayer(out player) && player.IsDead;
     }
 
     void OnScoreTouchBegan(Vector2 obj)
@@ -1001,6 +1136,7 @@ public class TouchInput : MonoSingleton<TouchInput>
             ScopeSwipe.Boundary = _scopeSwipeRect;
 
 #if UNITY_EDITOR || UNITY_IOS || UNITY_IPHONE || UNITY_ANDROID || UNITY_WEBGL
+        ClearDefaultSeedRects();
         ApplyLayout();
 #endif
     }
@@ -1061,8 +1197,7 @@ public class TouchInput : MonoSingleton<TouchInput>
 
         if (GameState.HasCurrentGame)
         {
-            bool showLoadout = !GamePageManager.IsCurrentPage(PageType.PreGame) &&
-                _stateMachine.CurrentStateId == (int)TouchState.Death;
+            bool showLoadout = ShowLoadoutButton();
             if (Buttons[(int)TouchKeyType.Loadout].Enabled != showLoadout)
             {
                 Buttons[(int)TouchKeyType.Loadout].Enabled = showLoadout;
@@ -1175,6 +1310,16 @@ public class TouchInput : MonoSingleton<TouchInput>
 
     private void LateUpdate()
     {
+        // Dying, pausing or opening the chat switches the jump button off while it is held, so its finger never
+        // lifts there. Left on, the player hopped by itself afterwards and the next jump tap was ignored.
+        if (WishJump && !IsJumpHeld) WishJump = false;
+
+        // Like 4.3.11: the crouch button is lit while crouched.
+        TouchButton crouch;
+        if (Buttons != null && Buttons.TryGetValue((int)TouchKeyType.Crouch, out crouch))
+            ((TouchButtonCircle)crouch).ShowHighlight = WishCrouch;
+        if (Dpad != null) Dpad.CrouchLit = WishCrouch;
+
         // Safety net for a lost TouchPhase.Ended or a fire button that got disabled while held:
         // if the fire button no longer owns a live finger, the PrimaryFire input must not stay 1.
         if (!IsFiring) return;
@@ -1196,6 +1341,16 @@ public class TouchInput : MonoSingleton<TouchInput>
             {
                 ReleasePrimaryFire("fire button no longer active");
             }
+        }
+    }
+
+    private bool IsJumpHeld
+    {
+        get
+        {
+            TouchButton jump;
+            return (Buttons != null && Buttons.TryGetValue((int)TouchKeyType.Jump, out jump) && jump != null && jump.IsActive) ||
+                (Dpad != null && Dpad.JumpButton != null && Dpad.JumpButton.IsActive);
         }
     }
 
@@ -1271,7 +1426,8 @@ public class TouchInput : MonoSingleton<TouchInput>
 
     void OnSecondaryFireTouchBegan(Vector2 obj)
     {
-        _toggleSecondaryFire = !_toggleSecondaryFire;
+        // Ask the weapon instead of the last tap: dying, pausing or switching weapons closes the scope as well.
+        _toggleSecondaryFire = !WeaponController.Instance.IsSecondaryAction;
         if (LogFireEvents) Debug.Log("[TouchFireLog] SECONDARY-FIRE button at " + obj + " toggle=" + _toggleSecondaryFire + " state=" + _stateMachine.CurrentStateId);
 
         CmuneEventHandler.Route(new InputChangeEvent(GameInputKey.SecondaryFire, _toggleSecondaryFire ? 1 : 0));
@@ -1279,7 +1435,8 @@ public class TouchInput : MonoSingleton<TouchInput>
         WeaponSlot weapon = WeaponController.Instance.GetCurrentWeapon();
         if (weapon == null) return;
 
-        if (_toggleSecondaryFire && weapon.Item.Configuration.SecondaryAction == WeaponSecondaryAction.Zoom)
+        // Not when the weapon ignored the tap (it was just being switched): the scope controls would stay on without a scope.
+        if (WeaponController.Instance.IsSecondaryAction && weapon.Item.Configuration.SecondaryAction == WeaponSecondaryAction.Zoom)
             _stateMachine.SetState((int)TouchState.Sniping);
         else
             _stateMachine.SetState((int)TouchState.Playing);
@@ -1533,6 +1690,7 @@ public class TouchInput : MonoSingleton<TouchInput>
             {
                 TouchInput.Instance.Buttons[(int)TouchKeyType.Menu].Enabled = true;
                 TouchInput.Instance.WeaponChanger.Enabled = true;
+                TouchInput.Instance.ConsumableChanger.UpdateConsumablesHeld();
                 TouchInput.Instance.ConsumableChanger.Enabled = true;
             }
             else if (GameStateController.Instance.StateMachine.CurrentStateId != (int)GameStateId.Tutorial)
@@ -1552,19 +1710,6 @@ public class TouchInput : MonoSingleton<TouchInput>
             }
 
             UpdateWalkingEnabled();
-
-#if UNITY_EDITOR || UNITY_IOS || UNITY_IPHONE || UNITY_ANDROID || UNITY_WEBGL
-            Rect qiRect = default(Rect);
-            if (WeaponsHud.Instance != null && WeaponsHud.Instance.QuickItems != null)
-                qiRect = WeaponsHud.Instance.QuickItems.GetSimpleCombinedRect();
-#else
-            Rect qiRect = default(Rect);
-            if (WeaponsHud.Instance != null && WeaponsHud.Instance.QuickItems != null)
-                qiRect = WeaponsHud.Instance.QuickItems.GetCombinedRect();
-#endif
-            if (qiRect.width <= 0 || qiRect.height <= 0)
-                qiRect = new Rect(Screen.width * 0.9f, Screen.height * 0.3f, 63, 60);
-            TouchInput.Instance.ConsumableChanger.Boundary = new Rect(qiRect.x, qiRect.y, qiRect.width, qiRect.height);
 
             TouchInput.Instance.Buttons[(int)TouchKeyType.Loadout].Enabled = false;
 
@@ -1823,7 +1968,7 @@ public class TouchInput : MonoSingleton<TouchInput>
             TouchInput.Instance.Buttons[(int)TouchKeyType.Score].Enabled = GameStateController.Instance.StateMachine.CurrentStateId != (int)GameStateId.Training;
             TouchInput.Instance.Buttons[(int)TouchKeyType.PrimaryFire].Enabled = false;
             TouchInput.Instance.Buttons[(int)TouchKeyType.SecondaryFire].Enabled = false;
-            TouchInput.Instance.Buttons[(int)TouchKeyType.Loadout].Enabled = false;
+            TouchInput.Instance.Buttons[(int)TouchKeyType.Loadout].Enabled = TouchInput.Instance.ShowLoadoutButton();
             TouchInput.Instance.Buttons[(int)TouchKeyType.MultiSecondaryFire].Enabled = false;
             TouchInput.Instance.WeaponChanger.Enabled = false;
             TouchInput.Instance.ConsumableChanger.Enabled = false;
@@ -2093,6 +2238,8 @@ public class TouchInput : MonoSingleton<TouchInput>
 
     private void OnPlayerRespawned(OnPlayerRespawnEvent ev)
     {
+        // Crouch is a toggle on touch, so it has to end with the life it was used in.
+        WishCrouch = false;
         _stateMachine.SetState((int)TouchState.Playing);
     }
 
