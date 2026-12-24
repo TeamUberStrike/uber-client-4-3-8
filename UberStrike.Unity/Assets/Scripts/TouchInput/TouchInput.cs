@@ -414,6 +414,7 @@ public class TouchInput : MonoSingleton<TouchInput>
         // Crouch behaves identically in both modes: tap to toggle, like the single-input
         // crouch circle (the D-pad crouch zone must NOT be a hold-to-crouch).
         Dpad.CrouchButton.OnTouchBegan += OnCrouchPushed;
+        Dpad.CrouchLitIcon = MobileIcons.CrouchIconActive;
 
         TouchButtonCircle jump = new TouchButtonCircle(MobileIcons.JumpIcon);
         jump.CenterPosition = _jumpPos;
@@ -1312,6 +1313,7 @@ public class TouchInput : MonoSingleton<TouchInput>
         TouchButton crouch;
         if (Buttons != null && Buttons.TryGetValue((int)TouchKeyType.Crouch, out crouch))
             ((TouchButtonCircle)crouch).ShowHighlight = WishCrouch;
+        if (Dpad != null) Dpad.CrouchLit = WishCrouch;
 
         // Safety net for a lost TouchPhase.Ended or a fire button that got disabled while held:
         // if the fire button no longer owns a live finger, the PrimaryFire input must not stay 1.
