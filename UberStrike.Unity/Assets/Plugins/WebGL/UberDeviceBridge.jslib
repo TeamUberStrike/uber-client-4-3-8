@@ -185,15 +185,8 @@ var UberDeviceBridge = {
 
     },
 
-    // Fingers on the canvas, oldest first. See UberReadTouches.
     $UberTouches: { fingers: null, nextId: 1 },
 
-    // Touch input for TouchSource.cs. Unity's own Input.touches mixes up fingers (see there), but
-    // the browser's identifier is unique among the fingers on the screen, so each finger is
-    // followed by it here and gets an id that is never used again.
-    // Writes 6 floats per finger: id, phase (0 = Began, 1 = Moved or resting, 3 = Ended), x, y and
-    // the x, y of the last read. Positions are 0-1 on the canvas, from the top left.
-    // Every finger gets its Began and its Ended in separate reads, also for a very short tap.
     UberReadTouches__deps: ['$UberTouches'],
     UberReadTouches: function(buffer, maxTouches, afterGap) {
         var state = UberTouches;
@@ -223,7 +216,6 @@ var UberDeviceBridge = {
                         continue;
                     }
 
-                    // Whole CSS pixels, like Unity.
                     var x = ((t.clientX - rect.left) | 0) / rect.width;
                     var y = ((t.clientY - rect.top) | 0) / rect.height;
                     if (f && !starts) {
@@ -235,7 +227,6 @@ var UberDeviceBridge = {
                     }
                 }
 
-                // A finger that the browser no longer lists is gone, even if its touchend got lost.
                 for (i = 0; i < state.fingers.length; i++) {
                     f = state.fingers[i];
                     var listed = false;
@@ -246,7 +237,6 @@ var UberDeviceBridge = {
                 }
             };
 
-            // Capture on window: runs before Unity's handler, which runs a frame inside the event.
             var events = ["touchstart", "touchmove", "touchend", "touchcancel"];
             for (var k = 0; k < events.length; k++) {
                 window.addEventListener(events[k], onTouch, { capture: true, passive: true });

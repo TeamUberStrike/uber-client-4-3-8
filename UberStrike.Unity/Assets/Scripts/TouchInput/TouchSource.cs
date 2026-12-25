@@ -3,17 +3,8 @@ using UnityEngine;
 public static class TouchSource
 {
 #if UNITY_WEBGL && !UNITY_EDITOR
-    // Input.touches mixes up fingers on WebGL. Unity gives out its finger ids on touchstart only:
-    // when Safari already lists a new finger in the touchend of another one, the new finger gets
-    // id 0, even if a resting finger has that id. Unity also stores the positions by place in the
-    // browser's list and updates only the fingers that changed, so a finger can get the position
-    // of another one when the list shifts (Chrome reuses the lowest free identifier).
-    //
-    // So the fingers are read from the browser itself (UberReadTouches), where every finger on
-    // the screen has its own identifier. The result behaves like the native touch input: stable
-    // ids, Stationary while a finger rests, and one Began and one Ended per finger.
     private const int MaxTouches = 16;
-    private const int TouchFields = 6; // id, phase, x, y, previous x, previous y
+    private const int TouchFields = 6;
 
     [System.Runtime.InteropServices.DllImport("__Internal")]
     private static extern int UberReadTouches(float[] buffer, int maxTouches, int afterGap);
@@ -28,7 +19,6 @@ public static class TouchSource
         {
             if (Time.frameCount != _builtFrame)
             {
-                // Taps from a time when nobody read the touches must not arrive late.
                 bool afterGap = Time.frameCount != _builtFrame + 1;
                 _builtFrame = Time.frameCount;
                 Rebuild(afterGap);
@@ -76,7 +66,6 @@ public static class TouchSource
         }
     }
 
-    // From the 0-1 position on the canvas (top left) to the pixels that Input.touches uses.
     private static Vector2 ToScreen(float x, float y)
     {
         return new Vector2(Mathf.Floor(x * Screen.width + 0.5f), Screen.height - 1 - Mathf.Floor(y * Screen.height + 0.5f));
