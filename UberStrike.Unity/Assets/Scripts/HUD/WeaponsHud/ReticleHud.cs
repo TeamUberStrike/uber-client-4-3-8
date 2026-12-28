@@ -18,7 +18,16 @@ public class ReticleHud : Singleton<ReticleHud>
         public Reticle Secondary;
     }
 
-    public bool Enabled { get; set; }
+    public bool Enabled
+    {
+        get { return _enabled; }
+        set
+        {
+            _enabled = value;
+            // The mobile scope is a HUD mesh, which stays on screen until it is hidden.
+            if (!value) HideMobileScope();
+        }
+    }
 
     public void ConfigureReticle(WeaponItemConfiguration weapon)
     {
@@ -33,6 +42,14 @@ public class ReticleHud : Singleton<ReticleHud>
     }
 
     public void Draw()
+    {
+        _mobileScopeDrawn = false;
+        DrawReticle();
+        // The mobile scope is a HUD mesh, which stays on screen until it is hidden.
+        if (!_mobileScopeDrawn) HideMobileScope();
+    }
+
+    private void DrawReticle()
     {
         if (_reticle == null) return;
         if (!WeaponController.Instance.HasAnyWeapon) return;
@@ -60,6 +77,10 @@ public class ReticleHud : Singleton<ReticleHud>
             if (_reticle.Secondary != null)
             {
                 _reticle.Secondary.Draw(new Rect((Screen.width - 64) * 0.5f, (Screen.height - 64) * 0.5f, 64, 64));
+            }
+            else if (!WeaponFeedbackManager.Instance.IsIronSighted && DrawMobileScope())
+            {
+                // Mobile: the scope is drawn behind the HUD by DrawMobileScope.
             }
             else if (!WeaponFeedbackManager.Instance.IsIronSighted)
             {
@@ -169,11 +190,81 @@ public class ReticleHud : Singleton<ReticleHud>
         Enabled = false;
     }
 
+    // Mobile only: the sniper scope as HUD quads BEHIND every other HUD element, so health, ammo and
+    // score stay readable on top of it like in the original mobile game. Drawn with the GUI, the scope
+    // covers them all, as the HUD meshes are rendered before the GUI. Same square scope and black side
+    // bars as the GUI scope. Returns false where it does not apply (PC), so the GUI scope is drawn.
+    private bool DrawMobileScope()
+    {
+        if (!ApplicationDataManager.IsMobile || !MeshGUIManager.Exists || HudTextures.ReticleSRZoom == null)
+            return false;
+
+        if (_mobileScope == null)
+        {
+            _mobileScope = new MeshGUIQuad(HudTextures.ReticleSRZoom);
+            _mobileScope.Name = "MobileScope";
+            _mobileScope.Depth = MobileScopeDepth;
+            _mobileScopeBars = new MeshGUIQuad[2];
+            for (int i = 0; i < _mobileScopeBars.Length; i++)
+            {
+                _mobileScopeBars[i] = new MeshGUIQuad(Texture2D.whiteTexture);
+                _mobileScopeBars[i].Name = "MobileScopeBar";
+                _mobileScopeBars[i].Color = Color.black;
+                _mobileScopeBars[i].Depth = MobileScopeDepth + 0.5f;
+            }
+        }
+
+        float size = Mathf.Min(Screen.width, Screen.height);
+        float w = (Screen.width - size) * 0.5f;
+        float h = (Screen.height - size) * 0.5f;
+
+        PlaceMobileScopeQuad(_mobileScope, new Rect(w, h, size, size));
+
+        // The bars reach 1 pixel under the scope, so no seam shows between them.
+        if (Screen.width > Screen.height)
+        {
+            PlaceMobileScopeQuad(_mobileScopeBars[0], new Rect(0, 0, w + 1, Screen.height));
+            PlaceMobileScopeQuad(_mobileScopeBars[1], new Rect(size + w - 1, 0, w + 1, Screen.height));
+        }
+        else
+        {
+            PlaceMobileScopeQuad(_mobileScopeBars[0], new Rect(0, 0, Screen.width, h + 1));
+            PlaceMobileScopeQuad(_mobileScopeBars[1], new Rect(0, h + size - 1, Screen.width, h + 1));
+        }
+
+        _mobileScopeDrawn = true;
+        return true;
+    }
+
+    private static void PlaceMobileScopeQuad(MeshGUIQuad quad, Rect rect)
+    {
+        Texture tex = quad.Texture;
+        quad.Position = new Vector2(rect.x, rect.y);
+        quad.Scale = new Vector2(rect.width / tex.width, rect.height / tex.height);
+        quad.Show();
+        quad.Draw();
+    }
+
+    private void HideMobileScope()
+    {
+        if (_mobileScope == null) return;
+        _mobileScope.Hide();
+        for (int i = 0; i < _mobileScopeBars.Length; i++)
+            _mobileScopeBars[i].Hide();
+    }
+
+    // Behind every HUD mesh: those use depths 0 to 8 (a larger depth is further back).
+    private const float MobileScopeDepth = 9.5f;
+
     private ReticleConfiguration _reticle;
     private UberstrikeItemClass _weaponClass;
     private ReticleState _curState;
     private bool _isDisplayingEnemyReticle;
     private float _enemyReticleHideTime;
+    private bool _enabled;
+    private bool _mobileScopeDrawn;
+    private MeshGUIQuad _mobileScope;
+    private MeshGUIQuad[] _mobileScopeBars;
     #endregion
 }
 

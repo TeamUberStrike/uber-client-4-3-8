@@ -106,6 +106,10 @@ public class TouchDPad : TouchBaseControl
 
     public float MinGUIAlpha = 0.3f;
 
+    // Lit crouch circle, drawn over the one in the D-pad picture while crouched.
+    public Texture CrouchLitIcon;
+    public bool CrouchLit;
+
     public TouchDPad()
         : base()
     {
@@ -290,6 +294,14 @@ public class TouchDPad : TouchBaseControl
         // Draw scaled to _dpadRect (GUI.Label renders the image at its natural size, ignoring the
         // rect, so the editor's Scale never showed in-game — the size mismatch with the editor).
         GUI.DrawTexture(_dpadRect, _dpad.image, ScaleMode.StretchToFill, true);
+
+        if (CrouchLit && CrouchLitIcon != null)
+        {
+            // 1.206: the circle in the picture is that much bigger. Its figure leans 15 degrees to the left.
+            Vector2 size = new Vector2(CrouchLitIcon.width, CrouchLitIcon.height) * 1.206f * Scale;
+            GUI.matrix = GUI.matrix * Matrix4x4.TRS(_crouchCenter, Quaternion.Euler(0, 0, -15), Vector3.one) * Matrix4x4.TRS(-_crouchCenter, Quaternion.identity, Vector3.one);
+            GUI.DrawTexture(new Rect(_crouchCenter.x - size.x / 2, _crouchCenter.y - size.y / 2, size.x, size.y), CrouchLitIcon, ScaleMode.StretchToFill, true);
+        }
 
         GUI.matrix = Matrix4x4.identity;
         GUI.color = Color.white;

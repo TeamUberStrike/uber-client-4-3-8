@@ -56,6 +56,12 @@ public class ArmorHud : Singleton<ArmorHud>
 
     public void Update()
     {
+        if (MobileMenuScale.Active)
+        {
+            UpdateMobile();
+            return;
+        }
+
         float delta = (Screen.height * 20 / 660) - 20;
 
         _armorCarriedValue.Position = new Vector2(Screen.width - 625 - delta, 327);
@@ -71,5 +77,27 @@ public class ArmorHud : Singleton<ArmorHud>
         _defenseBonusSymbol.Scale = Vector2.one * 0.3f;
         _defenseBonusText.Position = new Vector2(Screen.width - 602, 442);
         _defenseBonusText.Scale = Vector2.one * 0.25f;
+    }
+
+    // Phones and tablets draw the shop scaled up, so it covered the fixed spots above. Same layout, beside the
+    // scaled shop and grown with the screen like the texts themselves (660 is the height it was made for).
+    private void UpdateMobile()
+    {
+        float shopLeft = MobileMenuScale.MenuToScreenX(MobileMenuScale.VirtualWidth - ShopPageGUI.ShopWidth);
+        float unit = Screen.height / 660f;
+
+        Place(_armorCarriedValue, shopLeft - 35 * unit, 327 * unit, 0.4f);
+        Place(_armorCarriedSymbol, shopLeft - 15 * unit, 331.2f * unit, 0.25f);
+        Place(_armorCarriedText, shopLeft - 12 * unit, 352 * unit, 0.25f);
+
+        Place(_defenseBonusValue, shopLeft - 30 * unit, 417 * unit, 0.4f);
+        Place(_defenseBonusSymbol, shopLeft - 12 * unit, 421 * unit, 0.3f);
+        Place(_defenseBonusText, shopLeft - 12 * unit, 442 * unit, 0.25f);
+    }
+
+    private static void Place(MeshGUIText text, float right, float y, float scale)
+    {
+        text.Position = new Vector2(right, y);
+        text.Scale = Vector2.one * scale;
     }
 }

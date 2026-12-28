@@ -94,16 +94,18 @@ public class TouchWeaponChanger : TouchButton
 
     void TouchWeaponChanger_OnTouchEnded(Vector2 obj)
     {
+        // A tap does the same as a swipe to the left: primary, secondary, tertiary, melee.
+        // WeaponController has the two keys crossed (NextWeapon goes one slot back, PrevWeapon one forward).
         if (!_touchUsed)
         {
-            if (OnNextWeapon != null)
+            if (OnPrevWeapon != null)
             {
-                OnNextWeapon();
+                OnPrevWeapon();
             }
             WeaponSlot currentWeapon = WeaponController.Instance.GetCurrentWeapon();
             if (currentWeapon != null)
             {
-                GenerateNewQuad(currentWeapon.Item.ItemClass, false);
+                GenerateNewQuad(currentWeapon.Item.ItemClass, true);
             }
         }
         _touchUsed = true;

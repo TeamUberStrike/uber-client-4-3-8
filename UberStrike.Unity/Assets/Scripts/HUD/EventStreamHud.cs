@@ -26,6 +26,20 @@ public class EventStreamHud : Singleton<EventStreamHud>
             DequeueEvent();
             ResetTransform();
         }
+
+        if (MobileMenuScale.Active)
+        {
+            // Follows the top bar, which slides in over this spot while paused.
+            _entireGroup.Position = MobilePosition();
+
+            // The weapon icon is back after the scope or a pause: drop the oldest lines that would run over it.
+            int max = MobileMaxEventNum();
+            if (_textGroup.Group.Count > max)
+            {
+                while (_textGroup.Group.Count > max) DequeueEvent();
+                ResetTransform();
+            }
+        }
     }
 
     public void AddEventText(string subjective, TeamID subTeamId, string verb, string objective = "", TeamID objTeamId = TeamID.NONE)
@@ -34,7 +48,7 @@ public class EventStreamHud : Singleton<EventStreamHud>
         {
             UpdateNextRemoveEventTime();
         }
-        if (ReachMaxEventNum())
+        while (ReachMaxEventNum())
         {
             DequeueEvent();
         }
@@ -80,7 +94,50 @@ public class EventStreamHud : Singleton<EventStreamHud>
 
     private bool ReachMaxEventNum()
     {
-        return _textGroup.Group.Count == _maxEventNum && _maxEventNum > 0;
+        int max = MobileMenuScale.Active ? MobileMaxEventNum() : _maxEventNum;
+        return _textGroup.Group.Count >= max && max > 0;
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Mobile: every line centred between the scoreboard and the ammo. (It used to grow down from 85% of
+    // the height, so from the seventh line on it ran off the screen.)
+    // ---------------------------------------------------------------------------------------------
+
+    // The scoreboard is centred and its boxes end 16.5% of the height beside the middle, see MatchStatusHud.
+    private static float MobileLeft { get { return Screen.width * 0.5f + Screen.height * 0.18f; } }
+
+    // Left of three ammo digits, see AmmoHud.
+    private static float MobileRight
+    {
+        get
+        {
+            float inset = Mathf.Max(MobileMenuScale.InsetLeftPixels, MobileMenuScale.InsetRightPixels);
+            return Screen.width * 0.98f - inset - Screen.height * 0.165f;
+        }
+    }
+
+    private static Vector2 MobilePosition()
+    {
+        float y = Screen.height * 0.035f;
+        if (GlobalUIRibbon.Exists)
+            y = Mathf.Max(y, (GlobalUIRibbon.Instance.GetHeight() + 8f) * MobileMenuScale.Scale);
+        return new Vector2((MobileLeft + MobileRight) * 0.5f, y);
+    }
+
+    // As many lines as fit above the weapon icon, unless the widest possible line passes beside it.
+    private int MobileMaxEventNum()
+    {
+        if (!TouchInput.Exists || TouchInput.Instance.WeaponChanger == null || !TouchInput.Instance.WeaponChanger.Enabled)
+            return _maxEventNum;
+
+        Rect weapon = TouchInput.Instance.WeaponChanger.Boundary;
+        Vector2 position = MobilePosition();
+        float halfWidth = Mathf.Min((MobileRight - MobileLeft) * 0.5f, Screen.height * 0.2f);
+        if (weapon.yMax < position.y || weapon.xMin > position.x + halfWidth || weapon.xMax < position.x - halfWidth)
+            return _maxEventNum;
+
+        float lineHeight = Screen.height * 0.02f + _vertGapBetweenText;
+        return Mathf.Clamp(Mathf.FloorToInt((weapon.yMin - position.y) / lineHeight), 3, _maxEventNum);
     }
 
     private void UpdateNextRemoveEventTime()
@@ -155,10 +212,10 @@ public class EventStreamHud : Singleton<EventStreamHud>
         ResetTextGroupTransform();
         ResetBlurTransform();
 #if UNITY_ANDROID || UNITY_IPHONE
-        _entireGroup.Position = new Vector2(Screen.width * 0.5f, Screen.height * 0.85f);
+        _entireGroup.Position = MobilePosition();
 #elif UNITY_WEBGL
         _entireGroup.Position = (ApplicationDataManager.IsMobile)
-            ? new Vector2(Screen.width * 0.5f, Screen.height * 0.85f)
+            ? MobilePosition()
             : new Vector2(Screen.width * 0.95f, Screen.height * 0.02f);
 #else
         _entireGroup.Position = new Vector2(Screen.width * 0.95f, Screen.height * 0.02f);
@@ -170,14 +227,24 @@ public class EventStreamHud : Singleton<EventStreamHud>
         for (int i = 0; i < _textGroup.Group.Count; i++)
         {
             Animatable2DGroup eventTextGroup = _textGroup.Group[i] as Animatable2DGroup;
-            ResetEventTextTransform(eventTextGroup);
-            eventTextGroup.Position = new Vector2(0.0f,
-                i * (eventTextGroup.Rect.height + _vertGapBetweenText));
+            ResetEventTextTransform(eventTextGroup, _textScale);
+            float lineHeight = eventTextGroup.Rect.height;
+            float x = 0.0f;
+            if (MobileMenuScale.Active)
+            {
+                // Two long names shrink to fit; the line starts at its right end, so centring moves it right.
+                float room = MobileRight - MobileLeft;
+                if (eventTextGroup.Rect.width > room)
+                    ResetEventTextTransform(eventTextGroup, _textScale * room / eventTextGroup.Rect.width);
+                x = eventTextGroup.Rect.width * 0.5f;
+            }
+            eventTextGroup.Position = new Vector2(x,
+                i * (lineHeight + _vertGapBetweenText));
             eventTextGroup.UpdateMeshGUIPosition();
         }
     }
 
-    private void ResetEventTextTransform(Animatable2DGroup eventTextGroup)
+    private void ResetEventTextTransform(Animatable2DGroup eventTextGroup, float textScale)
     {
         MeshGUIText subjectiveText = eventTextGroup.Group[0] as MeshGUIText;
         MeshGUIText verbText = eventTextGroup.Group[1] as MeshGUIText;
@@ -185,14 +252,14 @@ public class EventStreamHud : Singleton<EventStreamHud>
 
         float xOffset = 0.0f;
         objectiveText.Position = Vector2.zero;
-        objectiveText.Scale = Vector2.one * _textScale;
+        objectiveText.Scale = Vector2.one * textScale;
         xOffset -= (objectiveText.Rect.width + _horzGapBetweenText);
         verbText.Position = new Vector2(xOffset, 0.0f);
-        verbText.Scale = Vector2.one * _textScale;
+        verbText.Scale = Vector2.one * textScale;
         verbText.BitmapMeshText.ShadowColor = new Color(1.0f, 1.0f, 1.0f, 0.0f);
         xOffset -= (verbText.Rect.width + _horzGapBetweenText);
         subjectiveText.Position = new Vector2(xOffset, 0.0f);
-        subjectiveText.Scale = Vector2.one * _textScale;
+        subjectiveText.Scale = Vector2.one * textScale;
     }
 
     private void ResetBlurTransform()
@@ -201,7 +268,8 @@ public class EventStreamHud : Singleton<EventStreamHud>
         float blurHeight = _textGroup.Rect.height * HudStyleUtility.BLUR_HEIGHT_SCALE_FACTOR;
         _glowBlur.Scale = new Vector2(blurWidth / HudTextures.WhiteBlur128.width,
             blurHeight / HudTextures.WhiteBlur128.height);
-        _glowBlur.Position = new Vector2((-blurWidth - _textGroup.Rect.width) / 2,
+        float middle = MobileMenuScale.Active ? 0.0f : -_textGroup.Rect.width / 2;
+        _glowBlur.Position = new Vector2(middle - blurWidth / 2,
             (_textGroup.Rect.height - blurHeight) / 2);
     }
 

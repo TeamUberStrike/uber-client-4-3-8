@@ -56,6 +56,10 @@ public class TouchButtonCircle : TouchButton
         }
     }
 
+    // Drawn instead of the normal icon while ShowHighlight is on.
+    public Texture ActiveIcon;
+    public bool ShowHighlight;
+
     public bool ShowEffect = true;
 
     public float EffectTime = 0.25f;
@@ -117,7 +121,8 @@ public class TouchButtonCircle : TouchButton
         // DrawTexture (not GUI.Label) so the icon scales with the layout-adjustable Boundary.
         if (Content != null && Content.image != null)
         {
-            GUI.DrawTexture(Boundary, Content.image, ScaleMode.StretchToFill, true);
+            Texture icon = ShowHighlight && ActiveIcon != null ? ActiveIcon : Content.image;
+            GUI.DrawTexture(Boundary, icon, ScaleMode.StretchToFill, true);
         }
         else
         {

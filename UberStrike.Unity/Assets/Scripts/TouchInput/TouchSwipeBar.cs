@@ -33,6 +33,9 @@ public class TouchSwipeBar : TouchControl
 
     public int SwipeThreshold = 60;
 
+    // Where the picture is drawn. Boundary, the touch area, can be wider.
+    public Rect Picture;
+
     public GUIContent Content;
     public GUIStyle Style;
 
@@ -73,7 +76,12 @@ public class TouchSwipeBar : TouchControl
 
     public override void Draw()
     {
-        if (Content != null)
+        // DrawTexture (not GUI.Label) so the bar can be scaled: a label draws an image at its own pixel size.
+        if (Content != null && Content.image != null)
+        {
+            GUI.DrawTexture(Picture.width > 0 ? Picture : Boundary, Content.image, ScaleMode.StretchToFill, true);
+        }
+        else if (Content != null)
         {
             GUI.Label(Boundary, Content);
         }

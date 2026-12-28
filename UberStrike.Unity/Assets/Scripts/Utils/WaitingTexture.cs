@@ -9,11 +9,11 @@ public static class WaitingTexture
         else
             size = Mathf.Clamp(size, 1, 32);
 
-        // Rotate about the texture's real screen position so it spins in place.
-        Vector2 sp = GUIUtility.GUIToScreenPoint(position);
-        Vector2 pivot = new Vector2(sp.x, Screen.height - sp.y);
+        // Spin about the texture's centre: the pivot in top-level GUI units (inside any groups), rotated after
+        // the current matrix so it also spins in place under the mobile menu scale.
+        Vector2 pivot = GUITools.ToTopLevel(new Rect(position.x, position.y, 0, 0)).position;
         Matrix4x4 prev = GUI.matrix;
-        GUIUtility.RotateAroundPivot(Angle, pivot);
+        GUI.matrix = prev * Matrix4x4.TRS(pivot, Quaternion.Euler(0, 0, Angle), Vector3.one) * Matrix4x4.TRS(-pivot, Quaternion.identity, Vector3.one);
         GUI.DrawTexture(new Rect(position.x - size * 0.5f, position.y - size * 0.5f, size, size), UberstrikeTextures.Waiting);
         GUI.matrix = prev;
     }

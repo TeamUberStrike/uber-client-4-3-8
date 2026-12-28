@@ -72,20 +72,29 @@ public class InGameChatHud : Singleton<InGameChatHud>
         {
         }
 
+        bool expired = false;
         for (int i = _chatMsgs.Count - 1; i >= 0; i--)
         {
             _chatMsgs[i].Timer -= Time.deltaTime * MsgFadeSpeed;
-            if (_chatMsgs[i].Timer < 0) _chatMsgs.RemoveAt(i);
+            if (_chatMsgs[i].Timer < 0)
+            {
+                _chatMsgs.RemoveAt(i);
+                expired = true;
+            }
         }
 
         // mid left like steam: input line 30% above bottom
         float screenHeight = Screen.height / Scale;
-        float top = screenHeight * 0.3f;
-        float height = screenHeight * 0.4f;
-        if (top != MsgPosition.y || height != MsgPosition.height)
+        Rect box = new Rect(10, screenHeight * 0.3f, 300, screenHeight * 0.4f);
+        bool topLeft = UsesTopLeftBox;
+        if (topLeft) box = TopLeftBox();
+
+        bool resized = box.width != MsgPosition.width;
+        if (box != MsgPosition || topLeft != _topLeft || (expired && topLeft))
         {
-            MsgPosition.y = top;
-            MsgPosition.height = height;
+            MsgPosition = box;
+            _topLeft = topLeft;
+            if (resized) MeasureMessages();
             UpdateMessagePosition();
         }
 
@@ -98,15 +107,14 @@ public class InGameChatHud : Singleton<InGameChatHud>
         GUI.depth = (int)GuiDepth.Chat;
 
         if (TabScreenPanelGUI.Enabled) return;
+        // Mobile: the Chat tab of the side panel shows the same messages.
+        if (_topLeft && InGameChatPageGUI.IsOpen) return;
 
         EnsureStyles();
 
-        // Drawn in screen pixels (see Px); on mobile shift right by the safe-area inset, like the menus.
-        Rect group = Px(MsgPosition);
-        if (MobileMenuScale.Active) group.x += Mathf.Round(MobileMenuScale.InsetLeftPixels);
-        GUI.BeginGroup(group);
+        GUI.BeginGroup(ScreenGroup());
         {
-            DoChatMessages();
+            if (!MessagesOverButtons) DoChatMessages();
 
             if (ClientCommCenter.IsPlayerMuted)
                 DoMuteMessage();
@@ -122,6 +130,40 @@ public class InGameChatHud : Singleton<InGameChatHud>
             GUI.FocusControl("input");
             _doFocusOnChat = false;
         }
+    }
+
+    // Mobile: drawn right after the touch buttons, so the messages stay readable over a button moved onto them.
+    public void DrawOverTouchButtons()
+    {
+        if (!Enabled || !MessagesOverButtons || TabScreenPanelGUI.Enabled || InGameChatPageGUI.IsOpen) return;
+
+        EnsureStyles();
+        GUI.BeginGroup(ScreenGroup());
+        DoChatMessages();
+        GUI.EndGroup();
+        GUI.color = Color.white;
+    }
+
+    // Not while a popup or panel is open: the touch buttons are drawn above those.
+    private bool MessagesOverButtons
+    {
+        get
+        {
+#if UNITY_EDITOR || UNITY_IOS || UNITY_IPHONE || UNITY_ANDROID || UNITY_WEBGL
+            return _topLeft && !MobileControlLayout.EditMode && !PopupSystem.IsAnyPopupOpen && !PanelManager.IsAnyPanelOpen;
+#else
+            return false;
+#endif
+        }
+    }
+
+    // Drawn in screen pixels (see Px); on mobile shift right by the safe-area inset, like the menus.
+    private Rect ScreenGroup()
+    {
+        Rect group = Px(MsgPosition);
+        if (MobileMenuScale.Active) group.x += Mathf.Round(MobileMenuScale.InsetLeftPixels);
+        if (_topLeft) group.height += Mathf.Round(InputHeight * Scale);
+        return group;
     }
 
     private InGameChatHud()
@@ -170,7 +212,8 @@ public class InGameChatHud : Singleton<InGameChatHud>
     {
         MsgStyle.wordWrap = true;
 
-        for (int i = 0; i < _chatMsgs.Count; i++)
+        int count = _topLeft ? Mathf.Min(_fittingMsgs, _chatMsgs.Count) : _chatMsgs.Count;
+        for (int i = 0; i < count; i++)
         {
             ChatMessage msg = _chatMsgs[i];
             string senderStr = msg.Sender + ": ";
@@ -192,10 +235,10 @@ public class InGameChatHud : Singleton<InGameChatHud>
 
     private void DoChatInput()
     {
-        Rect pos = Px(new Rect(44, MsgPosition.height - InputHeight, MsgPosition.width - 44, InputHeight));
+        Rect pos = Px(new Rect(44, InputRowY, MsgPosition.width - 44, InputHeight));
 
         if (Event.current.rawType == EventType.MouseDown &&
-            !Px(new Rect(0, MsgPosition.height - InputHeight, MsgPosition.width, InputHeight)).Contains(Event.current.mousePosition))
+            !Px(new Rect(0, InputRowY, MsgPosition.width, InputHeight)).Contains(Event.current.mousePosition))
         {
             _closeOnMouseUp = true;
         }
@@ -253,7 +296,7 @@ public class InGameChatHud : Singleton<InGameChatHud>
 
     private void DrawInputLineLabel(string text, Color shadow, Color color)
     {
-        Rect r = Px(new Rect(0, MsgPosition.height - InputHeight, MsgPosition.width, InputHeight));
+        Rect r = Px(new Rect(0, InputRowY, MsgPosition.width, InputHeight));
         GUI.color = shadow;
         GUI.Label(new Rect(r.x + ShadowOffset, r.y + ShadowOffset, r.width, r.height), text, MsgStyle);
         GUI.color = color;
@@ -284,6 +327,7 @@ public class InGameChatHud : Singleton<InGameChatHud>
     public void ClearHistory()
     {
         _chatMsgs.Clear();
+        _messagesHeight = 0;
     }
 
     public void SendChatMessage()
@@ -307,6 +351,7 @@ public class InGameChatHud : Singleton<InGameChatHud>
         _skipEnterUp = false;
         _inputContent = string.Empty;
         _chatMsgs.Clear();
+        _messagesHeight = 0;
     }
 
     private void CloseInput()
@@ -373,8 +418,84 @@ public class InGameChatHud : Singleton<InGameChatHud>
             InputManager.Instance.IsInputEnabled = true;
     }
 
+    // Mobile, in a match: top left, beside the default place of the round buttons (moving them does not move the
+    // chat) and below whatever is up there right now (HP and AP, the top bar, the objective text, or the death
+    // messages and Respawn while Loadout is open). PC, the join screen and the end of match keep the mid left box.
+    private static bool UsesTopLeftBox
+    {
+        get
+        {
+            return MobileMenuScale.Active && TouchInput.Exists &&
+                !GamePageManager.IsCurrentPage(PageType.PreGame) && !GamePageManager.IsCurrentPage(PageType.EndOfMatch);
+        }
+    }
+
+    private static Rect TopLeftBox()
+    {
+        float scale = MobileMenuScale.Scale;
+        float gap = 8f * scale;
+
+        float top = Screen.height * 0.092f;    // below HP and AP
+        float bottom = Screen.height * 0.295f; // above the kill message
+        if (GlobalUIRibbon.Exists) top = Mathf.Max(top, GlobalUIRibbon.Instance.GetHeight() * scale);
+
+        float objectiveBottom = GameModeObjectiveHud.Instance.ShownBottom;
+        if (objectiveBottom > top)
+        {
+            top = objectiveBottom;
+            bottom = Mathf.Max(bottom, Screen.height * 0.41f);
+        }
+        top += gap;
+
+        float panelOpen = PlayerStateMsgHud.TouchPanelOpen;
+        if (panelOpen > 0f)
+        {
+            top = Mathf.Lerp(top, PlayerStateMsgHud.StackBottom + gap, panelOpen);
+            bottom = Mathf.Lerp(bottom, PlayerStateMsgHud.TouchStackTop * scale - gap, panelOpen);
+        }
+
+        float viewWidth = Screen.width * CameraRectController.Instance.Width;
+        float left = TouchInput.RoundButtonColumnRight + gap;
+        float width = Mathf.Min(300f * scale, viewWidth - gap - left);
+
+        // Layout units; Draw adds the left inset.
+        return new Rect((left - MobileMenuScale.InsetLeftPixels) / scale, top / scale, width / scale, (bottom - top) / scale);
+    }
+
+    // The newest messages that fit, the oldest of them on the first line. The newest always shows. The others are
+    // only hidden: the room changes, so they can come back until their time is up.
+    private void UpdateTopLeftPosition()
+    {
+        _fittingMsgs = 0;
+        _messagesHeight = 0;
+        while (_fittingMsgs < _chatMsgs.Count && (_fittingMsgs == 0 || _messagesHeight + _chatMsgs[_fittingMsgs].Height <= MsgPosition.height))
+        {
+            _messagesHeight += _chatMsgs[_fittingMsgs].Height;
+            _fittingMsgs++;
+        }
+
+        int y = 0;
+        for (int i = _fittingMsgs - 1; i >= 0; i--)
+        {
+            _chatMsgs[i].Position.y = y;
+            y += _chatMsgs[i].Height;
+        }
+    }
+
+    // Row of the input line and the mute and spam notes: the bottom of the box, top left right below the messages.
+    private float InputRowY
+    {
+        get { return _topLeft ? _messagesHeight : MsgPosition.height - InputHeight; }
+    }
+
     private void UpdateMessagePosition()
     {
+        if (_topLeft)
+        {
+            UpdateTopLeftPosition();
+            return;
+        }
+
         int length = 0;
         int index = 0;
         bool remove = false;
@@ -450,12 +571,18 @@ public class InGameChatHud : Singleton<InGameChatHud>
         _msgStyleCache = ScaledStyle(BlueStonez.label_ingamechat, scale);
         _textFieldStyleCache = null;
 
+        MeasureMessages();
+        UpdateMessagePosition();
+    }
+
+    private void MeasureMessages()
+    {
         foreach (var msg in _chatMsgs)
         {
             msg.Height = MessageHeight(msg.Sender + ": " + msg.Content);
             msg.Position.height = msg.Height;
+            msg.Position.width = MsgPosition.width;
         }
-        UpdateMessagePosition();
     }
 
     private GUIStyle ScaledStyle(GUIStyle source, float scale)
@@ -492,6 +619,9 @@ public class InGameChatHud : Singleton<InGameChatHud>
     private bool _canInput = false;
 
     private Rect MsgPosition = new Rect(10, 160, 300, 360);
+    private bool _topLeft;
+    private int _messagesHeight;
+    private int _fittingMsgs;
     private float MsgLifespan = 10;
     private float MsgFadeSpeed = 1;
 

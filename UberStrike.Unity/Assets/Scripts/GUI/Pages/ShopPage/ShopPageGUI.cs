@@ -12,7 +12,7 @@ public class ShopPageGUI : PageGUI
 
     private const int SlotHeight = 70;
     private const int LoadoutWidth = 190;
-    private const int ShopWidth = 590;
+    public const int ShopWidth = 590;
     private static readonly Color PanelBackingColor = new Color(0.12f, 0.12f, 0.12f, 1f);
 
     MasBundleShopGUI _masBundleGui = new MasBundleShopGUI();
