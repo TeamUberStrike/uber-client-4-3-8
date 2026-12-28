@@ -75,6 +75,31 @@ public class RocketProjectile : Projectile
         if (_light != null)
         {
             _light.enabled = ApplicationDataManager.ApplicationOptions.VideoQualityLevel == 2;
+            if (_light.renderMode == LightRenderMode.ForcePixel)
+                _flightIntensity = _light.intensity = Mathf.Min(_light.intensity, FlightLightIntensity);
+        }
+    }
+
+    // Cannon shots light the walls and floor they fly past (pixel light). Close to the surface they hit, the
+    // light would burn a bright patch into the explosion, so it fades out over the last metres of the flight:
+    // the explosion looks the same as before.
+    private const float FlightLightIntensity = 1.5f;
+    private const float FlightLightFadeDistance = 4f;
+    private float _flightIntensity;
+
+    protected override void Update()
+    {
+        base.Update();
+
+        if (_flightIntensity > 0 && _light != null && _light.enabled)
+        {
+            Vector3 velocity = Rigidbody.velocity;
+            float speed = velocity.magnitude;
+            float fade = 1f;
+            RaycastHit hit;
+            if (speed > 0.01f && Physics.Raycast(transform.position, velocity / speed, out hit, FlightLightFadeDistance, CollisionMask, QueryTriggerInteraction.Ignore))
+                fade = hit.distance / FlightLightFadeDistance;
+            _light.intensity = _flightIntensity * fade * fade;
         }
     }
 
