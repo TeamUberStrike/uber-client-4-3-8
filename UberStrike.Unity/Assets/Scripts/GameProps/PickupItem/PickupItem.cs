@@ -68,12 +68,12 @@ public class PickupItem : MonoBehaviour
     {
         if (PickupID == ev.PickupID)
         {
-            SetItemAvailable(ev.ShowItem);
-
             if (!ev.ShowItem && IsAvailable)
             {
                 OnRemotePickup();
             }
+
+            SetItemAvailable(ev.ShowItem);
         }
     }
 
