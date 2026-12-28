@@ -159,6 +159,7 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
         }
 
         PlayerDataManager.Instance.ServerLocalPlayerMemberView = loginResult.MemberView;
+        PlayerDataManager.IsAccountComplete = loginResult.IsAccountComplete;
         ApplicationDataManager.ServerDateTime = loginResult.ServerTime;
         CmuneEventHandler.Route(new LoginEvent(loginResult.MemberView.PublicProfile.AccessLevel));
 
