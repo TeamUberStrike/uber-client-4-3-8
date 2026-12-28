@@ -20,6 +20,8 @@ public class KillComboCounter
     public void ResetCounter()
     {
         _killCounter = 0;
+        // next kill starts a new combo (no "Double Kill" off a kill before the reset)
+        _lastKillTime = float.NegativeInfinity;
     }
 
     #region Private fields
