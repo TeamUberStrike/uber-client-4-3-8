@@ -99,6 +99,10 @@
       });
       rotateOverlay.addEventListener('click', tryLockLandscape);
 
+      // Phones have no mouse cursor. Ignore the game's cursor lock there, because the
+      // browser shows a message about it in every match.
+      if (isMobileDevice()) canvas.requestPointerLock = function() {};
+
       // Android only: a tap hides the status bar and the navigation buttons.
       // Browsers do not allow fullscreen without a tap.
       // The whole page goes fullscreen, because the keyboard is not part of the canvas.
