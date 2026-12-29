@@ -98,6 +98,18 @@
         if (document.fullscreenElement) tryLockLandscape();
       });
       rotateOverlay.addEventListener('click', tryLockLandscape);
+
+      // Android only: a tap hides the status bar and the navigation buttons.
+      // Browsers do not allow fullscreen without a tap.
+      // The whole page goes fullscreen, because the keyboard is not part of the canvas.
+      function tryEnterFullscreen() {
+        if (document.fullscreenElement || !document.documentElement.requestFullscreen) return;
+        if (window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) return;
+        document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(function() {});
+      }
+      if (/Android/i.test(navigator.userAgent)) {
+        document.addEventListener('touchend', tryEnterFullscreen, { capture: true, passive: true });
+      }
       updateOrientationOverlay();
 
 

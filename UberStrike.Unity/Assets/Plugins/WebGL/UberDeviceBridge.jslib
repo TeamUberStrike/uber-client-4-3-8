@@ -185,6 +185,99 @@ var UberDeviceBridge = {
 
     },
 
+    $UberTouches: { fingers: null, nextId: 1 },
+
+    UberReadTouches__deps: ['$UberTouches'],
+    UberReadTouches: function(buffer, maxTouches, afterGap) {
+        var state = UberTouches;
+
+        if (!state.fingers) {
+            state.fingers = [];
+
+            var onTouch = function(e) {
+                var canvas = document.getElementById("unity-canvas");
+                if (!canvas) return;
+                var rect = canvas.getBoundingClientRect();
+                var starts = e.type === "touchstart";
+                var ends = e.type === "touchend" || e.type === "touchcancel";
+                var i, j, f;
+
+                for (i = 0; i < e.changedTouches.length; i++) {
+                    var t = e.changedTouches[i];
+                    if (t.target !== canvas) continue;
+
+                    f = null;
+                    for (j = 0; j < state.fingers.length; j++) {
+                        if (!state.fingers[j].ended && state.fingers[j].identifier === t.identifier) f = state.fingers[j];
+                    }
+
+                    if (ends) {
+                        if (f) f.ended = true;
+                        continue;
+                    }
+
+                    var x = ((t.clientX - rect.left) | 0) / rect.width;
+                    var y = ((t.clientY - rect.top) | 0) / rect.height;
+                    if (f && !starts) {
+                        f.x = x;
+                        f.y = y;
+                    } else {
+                        if (f) f.ended = true;
+                        state.fingers.push({ id: state.nextId++, identifier: t.identifier, x: x, y: y, lastX: x, lastY: y, began: false, ended: false });
+                    }
+                }
+
+                for (i = 0; i < state.fingers.length; i++) {
+                    f = state.fingers[i];
+                    var listed = false;
+                    for (j = 0; j < e.touches.length; j++) {
+                        if (e.touches[j].identifier === f.identifier) listed = true;
+                    }
+                    if (!listed) f.ended = true;
+                }
+            };
+
+            var events = ["touchstart", "touchmove", "touchend", "touchcancel"];
+            for (var k = 0; k < events.length; k++) {
+                window.addEventListener(events[k], onTouch, { capture: true, passive: true });
+            }
+            document.addEventListener("visibilitychange", function() {
+                if (!document.hidden) return;
+                for (var i = 0; i < state.fingers.length; i++) state.fingers[i].ended = true;
+            });
+        }
+
+        var kept = [];
+        var count = 0;
+        for (var n = 0; n < state.fingers.length; n++) {
+            var finger = state.fingers[n];
+            if (afterGap && finger.ended && !finger.began) continue;
+            if (count >= maxTouches) {
+                kept.push(finger);
+                continue;
+            }
+
+            var phase = !finger.began ? 0 : finger.ended ? 3 : 1;
+            var o = (buffer >> 2) + count * 6;
+            HEAPF32[o] = finger.id;
+            HEAPF32[o + 1] = phase;
+            HEAPF32[o + 2] = phase === 1 ? finger.x : finger.lastX;
+            HEAPF32[o + 3] = phase === 1 ? finger.y : finger.lastY;
+            HEAPF32[o + 4] = finger.lastX;
+            HEAPF32[o + 5] = finger.lastY;
+            count++;
+
+            finger.began = true;
+            if (phase === 1) {
+                finger.lastX = finger.x;
+                finger.lastY = finger.y;
+            }
+            if (phase !== 3) kept.push(finger);
+        }
+        state.fingers = kept;
+        return count;
+    },
+
     // Mobile WebGL keyboard lives in Keyboard.jslib (UberOpenTextKeyboard,
     // UberAddKeyboardLayout, UberLoadKeyboardLayout, UberCloseKeyboard).
 
