@@ -56,7 +56,7 @@ MonoBehaviour:
   _trigger: {fileID: 0}
   _collider: {fileID: 6500000}
   _showHeatwave: 0
-  _explosionEffect: {fileID: 100012, guid: 2a303ddfe7a123747a3d62c4813cabb5, type: 3}
+  _explosionEffect: {fileID: 0}
   _smokeRenderer: {fileID: 0}
   _smokeEmitter: {fileID: 0}
   _smokeColor: {r: 1, g: 1, b: 1, a: 0.38039216}
