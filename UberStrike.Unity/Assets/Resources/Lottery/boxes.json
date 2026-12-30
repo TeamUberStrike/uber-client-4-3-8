@@ -102,7 +102,7 @@
       "Description": "Play to win one of the M4A1 rifles below!",
       "Price": 0,
       "Currency": "Points",
-      "Category": "Pro",
+      "Category": "Elite",
       "IsAvailableInShop": true,
       "IconUrl": "Lottery/M4SpecialIcon",
       "ImageUrl": "Lottery/M4Special",
@@ -124,7 +124,7 @@
       "Description": "Play to win the Smiler!",
       "Price": 0,
       "Currency": "Points",
-      "Category": "Pro",
+      "Category": "Elite",
       "IsAvailableInShop": true,
       "IconUrl": "Lottery/SmilerIcon",
       "ImageUrl": "Lottery/Smiler",
@@ -703,8 +703,8 @@
     },
     {
       "Id": 13,
-      "Name": "AK-47 Tiger",
-      "Description": "Play to win the AK-47 Tiger!",
+      "Name": "AK-47 Special",
+      "Description": "Win one of the special editions of the AK-47!",
       "Price": 0,
       "Currency": "Points",
       "Category": "Elite",
@@ -714,20 +714,24 @@
         {
           "Id": 37,
           "SetWeight": 66,
-          "ImageUrl": "Lottery/Points500",
+          "ImageUrl": "Lottery/AkBlack",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 500,
+          "PointsAttributed": 2000,
           "CreditsAttributed": 0,
-          "LuckyDrawSetItems": []
+          "LuckyDrawSetItems": [
+            { "ItemId": 1478, "Name": "AK-47 Black", "Amount": 1, "Duration": "SevenDays" }
+          ]
         },
         {
           "Id": 38,
           "SetWeight": 33,
-          "ImageUrl": "Lottery/Points1000",
+          "ImageUrl": "Lottery/AkCamo30",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 1000,
+          "PointsAttributed": 2000,
           "CreditsAttributed": 0,
-          "LuckyDrawSetItems": []
+          "LuckyDrawSetItems": [
+            { "ItemId": 1479, "Name": "AK-47 Camo", "Amount": 1, "Duration": "ThirtyDays" }
+          ]
         },
         {
           "Id": 39,
