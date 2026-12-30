@@ -122,7 +122,7 @@ builds (32-bit Windows, WebGL, Android, iOS, editor) compile without it and keep
   - `Core/` and `Generated/` from the C# SDK, without `Generated/Android` and `Generated/IOS`.
   - `EpicOnlineServices.asmdef` with `"includePlatforms": ["WindowsStandalone64"]` and `"autoReferenced": true`.
   - `x86_64/EOSSDK-Win64-Shipping.dll`, in the import settings enabled for 64-bit Windows only. The SDK has no 32-bit DLL.
-- `Assets/Scripts/Network/Nakama/EasyAntiCheat.cs`: starts EOS, signs in with a device id (no Epic account needed) and runs the EAC session of the current game room.
+- `Assets/Scripts/Network/Nakama/EasyAntiCheat.cs`: starts EOS, signs in to EOS with the UberStrike account (server RPC `uber_eac_token`, no Epic account needed) and runs the EAC session of the current game room.
 - Match op 90 carries the data: the server says hello `[0]`, the client answers `[0][id token]`, then both send `[1][EAC data]`. Builds without EAC answer `[2][platform]`; the server setting `UBER_EAC_MODE=require` lets only web, Android and iOS play without EAC. The server part is `nakama/server/go/internal/anticheat` in photon-migration.
 
 Build and package:
@@ -131,7 +131,7 @@ Build and package:
 2. Unity: **File → Build UberStrike → Internal Dev / Production → Windows Standalone 64bit (EAC)**. Output: `UberStrike.Unity/Latest/Windows64Standalone`.
 3. `./package-eac.py --tools <EAC tools> --keys <key folder> --out <new folder>` adds the launcher, signs, verifies and zips. `--realtime` and `--webservice` set tunnel addresses for a dev package. Any file changed after signing breaks the package.
 
-On the player's PC: run `EasyAntiCheat\EasyAntiCheat_EOS_Setup.exe install <productId>` once as administrator, then start `start_protected_game.exe`. The log (`Player.log`) shows `[eac] client is protected`, `[eac] signed in to EOS` and, in a game room, `[eac] session started`. Starting `UberStrike.exe` directly gives `[eac] not protected` and restarts the game once through the launcher.
+On the player's PC: run `EasyAntiCheat\EasyAntiCheat_EOS_Setup.exe install <productId>` once as administrator, then start `start_protected_game.exe`. The log (`Player.log`) shows `[eac] client is protected` and, in a game room, `[eac] signed in to EOS` and `[eac] session started`. Starting `UberStrike.exe` directly gives `[eac] not protected` and restarts the game once through the launcher.
 
 Never commit or ship the integrity key `base_private.key`.
 

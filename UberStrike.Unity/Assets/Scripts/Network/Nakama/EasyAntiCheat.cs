@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace UberStrike.Realtime.NakamaAdapter
 {
-    // Epic Online Services: platform, device login and the Easy Anti-Cheat session of the current game room.
+    // Epic Online Services: platform, login and the Easy Anti-Cheat session of the current game room.
     // Wire (match op 90): server hello [0] -> client [0][id token] -> both ways [1][EAC data].
     public sealed class EasyAntiCheat : MonoBehaviour
     {
@@ -32,6 +32,7 @@ namespace UberStrike.Realtime.NakamaAdapter
         AntiCheatClientInterface _antiCheat;
         ProductUserId _user;
         bool _loggingIn;
+        bool _loginExpiring;
         float _nextLogin;
 
         NakamaPeer _peer;
@@ -95,8 +96,9 @@ namespace UberStrike.Realtime.NakamaAdapter
             var violated = new AddNotifyClientIntegrityViolatedOptions();
             _antiCheat.AddNotifyClientIntegrityViolated(ref violated, null, OnViolation);
             NakamaPeer.AntiCheat = OnServerData;
+            var expiring = new AddNotifyAuthExpirationOptions();
+            _platform.GetConnectInterface().AddNotifyAuthExpiration(ref expiring, null, (ref AuthExpirationCallbackInfo d) => _loginExpiring = true);
             Debug.Log("[eac] client is protected");
-            Login();
         }
 
         // UberStrike.exe was started directly: start again through the EAC launcher, once
@@ -128,11 +130,14 @@ namespace UberStrike.Realtime.NakamaAdapter
             if (_antiCheat == null)
                 return;
 
-            if (_user == null && !_loggingIn && Time.realtimeSinceStartup > _nextLogin)
-                Login();
             if (_match != null && !_peer.InGameRoom(_match))
                 Leave();
-            if (_helloPending && _user != null)
+            if (_match != null && (_user == null || _loginExpiring) && !_loggingIn && Time.realtimeSinceStartup > _nextLogin)
+            {
+                _loginExpiring = false;
+                Login();
+            }
+            if (_helloPending && _user != null && !_loggingIn)
                 AnswerHello();
         }
 
@@ -147,57 +152,48 @@ namespace UberStrike.Realtime.NakamaAdapter
             PlatformInterface.Shutdown();
         }
 
-        // device login: no Epic account needed, one EOS user per Windows user
+        // Login with the UberStrike account (server RPC uber_eac_token): no Epic account needed.
+        // EAC does not accept anonymous device logins.
 
         void Login()
         {
             _loggingIn = true;
-            var o = new CreateDeviceIdOptions { DeviceModel = "Windows PC" };
-            _platform.GetConnectInterface().CreateDeviceId(ref o, null, (ref CreateDeviceIdCallbackInfo d) =>
+            _peer.RequestAntiCheatToken((token, error) =>
             {
-                if (d.ResultCode == Result.OperationWillRetry)
-                    return;
-                if (d.ResultCode == Result.Success || d.ResultCode == Result.DuplicateNotAllowed)
-                    ConnectLogin();
-                else
-                    LoginDone(d.ResultCode, null);
-            });
-        }
-
-        void ConnectLogin()
-        {
-            var o = new LoginOptions
-            {
-                Credentials = new Credentials { Type = ExternalCredentialType.DeviceidAccessToken },
-                UserLoginInfo = new UserLoginInfo { DisplayName = "UberStrike" },
-            };
-            _platform.GetConnectInterface().Login(ref o, null, (ref LoginCallbackInfo d) =>
-            {
-                if (d.ResultCode == Result.OperationWillRetry)
-                    return;
-                if (d.ResultCode != Result.InvalidUser || d.ContinuanceToken == null)
+                if (token == null)
                 {
-                    LoginDone(d.ResultCode, d.LocalUserId);
+                    LoginDone("no token: " + error, null);
                     return;
                 }
-                var create = new CreateUserOptions { ContinuanceToken = d.ContinuanceToken };
-                _platform.GetConnectInterface().CreateUser(ref create, null, (ref CreateUserCallbackInfo u) =>
+                var o = new LoginOptions { Credentials = new Credentials { Type = ExternalCredentialType.OpenidAccessToken, Token = token } };
+                _platform.GetConnectInterface().Login(ref o, null, (ref LoginCallbackInfo d) =>
                 {
-                    if (u.ResultCode != Result.OperationWillRetry)
-                        LoginDone(u.ResultCode, u.LocalUserId);
+                    if (d.ResultCode == Result.OperationWillRetry)
+                        return;
+                    if (d.ResultCode != Result.InvalidUser || d.ContinuanceToken == null)
+                    {
+                        LoginDone(d.ResultCode.ToString(), d.ResultCode == Result.Success ? d.LocalUserId : null);
+                        return;
+                    }
+                    var create = new CreateUserOptions { ContinuanceToken = d.ContinuanceToken };
+                    _platform.GetConnectInterface().CreateUser(ref create, null, (ref CreateUserCallbackInfo u) =>
+                    {
+                        if (u.ResultCode != Result.OperationWillRetry)
+                            LoginDone(u.ResultCode.ToString(), u.ResultCode == Result.Success ? u.LocalUserId : null);
+                    });
                 });
             });
         }
 
-        void LoginDone(Result r, ProductUserId user)
+        void LoginDone(string result, ProductUserId user)
         {
             _loggingIn = false;
             _nextLogin = Time.realtimeSinceStartup + LoginRetrySeconds;
-            _user = r == Result.Success ? user : null;
-            if (_user != null)
+            _user = user;
+            if (user != null)
                 Debug.Log("[eac] signed in to EOS");
             else
-                Debug.LogWarning("[eac] EOS login failed: " + r);
+                Debug.LogWarning("[eac] EOS login failed: " + result);
         }
 
         // game room
@@ -210,6 +206,9 @@ namespace UberStrike.Realtime.NakamaAdapter
                 _peer = peer;
                 _match = match;
                 _helloPending = true;
+                // sign in for every room: the player can change the account in between
+                _user = null;
+                _nextLogin = 0f;
             }
             else if (data.Length > 1 && data[0] == KindData && _session && match == _match)
             {

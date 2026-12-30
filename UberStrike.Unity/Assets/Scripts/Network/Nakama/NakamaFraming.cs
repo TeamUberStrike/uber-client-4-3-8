@@ -53,6 +53,7 @@ namespace UberStrike.Realtime.NakamaAdapter
         public const string RpcOp66 = "uber_op66";
         public const string RpcRoomJoin = "uber_room_join";
         public const string RpcTime = "uber_time";
+        public const string RpcAntiCheatToken = "uber_eac_token";
 
         public const int JoinAckSize = 25;
         public const int RoomIdSize = 12;
@@ -262,6 +263,17 @@ namespace UberStrike.Realtime.NakamaAdapter
                 r.Message = "uber_room_join: no match id";
             }
             return r;
+        }
+
+        // {"token": ...}; null when the reply is not usable
+        public static string ParseAntiCheatToken(string json)
+        {
+            try
+            {
+                string token = NakamaJson.Str(NakamaJson.ParseObject(json), "token");
+                return string.IsNullOrEmpty(token) ? null : token;
+            }
+            catch (FormatException) { return null; }
         }
 
         public static string TimeRequest(long clientTick)

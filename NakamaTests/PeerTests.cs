@@ -250,6 +250,18 @@ namespace NakamaTests
                 A.Eq(2, r.Link.Sent.Count, "only the hello is answered");
                 A.Bytes(new byte[] { 2, 0x77, 0x65, 0x62 }, r.Link.Sent[1].Data, "[2]web");
 
+                string token = null, error = null;
+                r.Peer.RequestAntiCheatToken((k, e) => { token = k; error = e; });
+                r.Link.LastRpc("uber_eac_token").Done("{\"token\":\"abc\"}", null);
+                A.True(token == null, "token only on the main thread");
+                r.Pump();
+                A.Eq("abc", token, "token");
+                A.True(error == null, "no error");
+                r.Peer.RequestAntiCheatToken((k, e) => { token = k; error = e; });
+                r.Link.LastRpc("uber_eac_token").Done("junk", null);
+                r.Pump();
+                A.True(token == null && error != null, "bad reply is an error");
+
                 NakamaPeer.AntiCheat = null;
                 r.Link.Deliver("m1", 90, new byte[] { 0 });
                 r.Pump();
