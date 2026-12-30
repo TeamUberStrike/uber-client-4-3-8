@@ -137,7 +137,7 @@ public abstract class LotteryPopupDialog : IPopupDialog
         Rect buttonRect = new Rect(rect.width * 0.5f - 70, rect.height - 47, 140, 30);
 
         return price.Price > 0 ?
-            GUITools.PriceButton(buttonRect, price, BlueStonez.buttongold_large_price) :
+            GUITools.PriceButton(buttonRect, price.PriceTag(), BlueStonez.buttongold_large_price) :
             GUI.Button(buttonRect, freeText, BlueStonez.buttongold_large);
     }
 

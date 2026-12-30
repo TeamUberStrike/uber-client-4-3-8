@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using UberStrike.Core.Models.Views;
 using UnityEngine;
 
 public static partial class GUITools
@@ -12,28 +11,32 @@ public static partial class GUITools
     /// <summary>
     /// A button with the currency icon and the price exactly in the middle
     /// </summary>
-    public static bool PriceButton(Rect rect, ItemPrice price, GUIStyle style, string tooltip = "")
+    public static bool PriceButton(Rect rect, GUIContent price, GUIStyle style)
     {
-        bool isClicked = GUI.Button(rect, new GUIContent(string.Empty, tooltip), style);
-
-        if (Event.current.type == EventType.Repaint)
-        {
-            GUIContent tag = price.PriceTag();
-            GUIContent text = new GUIContent(tag.text.Trim());
-            GUIStyle textStyle = GetPriceTextStyle(style);
-
-            float icon = tag.image != null ? Mathf.Min(PriceIconSize, rect.height - 2) : 0;
-            float gap = tag.image != null ? PriceIconGap : 0;
-            float textWidth = textStyle.CalcSize(text).x;
-            float x = Mathf.Round(rect.x + (rect.width - icon - gap - textWidth) * 0.5f);
-
-            if (tag.image != null)
-                GUI.DrawTexture(new Rect(x, Mathf.Round(rect.y + (rect.height - icon) * 0.5f), icon, icon), tag.image);
-
-            GUI.Label(new Rect(x + icon + gap, rect.y, textWidth, rect.height), text, textStyle);
-        }
-
+        bool isClicked = GUI.Button(rect, new GUIContent(string.Empty, price.tooltip), style);
+        DrawPrice(rect, price, style);
         return isClicked;
+    }
+
+    /// <summary>
+    /// The icon and the text of a price in the middle of a button that is already drawn
+    /// </summary>
+    public static void DrawPrice(Rect rect, GUIContent price, GUIStyle style)
+    {
+        if (Event.current.type != EventType.Repaint) return;
+
+        GUIContent text = new GUIContent(price.text.Trim());
+        GUIStyle textStyle = GetPriceTextStyle(style);
+
+        float icon = price.image != null ? Mathf.Min(PriceIconSize, rect.height - 2) : 0;
+        float gap = price.image != null ? PriceIconGap : 0;
+        float textWidth = textStyle.CalcSize(text).x;
+        float x = Mathf.Round(rect.x + (rect.width - icon - gap - textWidth) * 0.5f);
+
+        if (price.image != null)
+            GUI.DrawTexture(new Rect(x, Mathf.Round(rect.y + (rect.height - icon) * 0.5f), icon, icon), price.image);
+
+        GUI.Label(new Rect(x + icon + gap, rect.y, textWidth, rect.height), text, textStyle);
     }
 
     /// <returns>the font of the button, without its background and its spacing</returns>

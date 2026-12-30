@@ -74,7 +74,7 @@ public class LotteryShopGUI
             // Buy button
             Rect buttonRect = new Rect(81, 51, position.width - 110, 20);
             bool isClicked = item.Price.Price > 0 ?
-                GUITools.PriceButton(buttonRect, item.Price, BlueStonez.buttongold_medium, item.Description) :
+                GUITools.PriceButton(buttonRect, item.Price.PriceTag(false, item.Description), BlueStonez.buttongold_medium) :
                 GUI.Button(buttonRect, new GUIContent("FREE", item.Description), BlueStonez.buttongold_medium);
             if (isClicked)
             {
