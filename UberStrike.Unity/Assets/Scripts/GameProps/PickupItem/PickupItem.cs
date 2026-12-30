@@ -211,7 +211,7 @@ public class PickupItem : MonoBehaviour
 
     /// <summary>
     /// Pickups are synced by ID, so every client has to give the same pickup the same ID. The order in which Unity
-    /// calls OnEnable differs between Editor and WebGL, so number them by type and position instead.
+    /// calls OnEnable differs between Editor and standalone builds, so number them by type and position instead.
     /// </summary>
     public static void AssignMapIds(PickupItem[] pickups)
     {
