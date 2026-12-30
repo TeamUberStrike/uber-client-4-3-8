@@ -2,8 +2,13 @@
 
 public class GrenadeProjectile : Projectile
 {
+    // seconds until a grenade that sticks to walls explodes by itself
+    private const float StickyTimeOut = 10;
+
     protected override void Start()
     {
+        if (_sticky) TimeOut = StickyTimeOut;
+
         base.Start();
 
         if (Detonator != null) Detonator.Direction = Vector3.zero;
