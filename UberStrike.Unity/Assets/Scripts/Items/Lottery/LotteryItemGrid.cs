@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Cmune.DataCenter.Common.Entities;
 using UnityEngine;
 
@@ -12,6 +13,13 @@ public class LotteryItemGrid
     public List<bool> HighlightState { get; set; }
 
     public bool Show { get; set; }
+
+    /// <summary>
+    /// Leaves out the empty slots at the end of the last row and centers the row
+    /// </summary>
+    public bool HideEmptySlots { get; set; }
+
+    public Action<IUnityItem> OnItemClicked { get; set; }
 
     public List<LotteryItem> Items
     {
@@ -57,10 +65,13 @@ public class LotteryItemGrid
         GUI.BeginGroup(rect);
         for (int row = 0; row < rows; row++)
         {
+            int emptySlots = Mathf.Max(0, (row + 1) * MAX_COLUMN - _items.Count);
+            float left = HideEmptySlots ? emptySlots * size * 0.5f : 0;
+
             for (int col = 0; col < MAX_COLUMN; col++)
             {
                 int i = row * MAX_COLUMN + col;
-                Rect itemRect = new Rect(col * size, rect.height - (row + 1) * size - offset, size, size);
+                Rect itemRect = new Rect(left + col * size, rect.height - (row + 1) * size - offset, size, size);
 
                 if (i < _items.Count)
                 {
@@ -86,14 +97,14 @@ public class LotteryItemGrid
                     }
                     else
                     {
-                        GUI.Button(itemRect, _items[i].Icon, BlueStonez.item_slot_alpha);
+                        if (GUI.Button(itemRect, _items[i].Icon, BlueStonez.item_slot_alpha) && Show && OnItemClicked != null)
+                            OnItemClicked(_items[i].UnityItem);
                         if (_tooltip != null && Show && itemRect.Contains(Event.current.mousePosition) && offset < size)
                             _tooltip.SetItem(_items[i].UnityItem, itemRect, PopupViewSide.Top, -1, _items[i].Duration);
                     }
                 }
-                else
+                else if (!HideEmptySlots)
                 {
-
                     GUI.enabled = false;
                     GUI.Label(itemRect, GUIContent.none, BlueStonez.item_slot_alpha);
                     GUI.enabled = enabled;

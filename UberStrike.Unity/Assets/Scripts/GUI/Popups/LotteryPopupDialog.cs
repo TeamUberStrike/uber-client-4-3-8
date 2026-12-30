@@ -20,6 +20,7 @@ public abstract class LotteryPopupDialog : IPopupDialog
     protected Action _onLotteryRolled;
     protected Action _onLotteryReturned;
     protected bool _showExitButton = true;
+    private readonly PopupEscapeKey _escapeKey = new PopupEscapeKey();
 
     public string Text { get; set; }
 
@@ -47,6 +48,13 @@ public abstract class LotteryPopupDialog : IPopupDialog
 
     public void OnGUI()
     {
+        // Like a click next to the window
+        if (_escapeKey.IsPressed() && ClickAnywhereToExit && !IsUIDisabled)
+        {
+            ClosePopup();
+            return;
+        }
+
         // Both-sides safe area, so the popup is centred on the screen.
         Matrix4x4 scaleMatrix = MobileMenuScale.BeginBothSides();
 

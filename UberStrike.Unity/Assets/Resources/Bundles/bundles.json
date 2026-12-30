@@ -1,0 +1,256 @@
+{
+  "Bundles": [
+    {
+      "Id": 1,
+      "Name": "Undead Mayhem",
+      "Description": "The Undying Machine – Armed and Ready to Kill.",
+      "Category": "Elite",
+      "Discount": 25,
+      "IconUrl": "Bundles/ZombieIcon",
+      "ImageUrl": "Bundles/Zombie",
+      "BundleItemViews": [
+        { "ItemId": 1289, "Name": "Cyber Zombie Lutz", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1293, "Name": "The Sender", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1291, "Name": "Death Hammer", "Amount": 1, "Duration": "Permanent" }
+      ]
+    },
+    {
+      "Id": 2,
+      "Name": "Silent Execution",
+      "Description": "Dress sharp. Aim true. Leave no trace.",
+      "Category": "Pro",
+      "Discount": 25,
+      "IconUrl": "Bundles/HitmanIcon",
+      "ImageUrl": "Bundles/Hitman",
+      "BundleItemViews": [
+        { "ItemId": 1031, "Name": "Sunglasses", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1153, "Name": "SuperSpy Jacket", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1151, "Name": "Black Suit Pants", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1274, "Name": "Black Corps Gloves", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1157, "Name": "Leather Dress Shoes", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1018, "Name": "Vanquisher", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1247, "Name": "Spring Grenades: 3", "Amount": 1, "Duration": "Permanent" }
+      ]
+    },
+    {
+      "Id": 3,
+      "Name": "Vlad's Legacy",
+      "Description": "Rule the night with an iconic vampire outfit, Vlad and the Dark Vanquisher.",
+      "Category": "Elite",
+      "Discount": 25,
+      "IconUrl": "Bundles/LuciusIcon",
+      "ImageUrl": "Bundles/Lucius",
+      "BundleItemViews": [
+        { "ItemId": 1339, "Name": "Coiffure of Lucius the Cruel", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1340, "Name": "Fangs of Lucius the Cruel", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1342, "Name": "Mantle of Lucius the Cruel", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1343, "Name": "Drawers of Lucius the Cruel", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1341, "Name": "Gloves of Lucius the Cruel", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1344, "Name": "Boots of Lucius the Cruel", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1298, "Name": "Vlad", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1244, "Name": "Dark Vanquisher", "Amount": 1, "Duration": "Permanent" }
+      ]
+    },
+    {
+      "Id": 4,
+      "Name": "Sir Viktor's Wrath",
+      "Description": "A battle-forged armor set paired with the devastating UberHammer.",
+      "Category": "Pro",
+      "Discount": 25,
+      "IconUrl": "Bundles/ViktorIcon",
+      "ImageUrl": "Bundles/Viktor",
+      "BundleItemViews": [
+        { "ItemId": 1179, "Name": "Iron Helm of Viktor", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1174, "Name": "Iron Body of Viktor", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1175, "Name": "Iron Legs of Viktor", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1176, "Name": "Iron Fists of Viktor", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1177, "Name": "Iron Heel of Viktor", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1162, "Name": "UberHammer", "Amount": 1, "Duration": "Permanent" }
+      ]
+    },
+    {
+      "Id": 5,
+      "Name": "First Strike",
+      "Description": "Your first step to domination.",
+      "Category": "Starter",
+      "Discount": 25,
+      "IconUrl": "Bundles/PerfectLoadoutIcon",
+      "ImageUrl": "Bundles/PerfectLoadout",
+      "BundleItemViews": [
+        { "ItemId": 1150, "Name": "Bradford's Broadsword", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1014, "Name": "Pain Hammer", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1016, "Name": "Ordinator Rifle", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1011, "Name": "Shadow Gun", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1020, "Name": "Force Cannon", "Amount": 1, "Duration": "Permanent" }
+      ]
+    },
+    {
+      "Id": 6,
+      "Name": "Back to Basics",
+      "Description": "For our basic only goats <3",
+      "Category": "Starter",
+      "Discount": 25,
+      "IconUrl": "Bundles/BackToBasicsIcon",
+      "ImageUrl": "Bundles/BackToBasics",
+      "BundleItemViews": [
+        { "ItemId": 1120, "Name": "Croc Skin Akubra", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1163, "Name": "UberJacket", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1416, "Name": "Desert Pants", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1003, "Name": "Shotgun", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1004, "Name": "Sniper Rifle", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1005, "Name": "Cannon", "Amount": 1, "Duration": "Permanent" }
+      ]
+    },
+    {
+      "Id": 7,
+      "Name": "Juggernaut Elite",
+      "Description": "Become an unstoppable force with heavy armor and massive firepower.",
+      "Category": "Elite",
+      "Discount": 25,
+      "IconUrl": "Bundles/JuggernautEliteIcon",
+      "ImageUrl": "Bundles/JuggernautElite",
+      "BundleItemViews": [
+        { "ItemId": 1280, "Name": "Juggernaut Visor", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1282, "Name": "Juggernaut Chassis", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1281, "Name": "Juggernaut Leg Armor", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1279, "Name": "Juggernaut Power Grips", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1278, "Name": "Juggernaut Boots", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1147, "Name": "Particle Lance", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1292, "Name": "Oblivion Hammer", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1162, "Name": "UberHammer", "Amount": 1, "Duration": "Permanent" }
+      ]
+    },
+    {
+      "Id": 8,
+      "Name": "Juggernaut Dragon Edition",
+      "Description": "Forged in fire. Built for destruction.",
+      "Category": "Elite",
+      "Discount": 25,
+      "IconUrl": "Bundles/JuggernautDragonIcon",
+      "ImageUrl": "Bundles/JuggernautDragon",
+      "BundleItemViews": [
+        { "ItemId": 1309, "Name": "Juggernaut Visor Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1304, "Name": "Juggernaut Chest Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1305, "Name": "Juggernaut Legs Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1307, "Name": "Juggernaut's Grip Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1308, "Name": "Juggernaut Boots Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1301, "Name": "Vanquisher Dragon", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1314, "Name": "Thunderbuss Dragon", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1303, "Name": "UMG Dragon", "Amount": 1, "Duration": "Permanent" }
+      ]
+    },
+    {
+      "Id": 9,
+      "Name": "Rampage of the Dragon",
+      "Description": "Unleash the fury of the dragon with this devastating collection.",
+      "Category": "Elite",
+      "Discount": 25,
+      "IconUrl": "Bundles/DragonDestructionIcon",
+      "ImageUrl": "Bundles/DragonDestruction",
+      "BundleItemViews": [
+        { "ItemId": 1312, "Name": "Mythic Edge Dragon", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1314, "Name": "Thunderbuss Dragon", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1313, "Name": "Battlesnake Dragon", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1303, "Name": "UMG Dragon", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1315, "Name": "Enigma Cannon Dragon", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1302, "Name": "Magma Rifle Dragon", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1316, "Name": "Particle Lance Dragon", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1301, "Name": "Vanquisher Dragon", "Amount": 1, "Duration": "Permanent" }
+      ]
+    },
+    {
+      "Id": 10,
+      "Name": "Black Ninja Dragon Edition",
+      "Description": "Master the shadows with this legendary dragon-inspired ninja gear.",
+      "Category": "Elite",
+      "Discount": 25,
+      "IconUrl": "Bundles/BlackNinjaIcon",
+      "ImageUrl": "Bundles/BlackNinja",
+      "BundleItemViews": [
+        { "ItemId": 1321, "Name": "Ninja Headband Black Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1322, "Name": "Ninja Maw Black Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1319, "Name": "Ninja Armor Black Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1320, "Name": "Ninja Greaves Black Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1323, "Name": "Ninja Claws Black Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1324, "Name": "Ninja Tabi Black Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1312, "Name": "Mythic Edge Dragon", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1316, "Name": "Particle Lance Dragon", "Amount": 1, "Duration": "Permanent" }
+      ]
+    },
+    {
+      "Id": 14,
+      "Name": "White Ninja Dragon Edition",
+      "Description": "Master the light with this legendary dragon-inspired ninja gear.",
+      "Category": "Elite",
+      "Discount": 25,
+      "IconUrl": "Bundles/WhiteNinjaIcon",
+      "ImageUrl": "Bundles/WhiteNinja",
+      "BundleItemViews": [
+        { "ItemId": 1327, "Name": "Ninja Headband White Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1328, "Name": "Ninja Maw White Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1325, "Name": "Ninja Armor White Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1326, "Name": "Ninja Greaves White Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1329, "Name": "Ninja Claws White Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1330, "Name": "Ninja Tabi White Dragon Edition", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1136, "Name": "Mythic Edge", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1301, "Name": "Vanquisher Dragon", "Amount": 1, "Duration": "Permanent" }
+      ]
+    },
+    {
+      "Id": 11,
+      "Name": "Ophion Heavy Artillery",
+      "Description": "High-tech armor designed for the toughest battles beyond Earth.",
+      "Category": "Elite",
+      "Discount": 25,
+      "IconUrl": "Bundles/OphionHeavyArtilleryIcon",
+      "ImageUrl": "Bundles/OphionHeavyArtillery",
+      "BundleItemViews": [
+        { "ItemId": 1502, "Name": "Crown of Ophion Heavy", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1500, "Name": "Guard of Ophion Heavy", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1501, "Name": "Axis of Ophion Heavy", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1504, "Name": "Torch of Asteria", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1503, "Name": "Spurs of Asteria", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1355, "Name": "AWP", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1374, "Name": "SPAS-12", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1454, "Name": "Eos", "Amount": 1, "Duration": "Permanent" }
+      ]
+    },
+    {
+      "Id": 12,
+      "Name": "Ophion Heavy Veteran",
+      "Description": "High-tech armor designed for the toughest battles beyond Earth. With style.",
+      "Category": "Elite",
+      "IsNew": true,
+      "Discount": 25,
+      "IconUrl": "Bundles/OphionHeavyVeteranIcon",
+      "ImageUrl": "Bundles/OphionHeavyVeteran",
+      "BundleItemViews": [
+        { "ItemId": 1492, "Name": "Crown of Asteria Veteran", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1494, "Name": "Guard of Asteria Veteran", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1493, "Name": "Axis of Asteria Veteran", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1491, "Name": "Torch of Asteria Veteran", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1490, "Name": "Spurs of Asteria Veteran", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1356, "Name": "AWP Black", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1377, "Name": "SPAS-12 Black", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1484, "Name": "Eos Veteran", "Amount": 1, "Duration": "Permanent" }
+      ]
+    },
+    {
+      "Id": 13,
+      "Name": "Serpent's Wrath",
+      "Description": "Strike fast. Stay deadly. Leave your mark. Unleash your inner predator with these venomous warriors.",
+      "Category": "Elite",
+      "IsNew": true,
+      "Discount": 25,
+      "IconUrl": "Bundles/UberSnakeIcon",
+      "ImageUrl": "Bundles/UberSnake",
+      "BundleItemViews": [
+        { "ItemId": 3066, "Name": "Boomslang", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 3085, "Name": "AWP [Snake]", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 3081, "Name": "Particle Lance [Snake]", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 3073, "Name": "AK-47 [Snake]", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 3079, "Name": "SPAS-12 [Snake]", "Amount": 1, "Duration": "Permanent" }
+      ]
+    }
+  ]
+}

@@ -10,6 +10,7 @@ public abstract class LotteryWinningPopup : IPopupDialog
     private DynamicTexture _bkImage;
     protected ItemToolTip _tooltip;
     private LotteryShopItem _shopItem;
+    private readonly PopupEscapeKey _escapeKey = new PopupEscapeKey();
 
     public string Text { get; set; }
 
@@ -34,6 +35,12 @@ public abstract class LotteryWinningPopup : IPopupDialog
 
     public void OnGUI()
     {
+        if (_escapeKey.IsPressed())
+        {
+            Close();
+            return;
+        }
+
         // Both-sides safe area, so the popup is centred on the screen.
         Matrix4x4 scaleMatrix = MobileMenuScale.BeginBothSides();
 
@@ -44,9 +51,7 @@ public abstract class LotteryWinningPopup : IPopupDialog
         {
             if (GUI.Button(new Rect(rect.width - 20, 0, 20, 20), "X", BlueStonez.friends_hidden_button))
             {
-                PopupSystem.HideMessage(this);
-                LotteryAudioPlayer.Instance.Stop();
-                BackgroundMusicPlayer.Instance.Play();
+                Close();
             }
 
             //title
@@ -85,9 +90,7 @@ public abstract class LotteryWinningPopup : IPopupDialog
 
             if (GUI.Button(new Rect(rect.width - 126 - offset, rect.height - 55, 120, 32), "DONE", BlueStonez.button))
             {
-                PopupSystem.HideMessage(this);
-                LotteryAudioPlayer.Instance.Stop();
-                BackgroundMusicPlayer.Instance.Play();
+                Close();
             }
         }
         GUI.EndGroup();
@@ -95,6 +98,13 @@ public abstract class LotteryWinningPopup : IPopupDialog
         _tooltip.OnGui();
 
         MobileMenuScale.EndBothSides(scaleMatrix);
+    }
+
+    private void Close()
+    {
+        PopupSystem.HideMessage(this);
+        LotteryAudioPlayer.Instance.Stop();
+        BackgroundMusicPlayer.Instance.Play();
     }
 
     public void OnHide()

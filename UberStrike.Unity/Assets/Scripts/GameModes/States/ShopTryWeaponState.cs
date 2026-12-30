@@ -1,4 +1,5 @@
-﻿using Cmune.Util;
+﻿using System;
+using Cmune.Util;
 using UberStrike.Realtime.Common;
 using UnityEngine;
 using Cmune.DataCenter.Common.Entities;
@@ -6,6 +7,8 @@ using Cmune.DataCenter.Common.Entities;
 class ShopTryWeaponState : IState
 {
     public int ItemId { get; set; }
+
+    public Action OnQuit { get; set; }
 
     public void OnEnter()
     {
@@ -102,7 +105,13 @@ class ShopTryWeaponState : IState
         MenuPageManager.Instance.LoadPage(PageType.Shop, true);
         GameStateController.Instance.UnloadGameMode();
 
-        if (ItemId > 0)
+        if (OnQuit != null)
+        {
+            var onQuit = OnQuit;
+            OnQuit = null;
+            onQuit();
+        }
+        else if (ItemId > 0)
         {
             BuyPanelGUI panel = PanelManager.Instance.OpenPanel(PanelType.BuyItem) as BuyPanelGUI;
             if (panel)

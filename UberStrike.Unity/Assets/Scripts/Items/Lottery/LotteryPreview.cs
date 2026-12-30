@@ -35,7 +35,7 @@ public static class LotteryPreview
         _boxes.Clear();
         foreach (var box in data.MysteryBoxes)
         {
-            if (!HasPrizes(box.Name, box.MysteryBoxItems)) continue;
+            if (!HasItems(box.Name, box.MysteryBoxItems)) continue;
 
             _boxes[box.Id] = box;
             mysteryBoxes.Add(new MysteryBoxUnityView()
@@ -61,7 +61,7 @@ public static class LotteryPreview
 
         foreach (var draw in data.LuckyDraws)
         {
-            if (!draw.LuckyDrawSets.TrueForAll(s => HasPrizes(draw.Name, s.LuckyDrawSetItems))) continue;
+            if (!draw.LuckyDrawSets.TrueForAll(s => HasItems(draw.Name, s.LuckyDrawSetItems))) continue;
 
             var sets = new List<LuckyDrawSetUnityView>();
             foreach (var set in draw.LuckyDrawSets)
@@ -177,9 +177,9 @@ public static class LotteryPreview
     }
 
     /// <summary>
-    /// A prize can be newer than this client. Its box is left out then, as the prize could not be shown.
+    /// An item can be newer than this client. Its box is left out then, as the item could not be shown.
     /// </summary>
-    private static bool HasPrizes(string name, List<Item> items)
+    internal static bool HasItems(string name, List<Item> items)
     {
         foreach (var item in items)
         {
@@ -192,7 +192,7 @@ public static class LotteryPreview
         return true;
     }
 
-    private static List<BundleItemView> ToViews(List<Item> items)
+    internal static List<BundleItemView> ToViews(List<Item> items)
     {
         var views = new List<BundleItemView>();
         foreach (var item in items)
@@ -207,7 +207,7 @@ public static class LotteryPreview
         return views;
     }
 
-    private static T Parse<T>(string value)
+    internal static T Parse<T>(string value)
     {
         return (T)Enum.Parse(typeof(T), value);
     }
@@ -268,7 +268,7 @@ public static class LotteryPreview
     }
 
     [Serializable]
-    private class Item
+    internal class Item
     {
         public int ItemId;
         public int Amount;
