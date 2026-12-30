@@ -80,14 +80,15 @@ public class MapConfiguration : MonoBehaviour
 
     public void SetEnabled(bool enabled)
     {
+        gameObject.active = enabled;
+        _staticContentParent.gameObject.SetActiveRecursively(enabled);
+
         if (enabled)
         {
             // This call is important for Pickup item sync
-            PickupItem.ResetInstanceCounter();
+            PickupItem.AssignMapIds(GetComponentsInChildren<PickupItem>());
         }
 
-        gameObject.active = enabled;
-        _staticContentParent.gameObject.SetActiveRecursively(enabled);
         _camera.gameObject.SetActiveRecursively(enabled);
 
 #if UNITY_ANDROID || UNITY_IPHONE

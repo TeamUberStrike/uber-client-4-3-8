@@ -27,6 +27,7 @@ public class PickupItem : MonoBehaviour
     }
 
     private int _pickupID = 0;
+    private Vector3 _startPosition;
     private Collider _collider;
     private static int _instanceCounter = 0;
     private static Dictionary<int, PickupItem> _instances = new Dictionary<int, PickupItem>();
@@ -36,6 +37,7 @@ public class PickupItem : MonoBehaviour
 
     protected virtual void Awake()
     {
+        _startPosition = transform.position;
         _collider = GetComponent<Collider>();
         if (_pickupItem)
             _renderers = _pickupItem.GetComponentsInChildren<MeshRenderer>(true);
@@ -205,6 +207,35 @@ public class PickupItem : MonoBehaviour
     public static List<byte> GetRespawnDurations()
     {
         return _pickupRespawnDurations;
+    }
+
+    /// <summary>
+    /// Pickups are synced by ID, so every client has to give the same pickup the same ID. The order in which Unity
+    /// calls OnEnable differs between Editor and WebGL, so number them by type and position instead.
+    /// </summary>
+    public static void AssignMapIds(PickupItem[] pickups)
+    {
+        System.Array.Sort(pickups, CompareForId);
+
+        ResetInstanceCounter();
+        foreach (PickupItem i in pickups)
+            i._pickupID = AddInstance(i);
+    }
+
+    private static int CompareForId(PickupItem a, PickupItem b)
+    {
+        int result = string.CompareOrdinal(a.GetType().Name, b.GetType().Name);
+        if (result == 0) result = ToDecimeters(a._startPosition.x).CompareTo(ToDecimeters(b._startPosition.x));
+        if (result == 0) result = ToDecimeters(a._startPosition.y).CompareTo(ToDecimeters(b._startPosition.y));
+        if (result == 0) result = ToDecimeters(a._startPosition.z).CompareTo(ToDecimeters(b._startPosition.z));
+        if (result == 0) result = string.CompareOrdinal(a.name, b.name);
+        return result;
+    }
+
+    // rounded: the last digits of a position can differ between builds
+    private static int ToDecimeters(float value)
+    {
+        return Mathf.RoundToInt(value * 10);
     }
 
     private static int AddInstance(PickupItem i)
