@@ -207,6 +207,17 @@ public class PickupItem : MonoBehaviour
         return _pickupRespawnDurations;
     }
 
+    /// <summary>
+    /// Pickups are synced by ID, so every client has to give the same pickup the same ID. Number them in the order of
+    /// the scene hierarchy, which is saved with the map. The order of the OnEnable calls is not the same in all builds.
+    /// </summary>
+    public static void AssignMapIds(MapConfiguration map)
+    {
+        ResetInstanceCounter();
+        foreach (PickupItem i in map.GetComponentsInChildren<PickupItem>(true))
+            i._pickupID = AddInstance(i);
+    }
+
     private static int AddInstance(PickupItem i)
     {
         int index = _instanceCounter++;
