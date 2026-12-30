@@ -9,6 +9,61 @@ using Cmune.Util;
 
 public class CheatDetection : MonoBehaviour
 {
+    // Weapon values are only written when the shop loads (ItemManager.AddItemToShop) and the movement values of a level
+    // never, except StopSpeed. A different checksum = a cheat changed them.
+    private static readonly Dictionary<WeaponItemConfiguration, SecureMemory<int>> _weapons = new Dictionary<WeaponItemConfiguration, SecureMemory<int>>();
+    private static EnviromentSettings _enviroment;
+    private static SecureMemory<int> _enviromentSum;
+
+    public static void Protect(WeaponItemConfiguration weapon)
+    {
+        if (weapon == null)
+            return;
+        SecureMemory<int> sum;
+        if (_weapons.TryGetValue(weapon, out sum))
+            sum.WriteData(Checksum(weapon));
+        else
+            _weapons.Add(weapon, new SecureMemory<int>(Checksum(weapon)));
+    }
+
+    private static int Checksum(WeaponItemConfiguration w)
+    {
+        return Checksum(w.DamagePerProjectile, w.ProjectilesPerShot, w.RateOfFire, w.AccuracySpread, w.RecoilKickback, w.RecoilMovement,
+            w.SplashRadius, w.ProjectileSpeed, w.MaxAmmo, w.StartAmmo, w.DamageKnockback, w.CriticalStrikeBonus);
+    }
+
+    private static int Checksum(EnviromentSettings e)
+    {
+        return Checksum(e.GroundAcceleration, e.GroundFriction, e.AirAcceleration, e.WaterAcceleration, e.WaterFriction,
+            e.FlyAcceleration, e.FlyFriction, e.Gravity);
+    }
+
+    private static int Checksum(params float[] values)
+    {
+        int sum = 17;
+        foreach (float v in values)
+            sum = unchecked(sum * 31 + v.GetHashCode());
+        return sum;
+    }
+
+    // what a cheat changed, null = nothing
+    private static string FindChangedValue()
+    {
+        foreach (var w in _weapons)
+            if (w.Value.ReadData(true) != Checksum(w.Key))
+                return "weapon " + w.Key.ID + " (damage " + w.Key.DamagePerProjectile + ", rate of fire " + w.Key.RateOfFire + ")";
+
+        EnviromentSettings now = LevelEnviroment.Instance != null ? LevelEnviroment.Instance.Settings : null;
+        if (now != _enviroment)
+        {
+            _enviroment = now;
+            _enviromentSum = now != null ? new SecureMemory<int>(Checksum(now)) : null;
+        }
+        else if (now != null && _enviromentSum.ReadData(true) != Checksum(now))
+            return "movement (gravity " + now.Gravity + ", acceleration " + now.GroundAcceleration + ")";
+        return null;
+    }
+
 #if !UNITY_IPHONE && !UNITY_WEBGL
     private static int _gameTime;
     private static DateTime _dateTime;
@@ -38,16 +93,20 @@ public class CheatDetection : MonoBehaviour
     {
         while (true)
         {
+            string found = null;
             try
             {
                 SecureMemoryMonitor.Instance.PerformCheck();
+                found = FindChangedValue();
             }
             catch (Exception e)
             {
                 UberStrike.Realtime.NakamaAdapter.EasyAntiCheat.ReportCheat("changed memory: " + e.Message);
                 CommConnectionManager.CommCenter.OnDisconnectAndDisablePhoton("You have been disconnected. Please restart UberStrike.");
             }
-            yield return new WaitForSeconds(10);
+            if (found != null)
+                UberStrike.Realtime.NakamaAdapter.EasyAntiCheat.ReportCheat("changed " + found);
+            yield return new WaitForSeconds(5);
         }
     }
 
