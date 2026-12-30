@@ -787,7 +787,11 @@ public class SceneExporter
                 break;
         }
 
-        var buildResult = BuildPlayer(new string[] { SceneFolder + scenename + ".unity" }, string.Format("{0}/{1}", buildFolder, filename), buildTarget, BuildOptions.ConnectWithProfiler | BuildOptions.Development | BuildOptions.AllowDebugging);
+        // the Easy Anti-Cheat build has no debugger or profiler port (cheats, Windows Firewall question on every start)
+        var buildOptions = buildTarget == BuildTarget.StandaloneWindows64
+            ? BuildOptions.None
+            : BuildOptions.ConnectWithProfiler | BuildOptions.Development | BuildOptions.AllowDebugging;
+        var buildResult = BuildPlayer(new string[] { SceneFolder + scenename + ".unity" }, string.Format("{0}/{1}", buildFolder, filename), buildTarget, buildOptions);
         if (buildResult.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
         {
             Debug.LogError("BuildPlayer failed: " + buildResult.summary.result);
