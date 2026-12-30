@@ -156,13 +156,14 @@ public class AvatarBuilder : Singleton<AvatarBuilder>
         };
     }
 
-    public void UpdateLocalAvatarGear(IEnumerable<IUnityItem> items)
+    public void UpdateLocalAvatarGear(IEnumerable<IUnityItem> items, bool withoutHolo = false)
     {
         var currentLoadout = GetLocalPlayerLoadout();
         foreach (var item in items)
         {
             if (item != null) currentLoadout[item.ItemClass] = item.ItemId;
         }
+        if (withoutHolo) currentLoadout[UberstrikeItemClass.GearHolo] = 0;
 
         UpdateGearItems(GameState.LocalDecorator,
             GetPlayerAvatarType(currentLoadout[UberstrikeItemClass.GearHolo]),

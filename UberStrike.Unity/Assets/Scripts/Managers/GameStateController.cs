@@ -162,7 +162,7 @@ public class GameStateController : Singleton<GameStateController>
         }
         else if (ev.Item.ItemType == UberstrikeItemType.Gear)
         {
-            TemporaryLoadoutManager.Instance.SetGearLoadout(InventoryManager.GetSlotTypeForGear(ev.Item as GearItem), ev.Item as GearItem);
+            TemporaryLoadoutManager.Instance.TryGear(InventoryManager.GetSlotTypeForGear(ev.Item as GearItem), ev.Item);
             AvatarAnimationManager.Instance.SetAnimationState(PageType.Shop, ev.Item.ItemClass);
 
             switch (ev.Item.ItemType)

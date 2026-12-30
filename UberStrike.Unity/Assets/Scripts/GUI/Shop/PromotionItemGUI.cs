@@ -41,7 +41,7 @@ public class PromotionItemGUI : BaseItemGUI
             }
             else if (!GameState.HasCurrentGame)
             {
-                if (Item.ItemType == UberstrikeItemType.Weapon || (Item.ItemType == UberstrikeItemType.Gear && Item.ItemClass != UberstrikeItemClass.GearHolo))
+                if (Item.ItemType == UberstrikeItemType.Weapon || Item.ItemType == UberstrikeItemType.Gear)
                 {
                     if (GUI.Button(new Rect(rect.width - 100, 7, 46, 46), new GUIContent(LocalizedStrings.Try), BlueStonez.buttondark_medium))
                     {
