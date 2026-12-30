@@ -129,7 +129,7 @@
       "ImageUrl": "Lottery/SnakeEdition",
       "ExposeItemsToPlayers": true,
       "ItemsAttributed": 1,
-      "PointsAttributed": 2000,
+      "PointsAttributed": 3000,
       "PointsAttributedWeight": 495,
       "CreditsAttributed": 0,
       "CreditsAttributedWeight": 0,
@@ -153,7 +153,7 @@
       "ImageUrl": "Lottery/DragonWeapons",
       "ExposeItemsToPlayers": true,
       "ItemsAttributed": 1,
-      "PointsAttributed": 2000,
+      "PointsAttributed": 3000,
       "PointsAttributedWeight": 792,
       "CreditsAttributed": 0,
       "CreditsAttributedWeight": 0,
@@ -183,18 +183,18 @@
         {
           "Id": 1,
           "SetWeight": 66,
-          "ImageUrl": "Lottery/Points500",
+          "ImageUrl": "Lottery/Points1000",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 500,
+          "PointsAttributed": 1000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": []
         },
         {
           "Id": 2,
           "SetWeight": 33,
-          "ImageUrl": "Lottery/Points1000",
+          "ImageUrl": "Lottery/Points1500",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 1000,
+          "PointsAttributed": 1500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": []
         },
@@ -224,18 +224,18 @@
         {
           "Id": 4,
           "SetWeight": 66,
-          "ImageUrl": "Lottery/Points500",
+          "ImageUrl": "Lottery/Points1000",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 500,
+          "PointsAttributed": 1000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": []
         },
         {
           "Id": 5,
           "SetWeight": 33,
-          "ImageUrl": "Lottery/Points1000",
+          "ImageUrl": "Lottery/Points1500",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 1000,
+          "PointsAttributed": 1500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": []
         },
@@ -265,18 +265,18 @@
         {
           "Id": 7,
           "SetWeight": 66,
-          "ImageUrl": "Lottery/Points500",
+          "ImageUrl": "Lottery/Points1000",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 500,
+          "PointsAttributed": 1000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": []
         },
         {
           "Id": 8,
           "SetWeight": 33,
-          "ImageUrl": "Lottery/Points1000",
+          "ImageUrl": "Lottery/Points1500",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 1000,
+          "PointsAttributed": 1500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": []
         },
@@ -306,9 +306,9 @@
         {
           "Id": 10,
           "SetWeight": 66,
-          "ImageUrl": "Lottery/ParticleLance7",
+          "ImageUrl": "Lottery/Points1000",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 0,
+          "PointsAttributed": 1000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1147, "Name": "Particle Lance", "Amount": 1, "Duration": "SevenDays" }
@@ -317,9 +317,9 @@
         {
           "Id": 11,
           "SetWeight": 33,
-          "ImageUrl": "Lottery/ParticleLance30",
+          "ImageUrl": "Lottery/Points1500",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 0,
+          "PointsAttributed": 1500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1147, "Name": "Particle Lance", "Amount": 1, "Duration": "ThirtyDays" }
@@ -351,18 +351,18 @@
         {
           "Id": 13,
           "SetWeight": 66,
-          "ImageUrl": "Lottery/Points500",
+          "ImageUrl": "Lottery/Points2000Green",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 500,
+          "PointsAttributed": 2000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": []
         },
         {
           "Id": 14,
           "SetWeight": 33,
-          "ImageUrl": "Lottery/Points1000",
+          "ImageUrl": "Lottery/Points3000",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 1000,
+          "PointsAttributed": 3000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": []
         },
@@ -396,18 +396,18 @@
         {
           "Id": 19,
           "SetWeight": 66,
-          "ImageUrl": "Lottery/Points500",
+          "ImageUrl": "Lottery/Points2000Green",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 500,
+          "PointsAttributed": 2000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": []
         },
         {
           "Id": 20,
           "SetWeight": 33,
-          "ImageUrl": "Lottery/Points1000",
+          "ImageUrl": "Lottery/Points3000",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 1000,
+          "PointsAttributed": 3000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": []
         },
@@ -441,18 +441,18 @@
         {
           "Id": 22,
           "SetWeight": 66,
-          "ImageUrl": "Lottery/Points500",
+          "ImageUrl": "Lottery/Points1000",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 500,
+          "PointsAttributed": 1000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": []
         },
         {
           "Id": 23,
           "SetWeight": 33,
-          "ImageUrl": "Lottery/Points1000",
+          "ImageUrl": "Lottery/Points1500",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 1000,
+          "PointsAttributed": 1500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": []
         },
@@ -482,18 +482,18 @@
         {
           "Id": 46,
           "SetWeight": 66,
-          "ImageUrl": "Lottery/Points500",
+          "ImageUrl": "Lottery/Points2000Green",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 500,
+          "PointsAttributed": 2000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": []
         },
         {
           "Id": 47,
           "SetWeight": 33,
-          "ImageUrl": "Lottery/Points1000",
+          "ImageUrl": "Lottery/Points3000",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 1000,
+          "PointsAttributed": 3000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": []
         },
@@ -529,7 +529,7 @@
           "SetWeight": 66,
           "ImageUrl": "Lottery/AwpBlack",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 3000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1356, "Name": "AWP Black", "Amount": 1, "Duration": "SevenDays" }
@@ -540,7 +540,7 @@
           "SetWeight": 33,
           "ImageUrl": "Lottery/AwpCamo",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 4500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1357, "Name": "AWP Camo", "Amount": 1, "Duration": "ThirtyDays" }
@@ -574,7 +574,7 @@
           "SetWeight": 66,
           "ImageUrl": "Lottery/SpasBlack",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 3000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1377, "Name": "SPAS-12 Black", "Amount": 1, "Duration": "SevenDays" }
@@ -585,7 +585,7 @@
           "SetWeight": 33,
           "ImageUrl": "Lottery/SpasCamo",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 4500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1375, "Name": "SPAS-12 Camo", "Amount": 1, "Duration": "ThirtyDays" }
@@ -619,7 +619,7 @@
           "SetWeight": 66,
           "ImageUrl": "Lottery/SigBlack",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 3000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1373, "Name": "SIG 552 Black", "Amount": 1, "Duration": "SevenDays" }
@@ -630,7 +630,7 @@
           "SetWeight": 33,
           "ImageUrl": "Lottery/SigCamo",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 4500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1371, "Name": "SIG 552 Camo", "Amount": 1, "Duration": "ThirtyDays" }
@@ -664,7 +664,7 @@
           "SetWeight": 66,
           "ImageUrl": "Lottery/AkBlack",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 3000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1478, "Name": "AK-47 Black", "Amount": 1, "Duration": "SevenDays" }
@@ -675,7 +675,7 @@
           "SetWeight": 33,
           "ImageUrl": "Lottery/AkCamo30",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 4500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1479, "Name": "AK-47 Camo", "Amount": 1, "Duration": "ThirtyDays" }
@@ -709,7 +709,7 @@
           "SetWeight": 66,
           "ImageUrl": "Lottery/M4Black",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 3000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1486, "Name": "M4A1 Black", "Amount": 1, "Duration": "SevenDays" }
@@ -720,7 +720,7 @@
           "SetWeight": 33,
           "ImageUrl": "Lottery/M4Camo",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 4500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1487, "Name": "M4A1 Camo", "Amount": 1, "Duration": "ThirtyDays" }
@@ -754,7 +754,7 @@
           "SetWeight": 66,
           "ImageUrl": "Lottery/M4sBlack",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 3000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1508, "Name": "M4A1 Silenced Black", "Amount": 1, "Duration": "SevenDays" }
@@ -765,7 +765,7 @@
           "SetWeight": 33,
           "ImageUrl": "Lottery/M4sCamo",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 4500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1506, "Name": "M4A1 Silenced Camo", "Amount": 1, "Duration": "ThirtyDays" }
@@ -799,7 +799,7 @@
           "SetWeight": 66,
           "ImageUrl": "Lottery/Uzi7",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 3000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1359, "Name": "UZI", "Amount": 1, "Duration": "SevenDays" }
@@ -810,7 +810,7 @@
           "SetWeight": 33,
           "ImageUrl": "Lottery/UziCamo",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 4500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1360, "Name": "UZI Camo", "Amount": 1, "Duration": "ThirtyDays" }
@@ -844,7 +844,7 @@
           "SetWeight": 66,
           "ImageUrl": "Lottery/G3Black",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 3000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1537, "Name": "G3 SG/1 Black", "Amount": 1, "Duration": "SevenDays" }
@@ -855,7 +855,7 @@
           "SetWeight": 33,
           "ImageUrl": "Lottery/G3Camo",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 4500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1543, "Name": "G3 SG/1 Camo", "Amount": 1, "Duration": "ThirtyDays" }
@@ -889,7 +889,7 @@
           "SetWeight": 66,
           "ImageUrl": "Lottery/MsrBlack",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 3000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1545, "Name": "MSR Black", "Amount": 1, "Duration": "SevenDays" }
@@ -900,7 +900,7 @@
           "SetWeight": 33,
           "ImageUrl": "Lottery/MsrCamo",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 4500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1544, "Name": "MSR Camo", "Amount": 1, "Duration": "ThirtyDays" }
@@ -934,7 +934,7 @@
           "SetWeight": 66,
           "ImageUrl": "Lottery/PersuaderBlack",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 3000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1539, "Name": "The Persuader Black", "Amount": 1, "Duration": "SevenDays" }
@@ -945,7 +945,7 @@
           "SetWeight": 33,
           "ImageUrl": "Lottery/PersuaderGold",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 4500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1547, "Name": "The Persuader Gold", "Amount": 1, "Duration": "ThirtyDays" }
@@ -979,7 +979,7 @@
           "SetWeight": 66,
           "ImageUrl": "Lottery/UspBlack",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 3000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1365, "Name": "USP .45 Black", "Amount": 1, "Duration": "SevenDays" }
@@ -990,7 +990,7 @@
           "SetWeight": 33,
           "ImageUrl": "Lottery/UspCamo",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 4500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1364, "Name": "USP .45 Camo", "Amount": 1, "Duration": "ThirtyDays" }
@@ -1024,7 +1024,7 @@
           "SetWeight": 66,
           "ImageUrl": "Lottery/UspSBlack",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 3000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1369, "Name": "USP .45 Silenced Black", "Amount": 1, "Duration": "SevenDays" }
@@ -1035,7 +1035,7 @@
           "SetWeight": 33,
           "ImageUrl": "Lottery/UspSCamo",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 2000,
+          "PointsAttributed": 4500,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": [
             { "ItemId": 1368, "Name": "USP .45 Silenced Camo", "Amount": 1, "Duration": "ThirtyDays" }
@@ -1067,18 +1067,18 @@
         {
           "Id": 40,
           "SetWeight": 66,
-          "ImageUrl": "Lottery/Points500",
+          "ImageUrl": "Lottery/Points2000Green",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 500,
+          "PointsAttributed": 2000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": []
         },
         {
           "Id": 41,
           "SetWeight": 33,
-          "ImageUrl": "Lottery/Points1000",
+          "ImageUrl": "Lottery/Points3000",
           "ExposeItemsToPlayers": true,
-          "PointsAttributed": 1000,
+          "PointsAttributed": 3000,
           "CreditsAttributed": 0,
           "LuckyDrawSetItems": []
         },
