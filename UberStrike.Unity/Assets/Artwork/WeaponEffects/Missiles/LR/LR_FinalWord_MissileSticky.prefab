@@ -373,7 +373,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b921813978db3945b6be4d151cc9e15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _haveTimeOut: 0
+  _haveTimeOut: 1
   _trigger: {fileID: 0}
   _collider: {fileID: 13500000}
   _showHeatwave: 0

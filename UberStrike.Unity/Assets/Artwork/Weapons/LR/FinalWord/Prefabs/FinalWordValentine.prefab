@@ -256,13 +256,13 @@ MonoBehaviour:
       DefaultMultiplier: 1
       CurrentMultiplier: 1
     _ironSightPosition: {x: 0, y: 0, z: 0}
-    _secondaryAction: 0
+    _secondaryAction: 3
     _showReticleForPrimaryAction: 1
     _secondaryActionReticule: 1
     _combatRange: 2
     _tier: 3
     _minProjectileDistance: 0
-    _maxConcurrentProjectiles: 0
+    _maxConcurrentProjectiles: 3
     _position: {x: 0.145, y: -0.198, z: 0.0001}
     _rotation: {x: 0.802, y: 0, z: 0}
     _impactEffect: 6

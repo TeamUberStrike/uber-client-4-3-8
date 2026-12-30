@@ -98,10 +98,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b921813978db3945b6be4d151cc9e15, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  _haveTimeOut: 1
   _trigger: {fileID: 0}
   _collider: {fileID: 135061268324235159}
   _showHeatwave: 0
   _explosionEffect: {fileID: 0}
+  _sticky: 1
 --- !u!54 &54099118695303065
 Rigidbody:
   serializedVersion: 2
