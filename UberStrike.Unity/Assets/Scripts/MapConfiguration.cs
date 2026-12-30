@@ -86,7 +86,7 @@ public class MapConfiguration : MonoBehaviour
         if (enabled)
         {
             // This call is important for Pickup item sync
-            PickupItem.AssignMapIds(GetComponentsInChildren<PickupItem>());
+            PickupItem.AssignMapIds(this);
         }
 
         _camera.gameObject.SetActiveRecursively(enabled);
