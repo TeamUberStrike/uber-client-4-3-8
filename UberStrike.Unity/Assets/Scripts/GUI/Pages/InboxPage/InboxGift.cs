@@ -1,34 +1,85 @@
 using System.Linq;
-using Cmune.DataCenter.Common.Entities;
 using UnityEngine;
 
 /// <summary>
-/// A bundle somebody gave as a gift, shown in the inbox. The server sends it as a private message from the giver
-/// with HasAttachment set and the text of <see cref="CreateContent"/>. Players can not set HasAttachment, so
-/// nobody can fake a gift by writing the text.
+/// A bundle somebody gave as a gift. The server sends it as a private message from the giver with HasAttachment
+/// set and the text of <see cref="CreateContent"/>. Players can not set HasAttachment, so nobody can fake a gift
+/// by writing the text.
 /// </summary>
 public class InboxGift
 {
     public const string Title = "You have received a gift";
+    public const int CardHeight = 180;
 
     private const char Separator = '|';
-    private const int GridWidth = 384;
-    private const int MaxImageWidth = 640;
-    private const int MinImageWidth = 260;
-    private const int TitleHeight = 44;
-    private const int TextHeight = 56;
+    private const string AnsweredKey = "GiftAnswered_";
 
-    public static readonly ItemToolTip Tooltip = new ItemToolTip();
+    private static readonly Color CardColor = new Color(0.098f, 0.110f, 0.145f);
+    private static readonly Color CardHoverColor = new Color(0.125f, 0.145f, 0.190f);
+    private static readonly Color BorderColor = new Color(0.190f, 0.220f, 0.280f);
+    private static readonly Color BadgeColor = new Color(0.085f, 0.160f, 0.270f);
+    private static readonly Color BadgeTextColor = new Color(0.300f, 0.680f, 1.000f);
+    private static readonly Color AccentColor = new Color(0.300f, 0.850f, 1.000f);
+    private static readonly Color GreyColor = new Color(0.580f, 0.640f, 0.710f);
+
+    private static Texture2D _box;
+    private static Texture2D _senderIcon;
+    private static Texture2D _targetIcon;
 
     private readonly InboxMessage _message;
     private readonly int _bundleId;
+    private readonly string _threadName;
     private MasBundleUnityView _bundle;
-    private LotteryItemGrid _grid;
+    private bool _isAnswered;
 
-    private InboxGift(InboxMessage message, int bundleId)
+    private InboxGift(InboxMessage message, int bundleId, string threadName)
     {
         _message = message;
         _bundleId = bundleId;
+        _threadName = threadName;
+        IsSeen = message.MessageView.IsRead;
+        _isAnswered = !IsPreview && PlayerPrefs.HasKey(AnsweredKey + message.MessageView.PrivateMessageId);
+    }
+
+    public string SenderName { get { return _message.SenderName; } }
+    public int ThreadId { get { return _message.MessageView.FromCmid; } }
+
+    /// <summary>
+    /// True after the gift was opened for the first time
+    /// </summary>
+    public bool IsSeen { get; set; }
+
+    /// <summary>
+    /// True after the gift was accepted or declined
+    /// </summary>
+    public bool IsAnswered { get { return _isAnswered; } }
+
+    private bool IsPreview { get { return ThreadId == InboxThread.GiftPreviewCmid; } }
+
+    /// <summary>
+    /// The bundle of the gift, null while the bundles are not loaded or when it does not exist anymore
+    /// </summary>
+    public MasBundleUnityView Bundle
+    {
+        get
+        {
+            if (_bundle == null) _bundle = MasBundleManager.Instance.AllItemBundles.FirstOrDefault(b => b.BundleView.Id == _bundleId);
+            return _bundle;
+        }
+    }
+
+    /// <summary>
+    /// The gift as a sentence
+    /// </summary>
+    public string Text
+    {
+        get
+        {
+            string bundle = Bundle != null ? "the " + Bundle.BundleView.Name + " bundle" : "a bundle";
+            return _message.IsMine
+                ? string.Format("You have gifted {0} {1}!", _threadName, bundle)
+                : string.Format("{0} has gifted you {1}!", SenderName, bundle);
+        }
     }
 
     public static string CreateContent(int bundleId)
@@ -39,7 +90,7 @@ public class InboxGift
     /// <summary>
     /// The gift of a message, null for all other messages
     /// </summary>
-    public static InboxGift Create(InboxMessage message)
+    public static InboxGift Create(InboxMessage message, string threadName)
     {
         var view = message.MessageView;
         if (!view.HasAttachment || string.IsNullOrEmpty(view.ContentText)) return null;
@@ -48,7 +99,7 @@ public class InboxGift
         int bundleId;
         if (!view.ContentText.StartsWith(prefix) || !int.TryParse(view.ContentText.Substring(prefix.Length), out bundleId)) return null;
 
-        return new InboxGift(message, bundleId);
+        return new InboxGift(message, bundleId, threadName);
     }
 
     /// <summary>
@@ -60,54 +111,81 @@ public class InboxGift
     }
 
     /// <summary>
-    /// Draws the gift as big as the free height allows and returns the height it needs
+    /// Remembered on this computer for as long as the server has no call for it
     /// </summary>
-    public int Draw(int y, int width, float freeHeight, string threadName)
+    public void SetAnswered()
     {
-        // The bundles can arrive after the messages
-        if (_bundle == null)
-        {
-            _bundle = MasBundleManager.Instance.AllItemBundles.FirstOrDefault(b => b.BundleView.Id == _bundleId);
-            if (_bundle != null)
-            {
-                _grid = new LotteryItemGrid(_bundle.BundleView.BundleItemViews, 0, 0) { Show = true, HideEmptySlots = true };
-                _grid.SetTooltip(Tooltip);
-            }
-        }
-
-        GUI.Label(new Rect(0, y, width, 22), _message.IsMine ? "Gift sent" : Title, BlueStonez.label_interparkbold_18pt);
-        GUI.color = new Color(1, 1, 1, 0.5f);
-        GUI.Label(new Rect(0, y + 23, width, 14), _message.SentDateString, BlueStonez.label_interparkmed_11pt);
-        GUI.color = Color.white;
-
-        int height = TitleHeight;
-        if (_bundle != null)
-        {
-            float aspect = _bundle.Image.Aspect;
-            float imageHeight = Mathf.Min(Mathf.Clamp(width - 40, MinImageWidth, MaxImageWidth) * aspect, Mathf.Max(freeHeight - TitleHeight - TextHeight - 24, MinImageWidth * aspect));
-            int frameWidth = (int)(imageHeight / aspect) + 6;
-            int frameHeight = (int)imageHeight + 6;
-
-            GUI.BeginGroup(new Rect((width - frameWidth) / 2, y + TitleHeight, frameWidth, frameHeight), BlueStonez.item_slot_large);
-            {
-                _bundle.Image.Draw(new Rect(3, 3, frameWidth - 6, frameHeight - 6));
-
-                int gridWidth = Mathf.Min(frameWidth, GridWidth);
-                _grid.Draw(new Rect((frameWidth - gridWidth) / 2, 0, gridWidth, frameHeight));
-            }
-            GUI.EndGroup();
-            height += frameHeight;
-        }
-
-        GUI.Label(new Rect(0, y + height + 8, width, TextHeight - 16), GetText(threadName), BlueStonez.label_interparkbold_16pt);
-        return height + TextHeight;
+        _isAnswered = true;
+        if (!IsPreview) PlayerPrefs.SetInt(AnsweredKey + _message.MessageView.PrivateMessageId, 1);
     }
 
-    private string GetText(string threadName)
+    /// <summary>
+    /// Draws the gift for the list of messages, true when it was clicked
+    /// </summary>
+    public bool DrawCard(Rect rect)
     {
-        string bundle = _bundle != null ? "the " + _bundle.BundleView.Name + " bundle" : "a bundle";
-        return _message.IsMine
-            ? string.Format("You have gifted {0} {1}!", threadName, bundle)
-            : string.Format("{0} has gifted you {1}!", _message.SenderName, bundle);
+        if (_box == null)
+        {
+            _box = Resources.Load<Texture2D>("Inbox/GiftBox");
+            _senderIcon = Resources.Load<Texture2D>("Inbox/GiftSender");
+            _targetIcon = Resources.Load<Texture2D>("Inbox/GiftTarget");
+        }
+
+        bool isHovered = GUI.enabled && rect.Contains(Event.current.mousePosition);
+        bool isClicked = GUI.Button(rect, GUIContent.none, GUIStyle.none);
+
+        DrawRounded(rect, isHovered ? CardHoverColor : CardColor, 0, 14);
+        DrawRounded(rect, isHovered ? AccentColor : BorderColor, 1, 14);
+
+        GUI.BeginGroup(rect);
+        {
+            const int border = 12;
+            const int textLeft = 126;
+            float textWidth = rect.width - textLeft - border;
+
+            var badge = new GUIContent("INCOMING GIFT");
+            var badgeRect = new Rect(border, 10, BlueStonez.label_interparkbold_11pt.CalcSize(badge).x + 18, 20);
+            DrawRounded(badgeRect, BadgeColor, 0, 10);
+            DrawText(badgeRect, badge, BlueStonez.label_interparkbold_11pt, BadgeTextColor);
+
+            var notification = new GUIContent("NEW NOTIFICATION");
+            if (!IsSeen && badgeRect.xMax + BlueStonez.label_interparkmed_11pt_right.CalcSize(notification).x + 2 * border < rect.width)
+            {
+                DrawText(new Rect(0, 10, rect.width - border, 20), notification, BlueStonez.label_interparkmed_11pt_right, GreyColor);
+            }
+
+            GUI.DrawTexture(new Rect(border, 34, 106, 106), _box, ScaleMode.ScaleToFit);
+
+            var title = new GUIContent(Title + "!");
+            GUIStyle titleStyle = BlueStonez.label_interparkbold_18pt_left;
+            if (titleStyle.CalcSize(title).x > textWidth) titleStyle = BlueStonez.label_interparkbold_16pt_left;
+            if (titleStyle.CalcSize(title).x > textWidth) titleStyle = BlueStonez.label_interparkbold_13pt_left;
+            if (titleStyle.CalcSize(title).x > textWidth) titleStyle = BlueStonez.label_interparkbold_11pt_left;
+            DrawText(new Rect(textLeft, 48, textWidth, 24), title, titleStyle, Color.white);
+
+            GUI.DrawTexture(new Rect(textLeft, 80, 14, 14), _senderIcon, ScaleMode.ScaleToFit, true, 0, AccentColor, 0, 0);
+            DrawText(new Rect(textLeft + 20, 77, textWidth - 20, 20), new GUIContent(SenderName), BlueStonez.label_interparkbold_16pt_left, Color.white);
+            DrawText(new Rect(textLeft, 104, textWidth, 20), new GUIContent("CLICK TO VIEW"), BlueStonez.label_interparkbold_13pt_left, AccentColor);
+
+            GUI.DrawTexture(new Rect(border, 147, rect.width - 2 * border, 1), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, BorderColor, 0, 0);
+            DrawText(new Rect(border, 153, rect.width - 2 * border - 20, 20), new GUIContent("GIFT DELIVERY SYSTEM"), BlueStonez.label_interparkmed_11pt_left, GreyColor);
+            GUI.DrawTexture(new Rect(rect.width - border - 16, 155, 16, 16), _targetIcon, ScaleMode.ScaleToFit, true, 0, AccentColor, 0, 0);
+        }
+        GUI.EndGroup();
+
+        return isClicked;
+    }
+
+    private static void DrawRounded(Rect rect, Color color, float borderWidth, float radius)
+    {
+        GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, color, borderWidth, radius);
+    }
+
+    private static void DrawText(Rect rect, GUIContent text, GUIStyle style, Color color)
+    {
+        Color styleColor = style.normal.textColor;
+        style.normal.textColor = color;
+        GUI.Label(rect, text, style);
+        style.normal.textColor = styleColor;
     }
 }

@@ -1,6 +1,7 @@
 ﻿
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Cmune.DataCenter.Common.Entities;
 using UnityEngine;
 using UberStrike.Helper;
@@ -40,14 +41,35 @@ public class InboxThread
     public DateTime LastMessageDateTime { get { return _threadView.LastUpdate; } }
     public IEnumerable<InboxMessage> Messages { get { return _messages.Values; } }
     public bool HasUnreadMessage { get { return _threadView.HasNewMessages; } }
-    public bool HasUnreadGift { get { return HasUnreadMessage && InboxGift.IsPreviewText(_threadView.LastMessagePreview); } }
+
+    /// <summary>
+    /// The received gifts nobody has answered yet
+    /// </summary>
+    public IEnumerable<InboxGift> PendingGifts
+    {
+        get { return _messages.Values.Where(m => IsReceivedGift(m) && !m.Gift.IsAnswered).Select(m => m.Gift); }
+    }
+
+    /// <summary>
+    /// True when there is nothing to read but received gifts. They have their own cards in the list.
+    /// </summary>
+    public bool HasOnlyGifts
+    {
+        get { return _messages.Count > 0 && _threadView.MessageCount <= _messages.Count && _messages.Values.All(IsReceivedGift); }
+    }
+
+    private string PreviewText
+    {
+        get
+        {
+            if (!InboxGift.IsPreviewText(_threadView.LastMessagePreview)) return _threadView.LastMessagePreview;
+            return _messages.Count > 0 ? TextUtilities.ShortenText(_messages.Values[_messages.Count - 1].Content, 40, true) : "Gift";
+        }
+    }
+
     private string Date
     {
         get { return _threadView.LastUpdate.ToString("yyyy MMM ") + " " + _threadView.LastUpdate.Day.ToString() + " at " + _threadView.LastUpdate.ToShortTimeString(); }
-    }
-    public bool IsGiftPreview
-    {
-        get { return ThreadId == GiftPreviewCmid; }
     }
     public bool IsAdmin
     {
@@ -106,7 +128,7 @@ public class InboxThread
             GUI.color = new Color(1, 1, 1, 0.5f);
             GUI.Label(new Rect(0, 20, width, 10), Date, BlueStonez.label_interparkmed_10pt_left);
             GUI.color = Color.white;
-            GUI.Label(new Rect(0, 50, width, 18), InboxGift.IsPreviewText(_threadView.LastMessagePreview) ? InboxGift.Title : _threadView.LastMessagePreview, BlueStonez.label_interparkmed_10pt_left);
+            GUI.Label(new Rect(0, 50, width, 18), PreviewText, BlueStonez.label_interparkmed_10pt_left);
         }
         GUI.EndGroup();
 
@@ -122,19 +144,8 @@ public class InboxThread
 
                 Scroll.y = float.MinValue;
 
-                //load messages if not loaded yet
-                if (!_messagesLoaded)
-                {
-                    _messagesLoaded = true;
-                    InboxManager.Instance.LoadMessagesForThread(this, 0);
-                }
-
-                //set all messages to read = true
-                if (_threadView.HasNewMessages)
-                {
-                    _threadView.HasNewMessages = false;
-                    InboxManager.Instance.MarkThreadAsRead(_threadView.ThreadId);
-                }
+                LoadMessages();
+                MarkAsRead();
 
                 Event.current.Use();
             }
@@ -151,10 +162,7 @@ public class InboxThread
         for (int i = _messages.Values.Count - 1; i >= 0; i--)
         {
             InboxMessage msg = _messages.Values[i];
-            if (msg.Gift != null)
-                y += msg.Gift.Draw(y + 4, scrollRectWidth, scrollRectHeight, Name) + 16;
-            else
-                y += DrawContent(msg, y + 12, scrollRectWidth) + 16;
+            y += DrawContent(msg, y + 12, scrollRectWidth) + 16;
         }
 
         if (_messages.Count == 0)
@@ -253,6 +261,38 @@ public class InboxThread
         return height;
     }
 
+    /// <summary>
+    /// Loads the messages if they are not loaded yet
+    /// </summary>
+    private void LoadMessages()
+    {
+        if (_messagesLoaded) return;
+
+        _messagesLoaded = true;
+        InboxManager.Instance.LoadMessagesForThread(this, 0);
+    }
+
+    /// <summary>
+    /// A gift can be in every thread with news, so its messages are loaded without a click
+    /// </summary>
+    internal void LoadGifts()
+    {
+        if (HasUnreadMessage || InboxGift.IsPreviewText(_threadView.LastMessagePreview)) LoadMessages();
+    }
+
+    internal void MarkAsRead()
+    {
+        if (!_threadView.HasNewMessages) return;
+
+        _threadView.HasNewMessages = false;
+        InboxManager.Instance.MarkThreadAsRead(_threadView.ThreadId);
+    }
+
+    private static bool IsReceivedGift(InboxMessage message)
+    {
+        return message.Gift != null && !message.IsMine;
+    }
+
     internal void UpdateThread(MessageThreadView newThreadView)
     {
         if (newThreadView.MessageCount != _threadView.MessageCount)
@@ -267,7 +307,7 @@ public class InboxThread
     {
         if (!_messages.ContainsKey(message.PrivateMessageId))
         {
-            _messages.Add(message.PrivateMessageId, new InboxMessage(message, message.FromCmid == PlayerDataManager.Cmid ? PlayerDataManager.Name : _threadView.ThreadName));
+            _messages.Add(message.PrivateMessageId, new InboxMessage(message, message.FromCmid == PlayerDataManager.Cmid ? PlayerDataManager.Name : _threadView.ThreadName, _threadView.ThreadName));
 
             _threadView.MessageCount++;
             if (!message.IsRead && message.ToCmid == PlayerDataManager.Cmid)
@@ -288,7 +328,7 @@ public class InboxThread
         foreach (var msg in messages)
         {
             if (!_messages.ContainsKey(msg.PrivateMessageId))
-                _messages.Add(msg.PrivateMessageId, new InboxMessage(msg, msg.FromCmid == PlayerDataManager.Cmid ? PlayerDataManager.Name : _threadView.ThreadName));
+                _messages.Add(msg.PrivateMessageId, new InboxMessage(msg, msg.FromCmid == PlayerDataManager.Cmid ? PlayerDataManager.Name : _threadView.ThreadName, _threadView.ThreadName));
         }
     }
 }

@@ -3,8 +3,14 @@ using Cmune.DataCenter.Common.Entities;
 
 public abstract class LotteryWinningPopup : IPopupDialog
 {
-    private const int Width = 100 + ItemPackGuiUtil.Columns * 48;
-    private static readonly int Height = ApplicationDataManager.MinimalHeight - GlobalUIRibbon.HEIGHT - 10;
+    protected int Width = 100 + ItemPackGuiUtil.Columns * 48;
+    protected int Height = ApplicationDataManager.MinimalHeight - GlobalUIRibbon.HEIGHT - 10;
+    protected int SlotWidth = ItemPackGuiUtil.Columns * 48;
+    protected int SlotHeight = 323;
+    protected int ImageWidth = LotteryManager.IMG_WIDTH;
+    protected int ImageHeight = LotteryManager.IMG_HEIGHT;
+    protected Color TitleColor = Color.white;
+    protected Color TitleOutlineColor = ColorScheme.GuiTeamBlue;
 
     private float _deltaY;
     private DynamicTexture _bkImage;
@@ -59,36 +65,34 @@ public abstract class LotteryWinningPopup : IPopupDialog
             float titleWidth = BlueStonez.label_interparkbold_18pt.CalcSize(new GUIContent(Title)).x * 2.5f;
             GUI.DrawTexture(new Rect((rect.width - titleWidth) * 0.5f, -29, titleWidth, 100), HudTextures.WhiteBlur128);
             GUI.color = Color.white;
-            GUITools.OutlineLabel(new Rect(0, 15, rect.width, 30), Title, BlueStonez.label_interparkbold_32pt, 1, Color.white, ColorScheme.GuiTeamBlue);
+            GUITools.OutlineLabel(new Rect(0, 15, rect.width, 30), Title, BlueStonez.label_interparkbold_32pt, 1, TitleColor, TitleOutlineColor);
 
             //text
             GUI.Label(new Rect(30, 40, rect.width - 60, 40), Text, BlueStonez.label_interparkbold_16pt);
 
-            int width = ItemPackGuiUtil.Columns * 48;
+            int width = SlotWidth;
             int offset = (Width - width - 6) / 2;
-            int height = 323;
+            int height = SlotHeight;
             GUI.BeginGroup(new Rect(offset, 75, width, height), BlueStonez.item_slot_large);
             {
-                _bkImage.Draw(new Rect((width - LotteryManager.IMG_WIDTH) / 2, (height - LotteryManager.IMG_HEIGHT) / 2, LotteryManager.IMG_WIDTH, LotteryManager.IMG_HEIGHT));
+                _bkImage.Draw(new Rect((width - ImageWidth) / 2, (height - ImageHeight) / 2, ImageWidth, ImageHeight));
 
                 var gridRect = new Rect(0, 0, width, height);
                 DrawItemGrid(gridRect, true);
             }
             GUI.EndGroup();
 
-            if (GUI.Button(new Rect(offset, rect.height - 55, 120, 32), "PLAY AGAIN", BlueStonez.button_green))
+            // A gift has no shop item
+            if (_shopItem != null && GUI.Button(new Rect(offset, rect.height - 55, 120, 32), "PLAY AGAIN", BlueStonez.button_green))
             {
                 PopupSystem.HideMessage(this);
-                if (_shopItem != null)
-                {
-                    if (_shopItem.Category == BundleCategoryType.Login || _shopItem.Category == BundleCategoryType.Signup)
-                        LotteryManager.Instance.ShowNextItem(_shopItem);
-                    else
-                        _shopItem.Use();
-                }
+                if (_shopItem.Category == BundleCategoryType.Login || _shopItem.Category == BundleCategoryType.Signup)
+                    LotteryManager.Instance.ShowNextItem(_shopItem);
+                else
+                    _shopItem.Use();
             }
 
-            if (GUI.Button(new Rect(rect.width - 126 - offset, rect.height - 55, 120, 32), "DONE", BlueStonez.button))
+            if (GUI.Button(new Rect(_shopItem != null ? rect.width - 126 - offset : (rect.width - 120) / 2, rect.height - 55, 120, 32), "DONE", BlueStonez.button))
             {
                 Close();
             }
