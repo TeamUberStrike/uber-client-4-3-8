@@ -99,7 +99,7 @@
     {
       "Id": 6,
       "Name": "The Smiler",
-      "Description": "Play to win The Smiler or Jonny 5!",
+      "Description": "Play to win the Smiler!",
       "Price": 1000,
       "Currency": "Credits",
       "Category": "Pro",
@@ -109,12 +109,11 @@
       "ExposeItemsToPlayers": true,
       "ItemsAttributed": 1,
       "PointsAttributed": 2000,
-      "PointsAttributedWeight": 198,
+      "PointsAttributedWeight": 99,
       "CreditsAttributed": 0,
       "CreditsAttributedWeight": 0,
       "MysteryBoxItems": [
-        { "ItemId": 1511, "Name": "The Smiler", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 },
-        { "ItemId": 3031, "Name": "Jonny 5", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 }
+        { "ItemId": 1511, "Name": "The Smiler", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 }
       ]
     },
     {
