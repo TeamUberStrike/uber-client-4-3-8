@@ -265,12 +265,12 @@ namespace UberStrike.Realtime.NakamaAdapter
             return r;
         }
 
-        // {"token": ...}; null when the reply is not usable
-        public static string ParseAntiCheatToken(string json)
+        // {"token": EOS login, "report": for UberStrikeWatch.exe}; null when the reply is not usable
+        public static string ParseAntiCheatToken(string json, string key = "token")
         {
             try
             {
-                string token = NakamaJson.Str(NakamaJson.ParseObject(json), "token");
+                string token = NakamaJson.Str(NakamaJson.ParseObject(json), key);
                 return string.IsNullOrEmpty(token) ? null : token;
             }
             catch (FormatException) { return null; }

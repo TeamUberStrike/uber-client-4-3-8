@@ -429,8 +429,27 @@ public class SceneExporter
             throw new UnityEditor.Build.BuildFailedException("Epic's SDK is missing in Assets/Plugins/EOS, see Easy Anti-Cheat in README.md");
 
         BuildWindowsStandalone(true, Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
+        BuildWatcher(Windows64StandaloneFolder + "/UberStrikeWatch.exe");
 
         WriteConfigurationXml(Windows64StandaloneFolder + "/" + ApplicationDataManager.StandaloneFilename + "_Data/" + ApplicationDataManager.StandaloneFilename + ".xml", buildType, webserviceLocation, ChannelType.WindowsStandalone);
+    }
+
+    // tools/UberStrikeWatch, compiled with the C# compiler of this editor (runs on the .NET Framework of Windows)
+    private static void BuildWatcher(string output)
+    {
+        string mono = EditorApplication.applicationContentsPath + "/MonoBleedingEdge";
+        var start = new System.Diagnostics.ProcessStartInfo(
+            mono + "/bin/mono" + (Application.platform == RuntimePlatform.WindowsEditor ? ".exe" : ""),
+            string.Format("\"{0}/lib/mono/4.5/csc.exe\" -nologo -target:winexe -optimize+ \"-out:{1}\" \"{2}\"",
+                mono, Path.GetFullPath(output), Path.GetFullPath(Application.dataPath + "/../../tools/UberStrikeWatch/UberStrikeWatch.cs")))
+            { UseShellExecute = false, RedirectStandardOutput = true };
+        using (var p = System.Diagnostics.Process.Start(start))
+        {
+            string log = p.StandardOutput.ReadToEnd();
+            p.WaitForExit();
+            if (p.ExitCode != 0)
+                throw new UnityEditor.Build.BuildFailedException("UberStrikeWatch.exe: " + log);
+        }
     }
 
     #endregion

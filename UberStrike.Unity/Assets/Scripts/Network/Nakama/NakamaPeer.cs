@@ -159,14 +159,14 @@ namespace UberStrike.Realtime.NakamaAdapter
                 && _link.Send(matchId, NakamaFraming.MatchOpAntiCheat, data);
         }
 
-        // token for the EOS login of the current player; done(token or null, error) runs on the main thread
-        public void RequestAntiCheatToken(Action<string, string> done)
+        // tokens of the current player: EOS login and cheat reports; done(token or null, report token or null, error) runs on the main thread
+        public void RequestAntiCheatToken(Action<string, string, string> done)
         {
             int gen = _gen;
             _link.Rpc(NakamaFraming.RpcAntiCheatToken, "{}", (reply, err) => Post(gen, () =>
             {
                 string token = reply == null ? null : NakamaFraming.ParseAntiCheatToken(reply);
-                done(token, err ?? (token == null ? "bad uber_eac_token reply" : null));
+                done(token, reply == null ? null : NakamaFraming.ParseAntiCheatToken(reply, "report"), err ?? (token == null ? "bad uber_eac_token reply" : null));
                 return false;
             }));
         }

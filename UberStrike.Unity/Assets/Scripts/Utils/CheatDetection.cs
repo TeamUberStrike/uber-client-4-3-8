@@ -42,8 +42,9 @@ public class CheatDetection : MonoBehaviour
             {
                 SecureMemoryMonitor.Instance.PerformCheck();
             }
-            catch
+            catch (Exception e)
             {
+                UberStrike.Realtime.NakamaAdapter.EasyAntiCheat.ReportCheat("changed memory: " + e.Message);
                 CommConnectionManager.CommCenter.OnDisconnectAndDisablePhoton("You have been disconnected. Please restart UberStrike.");
             }
             yield return new WaitForSeconds(10);

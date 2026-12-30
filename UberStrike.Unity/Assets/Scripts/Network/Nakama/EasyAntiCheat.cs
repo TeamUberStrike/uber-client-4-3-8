@@ -35,6 +35,8 @@ namespace UberStrike.Realtime.NakamaAdapter
         bool _loggingIn;
         bool _loginExpiring;
         string _violation;
+        System.Diagnostics.Process _watcher;
+        static EasyAntiCheat _instance;
         float _nextLogin;
 
         NakamaPeer _peer;
@@ -47,7 +49,7 @@ namespace UberStrike.Realtime.NakamaAdapter
         {
             var go = new GameObject("[Easy Anti-Cheat]");
             DontDestroyOnLoad(go);
-            go.AddComponent<EasyAntiCheat>();
+            _instance = go.AddComponent<EasyAntiCheat>();
         }
 
         void Awake()
@@ -101,6 +103,52 @@ namespace UberStrike.Realtime.NakamaAdapter
             var expiring = new AddNotifyAuthExpirationOptions();
             _platform.GetConnectInterface().AddNotifyAuthExpiration(ref expiring, null, (ref AuthExpirationCallbackInfo d) => _loginExpiring = true);
             Debug.Log("[eac] client is protected");
+            StartWatcher();
+        }
+
+        // EAC closes the game without a word when it finds a cheat tool. UberStrikeWatch.exe sees the exit code and
+        // reports it to the server, or keeps it until the next login. It gets "<report url> <token>" lines on stdin.
+        void StartWatcher()
+        {
+            string watcher = Path.Combine(Path.GetDirectoryName(Application.dataPath), "UberStrikeWatch.exe");
+            if (!File.Exists(watcher))
+                return;
+            try
+            {
+                string id = System.Diagnostics.Process.GetCurrentProcess().Id.ToString();
+                _watcher = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(watcher, id)
+                    { UseShellExecute = false, RedirectStandardInput = true, CreateNoWindow = true });
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[eac] watcher did not start: " + e.Message);
+            }
+        }
+
+        void Watch(string reportToken)
+        {
+            if (_watcher == null || reportToken == null || NakamaConfig.Current == null)
+                return;
+            try
+            {
+                _watcher.StandardInput.WriteLine(NakamaConfig.Current.Endpoint + "/uber/eac/report " + reportToken);
+                _watcher.StandardInput.Flush();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[eac] watcher is gone: " + e.Message);
+                _watcher = null;
+            }
+        }
+
+        // our own checks (CheatDetection): the server kicks and saves it
+        public static void ReportCheat(string text)
+        {
+            Debug.LogError("[eac] cheat found by the game: " + text);
+            if (_instance == null || _instance._match == null)
+                return;
+            _instance._violation = text;
+            _instance.ReportViolation();
         }
 
         // UberStrike.exe was started directly: start again through the EAC launcher, once
@@ -160,8 +208,9 @@ namespace UberStrike.Realtime.NakamaAdapter
         void Login()
         {
             _loggingIn = true;
-            _peer.RequestAntiCheatToken((token, error) =>
+            _peer.RequestAntiCheatToken((token, report, error) =>
             {
+                Watch(report);
                 if (token == null)
                 {
                     LoginDone("no token: " + error, null);
@@ -317,7 +366,23 @@ namespace UberStrike.Realtime.NakamaAdapter
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()
         {
-            NakamaPeer.AntiCheat = (peer, match, data) => peer.AnswerNoAntiCheat(match, data, Platform);
+            NakamaPeer.AntiCheat = (peer, match, data) =>
+            {
+                _peer = peer;
+                _match = match;
+                peer.AnswerNoAntiCheat(match, data, Platform);
+            };
+        }
+
+        static NakamaPeer _peer;
+        static string _match;
+
+        // our own checks (CheatDetection): the server kicks and saves it
+        public static void ReportCheat(string text)
+        {
+            Debug.LogError("[eac] cheat found by the game: " + text);
+            if (_peer != null)
+                _peer.SendAntiCheat(_match, System.Text.Encoding.UTF8.GetBytes("\u0003" + text));
         }
     }
 }
