@@ -181,7 +181,9 @@ public class LotteryManager : Singleton<LotteryManager>
             _lotteryItems[item.Category] = items;
         }
 
-        items.Add(item);
+        // cheap boxes first, boxes with the same price keep their order
+        int index = items.FindIndex(i => i.Price.Price > item.Price.Price);
+        items.Insert(index < 0 ? items.Count : index, item);
     }
 
     private void AddMysteryBoxes(List<MysteryBoxUnityView> list)

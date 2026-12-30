@@ -112,7 +112,12 @@ public class LuckyDrawPopup : LotteryPopupDialog
 
     private void Play()
     {
-        if (luckyDraw.Price.Currency == UberStrikeCurrencyType.Credits && luckyDraw.Price.Price > PlayerDataManager.CreditsSecure)
+        // nothing is paid in the preview
+        if (LotteryManager.Instance.IsPreview)
+        {
+            RollLuckyDraw();
+        }
+        else if (luckyDraw.Price.Currency == UberStrikeCurrencyType.Credits && luckyDraw.Price.Price > PlayerDataManager.CreditsSecure)
         {
             PopupSystem.ShowMessage(LocalizedStrings.ProblemBuyingItem, LocalizedStrings.YouNeedMoreCreditsToBuyThisItem,
                 PopupSystem.AlertType.OKCancel, ApplicationDataManager.Instance.OpenBuyCredits, "GET CREDITS", null,

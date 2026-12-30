@@ -72,7 +72,11 @@ public class LotteryShopGUI
             GUI.Label(new Rect(81, 0, position.width - 80, 44), item.Name, BlueStonez.label_interparkbold_13pt_left);
 
             // Buy button
-            if (GUI.Button(new Rect(81, 51, position.width - 110, 20), item.Price.Price > 0 ? item.Price.PriceTag(false, item.Description) : new GUIContent("FREE", item.Description), BlueStonez.buttongold_medium))
+            Rect buttonRect = new Rect(81, 51, position.width - 110, 20);
+            bool isClicked = item.Price.Price > 0 ?
+                GUITools.PriceButton(buttonRect, item.Price.PriceTag(false, item.Description), BlueStonez.buttongold_medium) :
+                GUI.Button(buttonRect, new GUIContent("FREE", item.Description), BlueStonez.buttongold_medium);
+            if (isClicked)
             {
                 UseLotteryItem(item);
             }

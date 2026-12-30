@@ -45,7 +45,7 @@ public class MysteryBoxPopup : LotteryPopupDialog
         GUITools.OutlineLabel(new Rect(0, 10, rect.width, 30), Title, BlueStonez.label_interparkbold_18pt, 1, Color.white, ColorScheme.GuiTeamBlue.SetAlpha(0.5f));
 
         //text
-        GUI.Label(new Rect(30, 35, rect.width - 60, 40), Text, BlueStonez.label_interparkbold_16pt);
+        GUI.Label(new Rect(10, 35, rect.width - 20, 40), Text, BlueStonez.label_interparkbold_16pt);
 
         int width = ItemPackGuiUtil.Columns * 48;
         int offset = (Width - width - 6) / 2;
@@ -85,7 +85,12 @@ public class MysteryBoxPopup : LotteryPopupDialog
 
     private void Play()
     {
-        if (mysteryBox.Price.Currency == UberStrikeCurrencyType.Credits && mysteryBox.Price.Price > PlayerDataManager.CreditsSecure)
+        // nothing is paid in the preview
+        if (LotteryManager.Instance.IsPreview)
+        {
+            RollMysteryBox();
+        }
+        else if (mysteryBox.Price.Currency == UberStrikeCurrencyType.Credits && mysteryBox.Price.Price > PlayerDataManager.CreditsSecure)
         {
             PopupSystem.ShowMessage(LocalizedStrings.ProblemBuyingItem, LocalizedStrings.YouNeedMoreCreditsToBuyThisItem,
                 PopupSystem.AlertType.OKCancel, ApplicationDataManager.Instance.OpenBuyCredits, "GET CREDITS", null,
