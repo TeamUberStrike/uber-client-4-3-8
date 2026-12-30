@@ -35,13 +35,10 @@ public class ShopConsumableItemGUI : BaseItemGUI
             {
                 DrawEquipButton(new Rect(rect.width - 100, 7, 46, 46), LocalizedStrings.Equip);
             }
-            //else if (!GameState.HasCurrentGame)
-            //{
-            //    _alpha = Mathf.Lerp(_alpha, selected ? 1 : 0, Time.deltaTime * (selected ? 2 : 10));
-            //    GUI.color = new Color(1, 1, 1, _alpha);
-            //    DrawTryButton(new Rect(rect.width - 100, 7, 46, 46));
-            //    GUI.color = Color.white;
-            //}
+            else if (!GameState.HasCurrentGame && CanTry)
+            {
+                DrawTryButton(new Rect(rect.width - 100, 7, 46, 46));
+            }
 
             DrawBuyButton(new Rect(rect.width - 50, 7, 46, 46), LocalizedStrings.Buy);
             DrawGrayLine(rect);

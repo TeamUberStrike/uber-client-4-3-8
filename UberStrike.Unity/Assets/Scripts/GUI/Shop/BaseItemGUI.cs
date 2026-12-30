@@ -31,6 +31,14 @@ public abstract class BaseItemGUI
 
     public IBaseItemDetailGUI DetailGUI { get; private set; }
 
+    /// <summary>
+    /// Weapons can be tried in the testing area, gear and holos on the avatar
+    /// </summary>
+    protected bool CanTry
+    {
+        get { return Item.ItemType == UberstrikeItemType.Weapon || Item.ItemType == UberstrikeItemType.Gear; }
+    }
+
     public BaseItemGUI(IUnityItem item, BuyingLocationType location, BuyingRecommendationType recommendation)
     {
         _location = location;

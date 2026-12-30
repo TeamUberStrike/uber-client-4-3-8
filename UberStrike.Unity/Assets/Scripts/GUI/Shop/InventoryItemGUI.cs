@@ -34,7 +34,7 @@ public class InventoryItemGUI : BaseItemGUI
                 {
                     DrawEquipButton(new Rect(rect.width - 100, 7, 46, 46), LocalizedStrings.Equip);
                 }
-                else if (!GameState.HasCurrentGame)
+                else if (!GameState.HasCurrentGame && CanTry)
                 {
                     DrawTryButton(new Rect(rect.width - 100, 7, 46, 46));
                 }

@@ -39,12 +39,9 @@ public class ShopRentItemGUI : BaseItemGUI
                     DrawEquipButton(new Rect(rect.width - 100, 7, 46, 46), LocalizedStrings.Equip);
                 }
             }
-            else if (!GameState.HasCurrentGame)
+            else if (!GameState.HasCurrentGame && CanTry)
             {
-                if (Item.ItemType == UberstrikeItemType.Weapon || Item.ItemType == UberstrikeItemType.Gear)
-                {
-                    DrawTryButton(new Rect(rect.width - 100, 7, 46, 46));
-                }
+                DrawTryButton(new Rect(rect.width - 100, 7, 46, 46));
             }
 
             DrawBuyButton(new Rect(rect.width - 50, 7, 46, 46), LocalizedStrings.Buy);
