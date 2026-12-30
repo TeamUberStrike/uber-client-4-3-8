@@ -135,7 +135,7 @@ EOF
 start_realtime() {
     if ! curl -fsS -o /dev/null "${REALTIME_LOCAL_URL}/healthcheck" 2>/dev/null; then
         log "ERROR: realtime server not reachable on ${REALTIME_LOCAL_URL}/healthcheck" >&2
-        log '       Start it: cd photon-migration/nakama/server && docker compose up -d' >&2
+        log '       Start it: run "docker compose up -d" in the realtime server folder' >&2
         exit 1
     fi
     log "local realtime server running on ${REALTIME_LOCAL_URL}"
