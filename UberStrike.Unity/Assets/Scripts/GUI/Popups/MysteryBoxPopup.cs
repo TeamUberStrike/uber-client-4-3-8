@@ -85,7 +85,12 @@ public class MysteryBoxPopup : LotteryPopupDialog
 
     private void Play()
     {
-        if (mysteryBox.Price.Currency == UberStrikeCurrencyType.Credits && mysteryBox.Price.Price > PlayerDataManager.CreditsSecure)
+        // nothing is paid in the preview
+        if (LotteryManager.Instance.IsPreview)
+        {
+            RollMysteryBox();
+        }
+        else if (mysteryBox.Price.Currency == UberStrikeCurrencyType.Credits && mysteryBox.Price.Price > PlayerDataManager.CreditsSecure)
         {
             PopupSystem.ShowMessage(LocalizedStrings.ProblemBuyingItem, LocalizedStrings.YouNeedMoreCreditsToBuyThisItem,
                 PopupSystem.AlertType.OKCancel, ApplicationDataManager.Instance.OpenBuyCredits, "GET CREDITS", null,
