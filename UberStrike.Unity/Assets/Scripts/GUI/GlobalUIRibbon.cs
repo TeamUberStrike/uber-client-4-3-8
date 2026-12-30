@@ -271,6 +271,14 @@ public class GlobalUIRibbon : MonoSingleton<GlobalUIRibbon>
                 bool show = MenuPageManager.IsCurrentPage(p.Key);
                 bool result = GUI.Toggle(_pageToggleRect, show, p.Value, BlueStonez.tab_large);
 
+                // The inbox lights up until the gift is opened
+                if (p.Key == PageType.Inbox && !show && InboxManager.Instance.HasUnreadGift && Event.current.type == UnityEngine.EventType.Repaint)
+                {
+                    GUI.color = new Color(1, 1, 1, _alphaIcons);
+                    BlueStonez.tab_large.Draw(_pageToggleRect, p.Value, false, false, true, false);
+                    GUI.color = Color.white;
+                }
+
                 if (result && !show && GUITools.SaveClickIn(clickDelay))
                 {
                     //GoogleAnalytics.Instance.LogPageView(p.Key.ToString());

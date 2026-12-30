@@ -25,6 +25,7 @@ public class InboxManager : Singleton<InboxManager>
 
     #region Fields
     public int _unreadMessageCount;
+    private int _giftPreviewId;
     private Dictionary<int, InboxThread> _allThreads = new Dictionary<int, InboxThread>();
     private List<InboxThread> _sortedAllThreads = new List<InboxThread>();
     private int _curThreadsPageIndex = 0;
@@ -85,11 +86,13 @@ public class InboxManager : Singleton<InboxManager>
         _sortedAllThreads.Sort((t1, t2) => t2.LastMessageDateTime.CompareTo(t1.LastMessageDateTime));
 
         _unreadMessageCount = 0;
+        HasUnreadGift = false;
         foreach (InboxThread th in _sortedAllThreads)
         {
             if (th.HasUnreadMessage)
             {
                 _unreadMessageCount++;
+                HasUnreadGift |= th.HasUnreadGift;
             }
         }
     }
@@ -98,6 +101,8 @@ public class InboxManager : Singleton<InboxManager>
     {
         get { return _unreadMessageCount > 0; }
     }
+
+    public bool HasUnreadGift { get; private set; }
 
     public bool HasUnreadRequests
     {
@@ -248,6 +253,8 @@ public class InboxManager : Singleton<InboxManager>
 
     internal void LoadMessagesForThread(InboxThread inboxThread, int pageIndex)
     {
+        if (inboxThread.IsGiftPreview) return;
+
         inboxThread.IsLoading = true;
         UberStrike.WebService.Unity.PrivateMessageWebServiceClient.GetThreadMessages(PlayerDataManager.CmidSecure, inboxThread.ThreadId, pageIndex,
             (list) =>
@@ -315,6 +322,12 @@ public class InboxManager : Singleton<InboxManager>
         if (privateMessage != null)
         {
             AddMessageToThread(privateMessage.FromCmid, privateMessage);
+
+            // The server has put the gift into the inventory
+            if (InboxGift.Create(new InboxMessage(privateMessage, privateMessage.FromName)) != null)
+            {
+                MonoRoutine.Start(ItemManager.Instance.StartGetInventory(false));
+            }
         }
         else
         {
@@ -342,8 +355,32 @@ public class InboxManager : Singleton<InboxManager>
         UpdateNewMessageCount();
     }
 
+    /// <summary>
+    /// Puts a gift into the own inbox to show what the friend would get. Nothing is sent to the server.
+    /// </summary>
+    internal void AddGiftPreview(int bundleId)
+    {
+        AddMessageToThread(InboxThread.GiftPreviewCmid, new PrivateMessageView()
+        {
+            // The messages are sorted by their id
+            PrivateMessageId = ++_giftPreviewId,
+            FromCmid = InboxThread.GiftPreviewCmid,
+            FromName = PlayerDataManager.Name,
+            ToCmid = PlayerDataManager.Cmid,
+            DateSent = DateTime.Now,
+            ContentText = InboxGift.CreateContent(bundleId),
+            HasAttachment = true,
+        });
+    }
+
     internal void MarkThreadAsRead(int threadId)
     {
+        if (threadId == InboxThread.GiftPreviewCmid)
+        {
+            UpdateNewMessageCount();
+            return;
+        }
+
         UberStrike.WebService.Unity.PrivateMessageWebServiceClient.MarkThreadAsRead(PlayerDataManager.CmidSecure, threadId,
             () =>
             {
@@ -359,6 +396,12 @@ public class InboxManager : Singleton<InboxManager>
 
     internal void DeleteThread(int threadId)
     {
+        if (threadId == InboxThread.GiftPreviewCmid)
+        {
+            OnDeleteThread(threadId);
+            return;
+        }
+
         UberStrike.WebService.Unity.PrivateMessageWebServiceClient.DeleteThread(PlayerDataManager.CmidSecure, threadId,
             () =>
             {

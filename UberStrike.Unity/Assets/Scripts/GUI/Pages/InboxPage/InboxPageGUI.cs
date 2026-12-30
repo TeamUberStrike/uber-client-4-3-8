@@ -71,6 +71,8 @@ public class InboxPageGUI : MonoBehaviour
         }
         GUI.EndGroup();
 
+        InboxGift.Tooltip.OnGui();
+
         MobileMenuScale.End(scaleMatrix);
     }
 
@@ -285,7 +287,7 @@ public class InboxPageGUI : MonoBehaviour
     {
         InboxThread thread = InboxThread.Current;
 
-        bool isAdminThread = thread != null && thread.IsAdmin;
+        bool isAdminThread = thread != null && (thread.IsAdmin || thread.IsGiftPreview);
 
         Rect r = new Rect(rect.x + 8, rect.y + 2, rect.width - 8 * 2, rect.height - 8);
         GUI.Box(r, GUIContent.none, BlueStonez.box_grey50);

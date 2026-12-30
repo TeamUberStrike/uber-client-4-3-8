@@ -8,6 +8,7 @@ public class InboxMessage
     {
         MessageView = view;
         SenderName = senderName;
+        Gift = InboxGift.Create(this);
     }
 
     #region Properties
@@ -35,6 +36,11 @@ public class InboxMessage
     public string SenderName { get; private set; }
 
     public PrivateMessageView MessageView { get; private set; }
+
+    /// <summary>
+    /// Set when the message is a bundle that was given as a gift
+    /// </summary>
+    public InboxGift Gift { get; private set; }
 
     #endregion
 }

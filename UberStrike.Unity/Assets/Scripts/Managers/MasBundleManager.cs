@@ -179,7 +179,8 @@ public class MasBundleManager : Singleton<MasBundleManager>
     {
         if (!CanGift) return;
 
-        PopupSystem.ShowMessage(bundle.BundleView.Name, string.Format("This is a preview. The server can not send gifts yet, so nothing is paid and {0} gets nothing.", friend.Name), PopupSystem.AlertType.Cancel, null, string.Empty, null, LocalizedStrings.OkCaps);
+        InboxManager.Instance.AddGiftPreview(bundle.BundleView.Id);
+        PopupSystem.ShowMessage(bundle.BundleView.Name, string.Format("This is a preview. The server can not send gifts yet, so nothing is paid and {0} gets nothing. Your own inbox shows what {0} would get.", friend.Name), PopupSystem.AlertType.Cancel, null, string.Empty, null, LocalizedStrings.OkCaps);
     }
 
     private void SetBundles(List<BundleView> bundleViews)

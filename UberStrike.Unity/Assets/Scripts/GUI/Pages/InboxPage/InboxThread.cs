@@ -18,6 +18,9 @@ public class InboxThread
     // 767 is currently the cmdi we use for admin messages
     public const int AdminCmid = 767;
 
+    // the thread of the gift preview, the server does not know it
+    public const int GiftPreviewCmid = -1;
+
     public static InboxThread Current { get; set; }
 
     private bool _messagesLoaded = false;
@@ -37,9 +40,14 @@ public class InboxThread
     public DateTime LastMessageDateTime { get { return _threadView.LastUpdate; } }
     public IEnumerable<InboxMessage> Messages { get { return _messages.Values; } }
     public bool HasUnreadMessage { get { return _threadView.HasNewMessages; } }
+    public bool HasUnreadGift { get { return HasUnreadMessage && InboxGift.IsPreviewText(_threadView.LastMessagePreview); } }
     private string Date
     {
         get { return _threadView.LastUpdate.ToString("yyyy MMM ") + " " + _threadView.LastUpdate.Day.ToString() + " at " + _threadView.LastUpdate.ToShortTimeString(); }
+    }
+    public bool IsGiftPreview
+    {
+        get { return ThreadId == GiftPreviewCmid; }
     }
     public bool IsAdmin
     {
@@ -98,7 +106,7 @@ public class InboxThread
             GUI.color = new Color(1, 1, 1, 0.5f);
             GUI.Label(new Rect(0, 20, width, 10), Date, BlueStonez.label_interparkmed_10pt_left);
             GUI.color = Color.white;
-            GUI.Label(new Rect(0, 50, width, 18), _threadView.LastMessagePreview, BlueStonez.label_interparkmed_10pt_left);
+            GUI.Label(new Rect(0, 50, width, 18), InboxGift.IsPreviewText(_threadView.LastMessagePreview) ? InboxGift.Title : _threadView.LastMessagePreview, BlueStonez.label_interparkmed_10pt_left);
         }
         GUI.EndGroup();
 
@@ -143,7 +151,10 @@ public class InboxThread
         for (int i = _messages.Values.Count - 1; i >= 0; i--)
         {
             InboxMessage msg = _messages.Values[i];
-            y += DrawContent(msg, y + 12, scrollRectWidth) + 16;
+            if (msg.Gift != null)
+                y += msg.Gift.Draw(y + 4, scrollRectWidth, scrollRectHeight, Name) + 16;
+            else
+                y += DrawContent(msg, y + 12, scrollRectWidth) + 16;
         }
 
         if (_messages.Count == 0)
