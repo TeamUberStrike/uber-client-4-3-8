@@ -75,11 +75,15 @@ public class InboxGift
     {
         get
         {
-            string bundle = Bundle != null ? "the " + Bundle.BundleView.Name + " bundle" : "a bundle";
             return _message.IsMine
-                ? string.Format("You have gifted {0} {1}!", _threadName, bundle)
-                : string.Format("{0} has gifted you {1}!", SenderName, bundle);
+                ? string.Format("You have gifted {0} {1}", _threadName, BundleText)
+                : string.Format("{0} has gifted you {1}", SenderName, BundleText);
         }
+    }
+
+    public string BundleText
+    {
+        get { return Bundle != null ? "the " + Bundle.BundleView.Name + " bundle!" : "a bundle!"; }
     }
 
     public static string CreateContent(int bundleId)

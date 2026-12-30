@@ -128,6 +128,8 @@ public class GlobalUIRibbon : MonoSingleton<GlobalUIRibbon>
 
     private void OnGUI()
     {
+        if (GiftPopup.IsOpen) return;
+
         GUI.depth = (int)GuiDepth.GlobalRibbon;
         // Scale the ribbon for mobile. Content anchors against VirtualWidth (both safe-area sides for
         // this bar); the backgrounds are extended to the real screen edges.

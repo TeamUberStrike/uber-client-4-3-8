@@ -91,7 +91,7 @@ public abstract class LotteryPopupDialog : IPopupDialog
         }
 
         //if clicked anything that is not a button, we exit
-        if (ClickAnywhereToExit && !IsUIDisabled && Event.current.type == EventType.MouseDown && !rect.Contains(Event.current.mousePosition))//GUI.Button(new Rect(0, 0, Screen.width, Screen.height), GUIContent.none, GUIStyle.none))
+        if (ClickAnywhereToExit && !IsUIDisabled && Event.current.type == EventType.MouseDown && !IsInside(rect, Event.current.mousePosition))//GUI.Button(new Rect(0, 0, Screen.width, Screen.height), GUIContent.none, GUIStyle.none))
         {
             ClosePopup();
             Event.current.Use();
@@ -172,7 +172,15 @@ public abstract class LotteryPopupDialog : IPopupDialog
         BackgroundMusicPlayer.Instance.Play();
     }
 
-    private Rect GetPosition()
+    /// <summary>
+    /// A click outside closes the window
+    /// </summary>
+    protected virtual bool IsInside(Rect window, Vector2 position)
+    {
+        return window.Contains(position);
+    }
+
+    protected virtual Rect GetPosition()
     {
         //center against the virtual (scaled) screen
         float offsetX = (MobileMenuScale.VirtualWidth - Width) * 0.5f;
