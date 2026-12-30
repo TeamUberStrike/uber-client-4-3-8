@@ -16,6 +16,7 @@ namespace UberStrike.Realtime.NakamaAdapter
     {
         const byte KindHello = 0;
         const byte KindData = 1;
+        const byte KindReport = 3;
         const float LoginRetrySeconds = 10f;
 
         [Serializable]
@@ -33,6 +34,7 @@ namespace UberStrike.Realtime.NakamaAdapter
         ProductUserId _user;
         bool _loggingIn;
         bool _loginExpiring;
+        string _violation;
         float _nextLogin;
 
         NakamaPeer _peer;
@@ -244,6 +246,8 @@ namespace UberStrike.Realtime.NakamaAdapter
             _session = true;
             Send(KindHello, new ArraySegment<byte>(System.Text.Encoding.ASCII.GetBytes((string)token.Value.JsonWebToken)));
             Debug.Log("[eac] session started");
+            if (_violation != null)
+                ReportViolation();
         }
 
         void Leave()
@@ -274,9 +278,18 @@ namespace UberStrike.Realtime.NakamaAdapter
                 Debug.LogWarning("[eac] message to server not sent");
         }
 
+        // the server kicks and saves it; the text names the cheat
+        void ReportViolation()
+        {
+            Send(KindReport, new ArraySegment<byte>(System.Text.Encoding.UTF8.GetBytes(_violation)));
+        }
+
         void OnViolation(ref OnClientIntegrityViolatedCallbackInfo d)
         {
             Debug.LogError("[eac] integrity violation " + d.ViolationType + ": " + d.ViolationMessage);
+            _violation = d.ViolationType + ": " + d.ViolationMessage;
+            if (_session)
+                ReportViolation();
         }
     }
 }
