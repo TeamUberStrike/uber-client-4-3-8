@@ -236,6 +236,46 @@
       ]
     },
     {
+      "Id": 15,
+      "Name": "Ophion Veteran",
+      "Description": "Battle-worn armor of the Ophion guard, loaded for war.",
+      "Category": "Elite",
+      "IsNew": true,
+      "Discount": 25,
+      "IconUrl": "Bundles/OphionVeteranIcon",
+      "ImageUrl": "Bundles/OphionVeteran",
+      "BundleItemViews": [
+        { "ItemId": 1465, "Name": "Crown of Ophion Veteran", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1466, "Name": "Guard of Ophion Veteran", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1467, "Name": "Axis of Ophion Veteran", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1463, "Name": "Torch of Ophion Veteran", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1464, "Name": "Spurs of Ophion Veteran", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1356, "Name": "AWP Black", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1377, "Name": "SPAS-12 Black", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1484, "Name": "Eos Veteran", "Amount": 1, "Duration": "Permanent" }
+      ]
+    },
+    {
+      "Id": 16,
+      "Name": "Helios Veteran",
+      "Description": "Light armor, forged in the sun. Fast and deadly.",
+      "Category": "Elite",
+      "IsNew": true,
+      "Discount": 25,
+      "IconUrl": "Bundles/HeliosVeteranIcon",
+      "ImageUrl": "Bundles/HeliosVeteran",
+      "BundleItemViews": [
+        { "ItemId": 1460, "Name": "Crown of Helios Veteran", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1461, "Name": "Guard of Helios Veteran", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1462, "Name": "Axis of Helios Veteran", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1458, "Name": "Torch of Helios Veteran", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1459, "Name": "Spurs of Helios Veteran", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1356, "Name": "AWP Black", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1377, "Name": "SPAS-12 Black", "Amount": 1, "Duration": "Permanent" },
+        { "ItemId": 1484, "Name": "Eos Veteran", "Amount": 1, "Duration": "Permanent" }
+      ]
+    },
+    {
       "Id": 13,
       "Name": "Serpent's Wrath",
       "Description": "Strike fast. Stay deadly. Leave your mark. Unleash your inner predator with these venomous warriors.",
