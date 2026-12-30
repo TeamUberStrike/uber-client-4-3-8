@@ -124,7 +124,7 @@ public class MasBundleShopGUI
 
             GUI.enabled = !masBundle.IsOwned && masBundle.IsValid && GUITools.SaveClickIn(1);
             // Buy button
-            if (GUI.Button(new Rect(81, 51, position.width - 110, 20), (masBundle.IsOwned) ? new GUIContent("Purchased") : masBundle.PriceTag, BlueStonez.buttongold_medium))
+            if (GUITools.PriceButton(new Rect(81, 51, position.width - 110, 20), (masBundle.IsOwned) ? new GUIContent("Purchased") : masBundle.PriceTag, BlueStonez.buttongold_medium))
             {
                 BuyBundle(masBundle);
             }

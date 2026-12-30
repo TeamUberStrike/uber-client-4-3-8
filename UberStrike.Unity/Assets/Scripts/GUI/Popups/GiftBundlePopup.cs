@@ -59,10 +59,12 @@ public class GiftBundlePopup : LotteryPopupDialog
 
         GUITools.PushGUIState();
         GUI.enabled &= _selected != null && _bundle.IsValid;
-        if (GUITools.Button(new Rect(rect.width - Border - 140, rect.height - 47, 140, 30), new GUIContent(_bundle.PriceTag) { tooltip = string.Empty }, BlueStonez.buttongold_large_price))
+        Rect priceRect = new Rect(rect.width - Border - 140, rect.height - 47, 140, 30);
+        if (GUITools.Button(priceRect, GUIContent.none, BlueStonez.buttongold_large_price))
         {
             Confirm(_selected);
         }
+        GUITools.DrawPrice(priceRect, _bundle.PriceTag, BlueStonez.buttongold_large_price);
         GUITools.PopGUIState();
     }
 

@@ -112,7 +112,7 @@ public class MasBundlePopup : LotteryPopupDialog
         }
 
         GUI.enabled = !masBundle.IsOwned && masBundle.IsValid && GUITools.SaveClickIn(1);
-        if (GUI.Button(new Rect((rect.width - buttonsWidth) * 0.5f, rect.height - 47, 140, 30), (masBundle.IsOwned) ? new GUIContent("Purchased") : masBundle.PriceTag, BlueStonez.buttongold_large_price))
+        if (GUITools.PriceButton(new Rect((rect.width - buttonsWidth) * 0.5f, rect.height - 47, 140, 30), (masBundle.IsOwned) ? new GUIContent("Purchased") : masBundle.PriceTag, BlueStonez.buttongold_large_price))
         {
             BuyBundle();
         }
