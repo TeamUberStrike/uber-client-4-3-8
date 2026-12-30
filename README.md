@@ -113,6 +113,28 @@ One-command device deployment:
 
 Overridable via env vars: `UNITY`, `DEVICE` (auto-detects the first connected iPhone/iPad when unset), `BUNDLE_ID`, `DEVELOPMENT_TEAM` (default `S4CNK69FK9`), `CONFIGURATION`, `SCHEME`, `BUILD_METHOD`. The Unity Editor must be closed (batchmode needs the project lock), and Xcode must have the signing account/team set up once.
 
+## Easy Anti-Cheat (64-bit Windows)
+
+Easy Anti-Cheat (EAC) comes with Epic Online Services (EOS). It only exists in the 64-bit Windows player. All other
+builds (32-bit Windows, WebGL, Android, iOS, editor) compile without it and keep working.
+
+- `Assets/Plugins/EOS` (git-ignored, Epic's licence): EOS C# SDK 1.19.1.2. Only needed for the 64-bit Windows build. Contents:
+  - `Core/` and `Generated/` from the C# SDK, without `Generated/Android` and `Generated/IOS`.
+  - `EpicOnlineServices.asmdef` with `"includePlatforms": ["WindowsStandalone64"]` and `"autoReferenced": true`.
+  - `x86_64/EOSSDK-Win64-Shipping.dll`, in the import settings enabled for 64-bit Windows only. The SDK has no 32-bit DLL.
+- `Assets/Scripts/Network/Nakama/EasyAntiCheat.cs`: starts EOS, signs in with a device id (no Epic account needed) and runs the EAC session of the current game room.
+- Match op 90 carries the data: the server says hello `[0]`, the client answers `[0][id token]`, then both send `[1][EAC data]`. Builds without EAC answer `[2][platform]`; the server setting `UBER_EAC_MODE=require` lets only web, Android and iOS play without EAC. The server part is `nakama/server/go/internal/anticheat` in photon-migration.
+
+Build and package:
+
+1. Put `eos-config.json` into `UberStrike.Unity/Assets/StreamingAssets/` (git-ignored) with `productId`, `sandboxId`, `deploymentId`, `clientId`, `clientSecret`. Use a client with the GameClient policy: players can read this file. Never use a server client here.
+2. Unity: **File → Build UberStrike → Internal Dev / Production → Windows Standalone 64bit (EAC)**. Output: `UberStrike.Unity/Latest/Windows64Standalone`.
+3. `./package-eac.py --tools <EAC tools> --keys <key folder> --out <new folder>` adds the launcher, signs, verifies and zips. `--realtime` and `--webservice` set tunnel addresses for a dev package. Any file changed after signing breaks the package.
+
+On the player's PC: run `EasyAntiCheat\EasyAntiCheat_EOS_Setup.exe install <productId>` once as administrator, then start `start_protected_game.exe`. The log (`Player.log`) shows `[eac] client is protected`, `[eac] signed in to EOS` and, in a game room, `[eac] session started`. Starting `UberStrike.exe` directly gives `[eac] not protected` and restarts the game once through the launcher.
+
+Never commit or ship the integrity key `base_private.key`.
+
 ## WebPlayer (WebGL) publish
 
 1. Build in Unity: **File → Build UberStrike → Production → Web Player (Main Only)** → output in `UberStrike.Unity/Latest/WebPlayer/` (`index.html`, `Build/`, `TemplateData/`, `StreamingAssets/`, `UberStrike.xml`).

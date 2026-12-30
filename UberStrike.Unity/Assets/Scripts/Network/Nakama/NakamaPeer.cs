@@ -45,6 +45,9 @@ namespace UberStrike.Realtime.NakamaAdapter
             _link = link;
         }
 
+        // match op 90 (peer, match id, data); null = no Easy Anti-Cheat in this build
+        public static Action<NakamaPeer, string, byte[]> AntiCheat;
+
         public INetworkPeerListener Listener { get; set; }
         public PeerStateValue PeerState { get { return _state; } }
         // >= 1 while connected: GetBestServer skips latency 0
@@ -148,6 +151,19 @@ namespace UberStrike.Realtime.NakamaAdapter
                 Post(_gen, () => Debug(TDebugLevel.ERROR, msg, true));
                 return false;
             }
+        }
+
+        public bool SendAntiCheat(string matchId, byte[] data)
+        {
+            return _state == PeerStateValue.Connected && matchId != null && matchId == _matchId
+                && _link.Send(matchId, NakamaFraming.MatchOpAntiCheat, data);
+        }
+
+        // server hello [0] -> [2][platform]: this build runs without Easy Anti-Cheat
+        public void AnswerNoAntiCheat(string matchId, byte[] hello, string platform)
+        {
+            if (hello.Length == 1 && hello[0] == 0)
+                SendAntiCheat(matchId, System.Text.Encoding.ASCII.GetBytes("\u0002" + platform));
         }
 
         public bool DispatchIncomingCommands()
@@ -427,6 +443,13 @@ namespace UberStrike.Realtime.NakamaAdapter
 
             if (_joining)
                 return false;
+
+            if (op == NakamaFraming.MatchOpAntiCheat)
+            {
+                if (AntiCheat != null && data != null)
+                    AntiCheat(this, matchId, data);
+                return false;
+            }
 
             if (op == NakamaFraming.EvStandard)
             {

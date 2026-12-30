@@ -408,47 +408,30 @@ public class SceneExporter
 
     #endregion
 
-    #region Windows 64bit Standalone
+    #region Windows 64bit Standalone (Easy Anti-Cheat)
 
-    //[MenuItem("File/Build UberStrike/Internal Dev/Windows Standalone 64bit")]
-    //public static void BuildWindows64StandaloneDev()
-    //{
-    //    PlayerSettings.useMacAppStoreValidation = false;
-    //    PlayerSettings.usePlayerLog = true;
+    // Easy Anti-Cheat only runs in the 64bit player. Package the result with package-eac.py.
+    [MenuItem("File/Build UberStrike/Internal Dev/Windows Standalone 64bit (EAC)")]
+    public static void BuildWindows64StandaloneDev()
+    {
+        BuildWindows64Standalone(BuildType.Dev, WebserviceLocation.InternalDev);
+    }
 
-    //    PrepareBuildFolder(Windows64StandaloneFolder);
-    //    BuildSplashPlayer(Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
-    //    BuildMainScene(Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
-    //    BuildMapScenes(Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
+    [MenuItem("File/Build UberStrike/Production/Windows Standalone 64bit (EAC)")]
+    public static void BuildWindows64StandaloneProd()
+    {
+        BuildWindows64Standalone(BuildType.Prod, WebserviceLocation.Production);
+    }
 
-    //    WriteConfigurationXml(Windows64StandaloneFolder + "/" + ApplicationDataManager.StandaloneFilename + "_Data/" + ApplicationDataManager.StandaloneFilename + ".xml", BuildType.Dev, WebserviceLocation.InternalDev, ChannelType.WindowsStandalone);
-    //}
+    private static void BuildWindows64Standalone(BuildType buildType, WebserviceLocation webserviceLocation)
+    {
+        if (!Directory.Exists(Application.dataPath + "/Plugins/EOS"))
+            throw new UnityEditor.Build.BuildFailedException("Epic's SDK is missing in Assets/Plugins/EOS, see Easy Anti-Cheat in README.md");
 
-    //[MenuItem("File/Build UberStrike/Internal Dev/Windows Standalone 64bit (Main Only)")]
-    //public static void BuildWindows64StandaloneDevMain()
-    //{
-    //    PlayerSettings.useMacAppStoreValidation = false;
-    //    PlayerSettings.usePlayerLog = true;
+        BuildWindowsStandalone(true, Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
 
-    //    PrepareBuildFolder(Windows64StandaloneFolder);
-    //    BuildSplashPlayer(Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
-    //    BuildMainScene(Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
-
-    //    WriteConfigurationXml(Windows64StandaloneFolder + "/" + ApplicationDataManager.StandaloneFilename + "_Data/" + ApplicationDataManager.StandaloneFilename + ".xml", BuildType.Dev, WebserviceLocation.InternalDev, ChannelType.WindowsStandalone);
-    //}
-
-    //[MenuItem("File/Build UberStrike/Production/Windows Standalone 64bit (Main Only)")]
-    //public static void BuildWindows64StandaloneProdMain()
-    //{
-    //    PlayerSettings.useMacAppStoreValidation = false;
-    //    PlayerSettings.usePlayerLog = true;
-
-    //    PrepareBuildFolder(Windows64StandaloneFolder);
-    //    BuildSplashPlayer(Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
-    //    BuildMainScene(Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
-
-    //    WriteConfigurationXml(Windows64StandaloneFolder + "/" + ApplicationDataManager.StandaloneFilename + "_Data/" + ApplicationDataManager.StandaloneFilename + ".xml", BuildType.Prod, WebserviceLocation.Production, ChannelType.WindowsStandalone);
-    //}
+        WriteConfigurationXml(Windows64StandaloneFolder + "/" + ApplicationDataManager.StandaloneFilename + "_Data/" + ApplicationDataManager.StandaloneFilename + ".xml", buildType, webserviceLocation, ChannelType.WindowsStandalone);
+    }
 
     #endregion
 
@@ -520,13 +503,18 @@ public class SceneExporter
 
     public static void BuildWindowsStandalone(bool buildMaps = true)
     {
+        BuildWindowsStandalone(buildMaps, WindowsStandaloneFolder, BuildTarget.StandaloneWindows);
+    }
+
+    private static void BuildWindowsStandalone(bool buildMaps, string buildFolder, BuildTarget buildTarget)
+    {
         PlayerSettings.useMacAppStoreValidation = false;
         PlayerSettings.usePlayerLog = true;
 
-        PrepareBuildFolder(WindowsStandaloneFolder);
-        BuildSplashPlayer(WindowsStandaloneFolder, BuildTarget.StandaloneWindows);
-        BuildMainScene(WindowsStandaloneFolder, BuildTarget.StandaloneWindows);
-        if (buildMaps) BuildMapScenes(WindowsStandaloneFolder, BuildTarget.StandaloneWindows, false);
+        PrepareBuildFolder(buildFolder);
+        BuildSplashPlayer(buildFolder, buildTarget);
+        BuildMainScene(buildFolder, buildTarget);
+        if (buildMaps) BuildMapScenes(buildFolder, buildTarget, false);
     }
 
     #endregion

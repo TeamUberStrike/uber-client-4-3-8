@@ -18,6 +18,8 @@ namespace UberStrike.Realtime.NakamaAdapter
 
         // server -> client match op: kick notice before MatchKick, payload = reason (Go game.OpKicked)
         public const long MatchOpKicked = 89;
+        // both ways: Easy Anti-Cheat data (Go anticheat.Op)
+        public const long MatchOpAntiCheat = 90;
 
         // ServerSyncCenter InitializeRoom no-op = game room liveness (Go roomcore.SyncInitRoom)
         public const int RoomLobby = 66;

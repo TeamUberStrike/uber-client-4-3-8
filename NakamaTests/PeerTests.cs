@@ -222,6 +222,43 @@ namespace NakamaTests
         }
 
         [Test]
+        static void AntiCheatDataBothWays()
+        {
+            var got = new List<string>();
+            NakamaPeer.AntiCheat = (p, m, d) => got.Add(m + ":" + BitConverter.ToString(d));
+            try
+            {
+                var r = new Rig();
+                r.Connected();
+                A.True(!r.Peer.SendAntiCheat("m1", new byte[] { 0 }), "refused outside a room");
+                r.Joined();
+                A.True(r.Peer.InGameRoom("m1"), "in game room");
+                r.Link.Deliver("m1", 90, new byte[] { 1, 7 });
+                ((ILinkPeer)r.Peer).OnMatchData("other", 90, new byte[] { 1, 8 });
+                r.Pump();
+                A.Eq("m1:01-07", string.Join(",", got.ToArray()), "op 90 of the joined match only");
+                A.True(r.Peer.SendAntiCheat("m1", new byte[] { 1, 9 }), "send");
+                A.True(!r.Peer.SendAntiCheat("other", new byte[] { 1, 9 }), "refused for another match");
+                A.Eq(1, r.Link.Sent.Count, "one send");
+                A.Eq(90L, r.Link.Sent[0].Op, "op 90");
+                A.Bytes(new byte[] { 1, 9 }, r.Link.Sent[0].Data, "bytes unchanged");
+
+                NakamaPeer.AntiCheat = (p, m, d) => p.AnswerNoAntiCheat(m, d, "web");
+                r.Link.Deliver("m1", 90, new byte[] { 0 });
+                r.Link.Deliver("m1", 90, new byte[] { 1, 5 });
+                r.Pump();
+                A.Eq(2, r.Link.Sent.Count, "only the hello is answered");
+                A.Bytes(new byte[] { 2, 0x77, 0x65, 0x62 }, r.Link.Sent[1].Data, "[2]web");
+
+                NakamaPeer.AntiCheat = null;
+                r.Link.Deliver("m1", 90, new byte[] { 0 });
+                r.Pump();
+                A.True(r.Peer.InGameRoom("m1"), "ignored by builds without EAC");
+            }
+            finally { NakamaPeer.AntiCheat = null; }
+        }
+
+        [Test]
         static void AckBeforeJoinTaskCompletes()
         {
             var r = new Rig();

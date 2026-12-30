@@ -1,0 +1,312 @@
+// The EOS SDK and Easy Anti-Cheat only exist for the 64bit Windows player. Other builds tell the server their platform.
+#if UNITY_STANDALONE_WIN && UNITY_64 && !UNITY_EDITOR
+using System;
+using System.IO;
+using Epic.OnlineServices;
+using Epic.OnlineServices.AntiCheatClient;
+using Epic.OnlineServices.Connect;
+using Epic.OnlineServices.Platform;
+using UnityEngine;
+
+namespace UberStrike.Realtime.NakamaAdapter
+{
+    // Epic Online Services: platform, device login and the Easy Anti-Cheat session of the current game room.
+    // Wire (match op 90): server hello [0] -> client [0][id token] -> both ways [1][EAC data].
+    public sealed class EasyAntiCheat : MonoBehaviour
+    {
+        const byte KindHello = 0;
+        const byte KindData = 1;
+        const float LoginRetrySeconds = 10f;
+
+        [Serializable]
+        class Config
+        {
+            public string productId;
+            public string sandboxId;
+            public string deploymentId;
+            public string clientId;
+            public string clientSecret;
+        }
+
+        PlatformInterface _platform;
+        AntiCheatClientInterface _antiCheat;
+        ProductUserId _user;
+        bool _loggingIn;
+        float _nextLogin;
+
+        NakamaPeer _peer;
+        string _match;
+        bool _helloPending;
+        bool _session;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Install()
+        {
+            var go = new GameObject("[Easy Anti-Cheat]");
+            DontDestroyOnLoad(go);
+            go.AddComponent<EasyAntiCheat>();
+        }
+
+        void Awake()
+        {
+            // until EAC runs: the server learns that this Windows game is not protected
+            NakamaPeer.AntiCheat = (peer, match, data) => peer.AnswerNoAntiCheat(match, data, "windows");
+            string path = Path.Combine(Application.streamingAssetsPath, "eos-config.json");
+            if (!File.Exists(path))
+            {
+                Debug.LogWarning("[eac] off: eos-config.json is missing, see README.md");
+                return;
+            }
+
+            var init = new InitializeOptions { ProductName = "UberStrike", ProductVersion = Application.version };
+            Result r = PlatformInterface.Initialize(ref init);
+            if (r != Result.Success && r != Result.AlreadyConfigured)
+            {
+                Debug.LogError("[eac] EOS failed to initialize: " + r);
+                return;
+            }
+
+            Config c = JsonUtility.FromJson<Config>(File.ReadAllText(path));
+            var options = new WindowsOptions
+            {
+                ProductId = c.productId,
+                SandboxId = c.sandboxId,
+                DeploymentId = c.deploymentId,
+                ClientCredentials = new ClientCredentials { ClientId = c.clientId, ClientSecret = c.clientSecret },
+                Flags = PlatformFlags.DisableOverlay,
+            };
+            _platform = PlatformInterface.Create(ref options);
+            if (_platform == null)
+            {
+                Debug.LogError("[eac] EOS platform could not be created, check eos-config.json");
+                return;
+            }
+
+            _antiCheat = _platform.GetAntiCheatClientInterface();
+            if (_antiCheat == null)
+            {
+                Debug.LogWarning("[eac] not protected: start the game with start_protected_game.exe");
+                RestartProtected();
+                return;
+            }
+
+            var toServer = new AddNotifyMessageToServerOptions();
+            _antiCheat.AddNotifyMessageToServer(ref toServer, null, OnMessageToServer);
+            var violated = new AddNotifyClientIntegrityViolatedOptions();
+            _antiCheat.AddNotifyClientIntegrityViolated(ref violated, null, OnViolation);
+            NakamaPeer.AntiCheat = OnServerData;
+            Debug.Log("[eac] client is protected");
+            Login();
+        }
+
+        // UberStrike.exe was started directly: start again through the EAC launcher, once
+        static void RestartProtected()
+        {
+            const string restarted = "-eacrestarted";
+            string folder = Path.GetDirectoryName(Application.dataPath);
+            string launcher = Path.Combine(folder, "start_protected_game.exe");
+            if (!File.Exists(launcher) || Array.IndexOf(Environment.GetCommandLineArgs(), restarted) >= 0)
+                return;
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(launcher, restarted) { WorkingDirectory = folder, UseShellExecute = false });
+                Debug.Log("[eac] restarting through start_protected_game.exe");
+                Application.Quit();
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[eac] launcher did not start: " + e.Message);
+            }
+        }
+
+        void Update()
+        {
+            if (_platform == null)
+                return;
+
+            _platform.Tick();
+            if (_antiCheat == null)
+                return;
+
+            if (_user == null && !_loggingIn && Time.realtimeSinceStartup > _nextLogin)
+                Login();
+            if (_match != null && !_peer.InGameRoom(_match))
+                Leave();
+            if (_helloPending && _user != null)
+                AnswerHello();
+        }
+
+        void OnApplicationQuit()
+        {
+            NakamaPeer.AntiCheat = null;
+            if (_platform == null)
+                return;
+            Leave();
+            _platform.Release();
+            _platform = null;
+            PlatformInterface.Shutdown();
+        }
+
+        // device login: no Epic account needed, one EOS user per Windows user
+
+        void Login()
+        {
+            _loggingIn = true;
+            var o = new CreateDeviceIdOptions { DeviceModel = "Windows PC" };
+            _platform.GetConnectInterface().CreateDeviceId(ref o, null, (ref CreateDeviceIdCallbackInfo d) =>
+            {
+                if (d.ResultCode == Result.OperationWillRetry)
+                    return;
+                if (d.ResultCode == Result.Success || d.ResultCode == Result.DuplicateNotAllowed)
+                    ConnectLogin();
+                else
+                    LoginDone(d.ResultCode, null);
+            });
+        }
+
+        void ConnectLogin()
+        {
+            var o = new LoginOptions
+            {
+                Credentials = new Credentials { Type = ExternalCredentialType.DeviceidAccessToken },
+                UserLoginInfo = new UserLoginInfo { DisplayName = "UberStrike" },
+            };
+            _platform.GetConnectInterface().Login(ref o, null, (ref LoginCallbackInfo d) =>
+            {
+                if (d.ResultCode == Result.OperationWillRetry)
+                    return;
+                if (d.ResultCode != Result.InvalidUser || d.ContinuanceToken == null)
+                {
+                    LoginDone(d.ResultCode, d.LocalUserId);
+                    return;
+                }
+                var create = new CreateUserOptions { ContinuanceToken = d.ContinuanceToken };
+                _platform.GetConnectInterface().CreateUser(ref create, null, (ref CreateUserCallbackInfo u) =>
+                {
+                    if (u.ResultCode != Result.OperationWillRetry)
+                        LoginDone(u.ResultCode, u.LocalUserId);
+                });
+            });
+        }
+
+        void LoginDone(Result r, ProductUserId user)
+        {
+            _loggingIn = false;
+            _nextLogin = Time.realtimeSinceStartup + LoginRetrySeconds;
+            _user = r == Result.Success ? user : null;
+            if (_user != null)
+                Debug.Log("[eac] signed in to EOS");
+            else
+                Debug.LogWarning("[eac] EOS login failed: " + r);
+        }
+
+        // game room
+
+        void OnServerData(NakamaPeer peer, string match, byte[] data)
+        {
+            if (data.Length == 1 && data[0] == KindHello)
+            {
+                Leave();
+                _peer = peer;
+                _match = match;
+                _helloPending = true;
+            }
+            else if (data.Length > 1 && data[0] == KindData && _session && match == _match)
+            {
+                var o = new ReceiveMessageFromServerOptions { Data = new ArraySegment<byte>(data, 1, data.Length - 1) };
+                Result r = _antiCheat.ReceiveMessageFromServer(ref o);
+                if (r != Result.Success)
+                    Debug.LogWarning("[eac] message from server: " + r);
+            }
+        }
+
+        void AnswerHello()
+        {
+            _helloPending = false;
+            var copy = new CopyIdTokenOptions { LocalUserId = _user };
+            IdToken? token;
+            Result r = _platform.GetConnectInterface().CopyIdToken(ref copy, out token);
+            if (r != Result.Success || token == null)
+            {
+                // login expired: sign in again, then answer
+                Debug.LogWarning("[eac] id token: " + r);
+                _user = null;
+                _helloPending = true;
+                return;
+            }
+
+            var begin = new BeginSessionOptions { LocalUserId = _user, Mode = AntiCheatClientMode.ClientServer };
+            r = _antiCheat.BeginSession(ref begin);
+            if (r != Result.Success)
+            {
+                Debug.LogError("[eac] session did not start: " + r);
+                return;
+            }
+            _session = true;
+            Send(KindHello, new ArraySegment<byte>(System.Text.Encoding.ASCII.GetBytes((string)token.Value.JsonWebToken)));
+            Debug.Log("[eac] session started");
+        }
+
+        void Leave()
+        {
+            _helloPending = false;
+            _match = null;
+            _peer = null;
+            if (!_session)
+                return;
+            _session = false;
+            var end = new EndSessionOptions();
+            Debug.Log("[eac] session ended: " + _antiCheat.EndSession(ref end));
+        }
+
+        void OnMessageToServer(ref OnMessageToServerCallbackInfo d)
+        {
+            Send(KindData, d.MessageData);
+        }
+
+        void Send(byte kind, ArraySegment<byte> body)
+        {
+            if (_peer == null)
+                return;
+            var data = new byte[body.Count + 1];
+            data[0] = kind;
+            Buffer.BlockCopy(body.Array, body.Offset, data, 1, body.Count);
+            if (!_peer.SendAntiCheat(_match, data))
+                Debug.LogWarning("[eac] message to server not sent");
+        }
+
+        void OnViolation(ref OnClientIntegrityViolatedCallbackInfo d)
+        {
+            Debug.LogError("[eac] integrity violation " + d.ViolationType + ": " + d.ViolationMessage);
+        }
+    }
+}
+#else
+using UnityEngine;
+
+namespace UberStrike.Realtime.NakamaAdapter
+{
+    static class EasyAntiCheat
+    {
+#if UNITY_EDITOR
+        const string Platform = "editor";
+#elif UNITY_WEBGL
+        const string Platform = "web";
+#elif UNITY_ANDROID
+        const string Platform = "android";
+#elif UNITY_IOS
+        const string Platform = "ios";
+#elif UNITY_STANDALONE_WIN
+        const string Platform = "windows";
+#else
+        const string Platform = "other";
+#endif
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Install()
+        {
+            NakamaPeer.AntiCheat = (peer, match, data) => peer.AnswerNoAntiCheat(match, data, Platform);
+        }
+    }
+}
+#endif
