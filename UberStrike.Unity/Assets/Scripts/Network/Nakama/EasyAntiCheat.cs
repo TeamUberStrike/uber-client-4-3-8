@@ -125,13 +125,13 @@ namespace UberStrike.Realtime.NakamaAdapter
             }
         }
 
-        void Watch(string token)
+        void Watch(string reportToken)
         {
-            if (_watcher == null || token == null)
+            if (_watcher == null || reportToken == null)
                 return;
             try
             {
-                _watcher.StandardInput.WriteLine(NakamaConfig.Current.Endpoint + "/uber/eac/report " + token);
+                _watcher.StandardInput.WriteLine(NakamaConfig.Current.Endpoint + "/uber/eac/report " + reportToken);
             }
             catch (Exception e)
             {
@@ -188,7 +188,7 @@ namespace UberStrike.Realtime.NakamaAdapter
             if (link.IsReady && link.AuthenticatedCmid != _watchedCmid)
             {
                 _watchedCmid = link.AuthenticatedCmid;
-                link.Rpc(NakamaFraming.RpcAntiCheatToken, "{}", (reply, error) => Watch(NakamaFraming.ParseAntiCheatToken(reply)));
+                link.Rpc(NakamaFraming.RpcAntiCheatToken, "{}", (reply, error) => Watch(NakamaFraming.ParseAntiCheatToken(reply, "report")));
             }
 
             if (_match != null && _user == null && !_loggingIn && Time.realtimeSinceStartup > _nextLogin)
@@ -216,7 +216,7 @@ namespace UberStrike.Realtime.NakamaAdapter
             NakamaSession.Instance.Rpc(NakamaFraming.RpcAntiCheatToken, "{}", (reply, error) =>
             {
                 string token = NakamaFraming.ParseAntiCheatToken(reply);
-                Watch(token);
+                Watch(NakamaFraming.ParseAntiCheatToken(reply, "report"));
                 if (token == null)
                 {
                     LoginDone("no token: " + error, null);

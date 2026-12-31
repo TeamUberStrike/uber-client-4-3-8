@@ -249,6 +249,7 @@ namespace NakamaTests
                 A.Bytes(new byte[] { 2, 0x77, 0x65, 0x62 }, r.Link.Sent[1].Data, "[2]web");
 
                 A.Eq("abc", NakamaFraming.ParseAntiCheatToken("{\"token\":\"abc\"}"), "token");
+                A.Eq("xyz", NakamaFraming.ParseAntiCheatToken("{\"token\":\"abc\",\"report\":\"xyz\"}", "report"), "report token");
                 A.True(NakamaFraming.ParseAntiCheatToken("junk") == null, "bad reply");
             }
             finally { NakamaPeer.AntiCheat = null; }
