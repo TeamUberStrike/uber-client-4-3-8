@@ -501,6 +501,7 @@ namespace NakamaTests
             a.Pump();
             b.Pump();
             A.Eq(StatusCode.DisconnectByServerLogic, a.L.Statuses[a.L.Statuses.Count - 1], "op 89 -> DisconnectByServerLogic");
+            A.Eq("no data for 10 s", NakamaPeer.KickReason, "op 89 keeps the reason");
             A.Eq(PeerStateValue.Disconnected, a.Peer.PeerState, "a down");
             A.True(a.L.Debug.Exists(d => d.Contains("kicked: no data for 10 s")), "reason logged");
             A.True(!a.Link.Attached.Contains(a.Peer), "a detached");

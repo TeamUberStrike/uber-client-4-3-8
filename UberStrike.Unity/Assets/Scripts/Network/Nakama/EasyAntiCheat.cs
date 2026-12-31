@@ -91,7 +91,7 @@ namespace UberStrike.Realtime.NakamaAdapter
             if (_antiCheat == null)
             {
                 Debug.LogWarning("[eac] not protected: start the game with start_protected_game.exe");
-                NakamaPeer.AntiCheat = OnServerData; // no answer to the hello, but ReportCheat still works
+                NakamaPeer.AntiCheat = OnServerData; // knows the room, so ReportCheat works too
                 RestartProtected();
                 return;
             }
@@ -264,6 +264,8 @@ namespace UberStrike.Realtime.NakamaAdapter
                 _nextLogin = 0f;
                 if (_violation != null)
                     ReportViolation();
+                if (_antiCheat == null)
+                    peer.AnswerNoAntiCheat(match, data, "windows");
             }
             else if (data.Length > 1 && data[0] == KindData && _session && match == _match)
             {
