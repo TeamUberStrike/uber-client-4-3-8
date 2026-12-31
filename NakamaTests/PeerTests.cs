@@ -243,7 +243,7 @@ namespace NakamaTests
                 A.Eq(90L, r.Link.Sent[0].Op, "op 90");
                 A.Bytes(new byte[] { 1, 9 }, r.Link.Sent[0].Data, "bytes unchanged");
 
-                NakamaPeer.AntiCheat = (p, m, d) => p.AnswerNoAntiCheat(m, d, "web");
+                NakamaPeer.AntiCheat = (p, m, d) => p.TellServerNoAntiCheat(m, d, "web");
                 r.Link.Deliver("m1", 90, new byte[] { 0 });
                 r.Link.Deliver("m1", 90, new byte[] { 1, 5 });
                 r.Pump();

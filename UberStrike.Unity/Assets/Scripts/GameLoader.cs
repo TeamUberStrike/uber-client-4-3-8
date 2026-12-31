@@ -14,9 +14,11 @@ using UberStrike.Realtime.NakamaAdapter;
 public class GameLoader : Singleton<GameLoader>
 {
     /// <summary>
-    /// Bit of GameModifierFlags: only players with Easy Anti-Cheat (wire.RoomProtected on the server, which checks it).
+    /// Bits of GameModifierFlags, set and checked by the server: only players with Easy Anti-Cheat (wire.RoomProtected),
+    /// only players without it (wire.RoomNoAntiCheat). A game with neither is for everybody.
     /// </summary>
     public const int ProtectedGame = 1 << 16;
+    public const int NoAntiCheatGame = 1 << 17;
 
     private GameMetaData data;
     private UberstrikeMap map;
@@ -28,6 +30,11 @@ public class GameLoader : Singleton<GameLoader>
         return (game.GameModifierFlags & ProtectedGame) != 0;
     }
 
+    public static bool IsWithoutAntiCheat(GameMetaData game)
+    {
+        return (game.GameModifierFlags & NoAntiCheatGame) != 0;
+    }
+
     /// <summary>
     /// Admins may look at every game. Everybody else plays one kind of game.
     /// </summary>
@@ -37,16 +44,13 @@ public class GameLoader : Singleton<GameLoader>
     }
 
     /// <summary>
-    /// With Easy Anti-Cheat only protected games, without it only open ones. A server that protects no games has only
-    /// open ones, for everybody. The server removes a player from a game of the other kind.
+    /// The server removes a player from a game of the other kind: do not offer it and do not join it.
     /// </summary>
     public static bool CanJoin(GameMetaData game)
     {
         if (SeesAllGames)
             return true;
-        if (IsProtected(game))
-            return EasyAntiCheat.Protected;
-        return !EasyAntiCheat.Protected || !GameListManager.HasProtectedGames;
+        return EasyAntiCheat.Protected ? !IsWithoutAntiCheat(game) : !IsProtected(game);
     }
 
     public void CreateGame(UberstrikeMap map, string name = " ", string password = "", int timeLimit = 0, int killLimit = 1, int playerLimit = 1, GameModeType mode = GameModeType.None, GameFlags.GAME_FLAGS flags = 0)

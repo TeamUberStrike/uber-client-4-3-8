@@ -67,7 +67,7 @@ namespace UberStrike.Realtime.NakamaAdapter
         void Awake()
         {
             // until EAC runs: the server learns that this Windows game is not protected
-            NakamaPeer.AntiCheat = (peer, match, data) => peer.AnswerNoAntiCheat(match, data, "windows");
+            NakamaPeer.AntiCheat = (peer, match, data) => peer.TellServerNoAntiCheat(match, data, "windows");
             string path = Path.Combine(Application.streamingAssetsPath, "eos-config.json");
             if (!File.Exists(path))
             {
@@ -296,7 +296,7 @@ namespace UberStrike.Realtime.NakamaAdapter
                 _nextLogin = 0f;
                 Report();
                 if (_antiCheat == null)
-                    peer.AnswerNoAntiCheat(match, data, "windows");
+                    peer.TellServerNoAntiCheat(match, data, "windows");
             }
             else if (data.Length > 1 && data[0] == KindData && _session && match == _match)
             {
@@ -437,7 +437,7 @@ namespace UberStrike.Realtime.NakamaAdapter
             {
                 _peer = peer;
                 _match = match;
-                peer.AnswerNoAntiCheat(match, data, Platform);
+                peer.TellServerNoAntiCheat(match, data, Platform);
             };
         }
 

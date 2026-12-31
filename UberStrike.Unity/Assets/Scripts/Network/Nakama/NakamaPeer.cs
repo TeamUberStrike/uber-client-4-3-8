@@ -175,7 +175,7 @@ namespace UberStrike.Realtime.NakamaAdapter
         }
 
         // server hello [0] -> [2][platform]: this build runs without Easy Anti-Cheat
-        public void AnswerNoAntiCheat(string matchId, byte[] hello, string platform)
+        public void TellServerNoAntiCheat(string matchId, byte[] hello, string platform)
         {
             if (hello.Length == 1 && hello[0] == 0)
                 SendAntiCheat(matchId, System.Text.Encoding.ASCII.GetBytes("\u0002" + platform));

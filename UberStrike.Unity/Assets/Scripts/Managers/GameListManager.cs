@@ -3,15 +3,10 @@ using Cmune.Realtime.Common;
 using Cmune.Realtime.Photon.Client;
 using Cmune.Util;
 using UberStrike.Realtime.Common;
-using UberStrike.Realtime.NakamaAdapter;
 
 public static class GameListManager
 {
     private static Dictionary<CmuneRoomID, GameMetaData> _gameList = new Dictionary<CmuneRoomID, GameMetaData>();
-    /// <summary>
-    /// The server protects games with Easy Anti-Cheat: its permanent games exist in both kinds then.
-    /// </summary>
-    public static bool HasProtectedGames { get; private set; }
 
     public static int PlayersCount { get; private set; }
 
@@ -36,14 +31,6 @@ public static class GameListManager
     {
         PlayersCount = 0;
         _gameList.Clear();
-        HasProtectedGames = false;
-
-        foreach (RoomMetaData room in ev.Rooms)
-        {
-            GameMetaData game = room as GameMetaData;
-            if (game != null && room.RoomID.IsVersionCompatible && GameLoader.IsProtected(game))
-                HasProtectedGames = true;
-        }
 
         foreach (RoomMetaData room in ev.Rooms)
         {
@@ -79,18 +66,9 @@ public static class GameListManager
         }
     }
 
-    /// <summary>
-    /// For admins, who see both kinds of games: this game is for players without Easy Anti-Cheat (web and mobile).
-    /// </summary>
-    public static bool IsWithoutAntiCheat(GameMetaData game)
-    {
-        return HasProtectedGames && GameLoader.SeesAllGames && !GameLoader.IsProtected(game);
-    }
-
     public static void ClearGameList()
     {
         GameListManager._gameList.Clear();
-        HasProtectedGames = false;
     }
 
     public static bool TryGetGame(CmuneRoomID id, out GameMetaData game)
