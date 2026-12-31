@@ -17,6 +17,7 @@ on:
           - iOS
           - Android
           - Windows
+          - Windows-EAC
           - WebGL
 
 jobs:
@@ -33,6 +34,7 @@ jobs:
         run: |
           include='[
             {"platform":"Windows","target":"StandaloneWindows","runner":"ubuntu-latest","buildMethod":"SceneExporter.BuildWindowsStandaloneDev","artifactPath":"UberStrike.Unity/Latest/WindowsStandalone"},
+            {"platform":"Windows-EAC","target":"StandaloneWindows64","runner":"ubuntu-latest","buildMethod":"SceneExporter.BuildWindows64StandaloneDev","artifactPath":"UberStrike.Unity/Latest/Windows64Standalone"},
             {"platform":"Android","target":"Android","runner":"ubuntu-latest","buildMethod":"SceneExporter.BuildAndroidDev","artifactPath":"UberStrike.Unity/Latest/Android/*.apk"},
             {"platform":"iOS","target":"iOS","runner":"macos-15-intel","buildMethod":"SceneExporter.BuildiOS"},
             {"platform":"WebGL","target":"WebGL","runner":"ubuntu-latest","buildMethod":"SceneExporter.BuildWebPlayerDevMain","artifactPath":"UberStrike.Unity/Latest/WebPlayer"}

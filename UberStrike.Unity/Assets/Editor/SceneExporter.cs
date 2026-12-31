@@ -411,10 +411,22 @@ public class SceneExporter
     #region Windows 64bit Standalone (Easy Anti-Cheat)
 
     // Easy Anti-Cheat only runs in the 64bit player. Package the result with package-eac.py.
+    [MenuItem("File/Build UberStrike/Local/Windows Standalone 64bit (EAC)")]
+    public static void BuildWindows64StandaloneLocal()
+    {
+        BuildWindows64Standalone(BuildType.Dev, WebserviceLocation.Localhost);
+    }
+
     [MenuItem("File/Build UberStrike/Internal Dev/Windows Standalone 64bit (EAC)")]
     public static void BuildWindows64StandaloneDev()
     {
         BuildWindows64Standalone(BuildType.Dev, WebserviceLocation.InternalDev);
+    }
+
+    [MenuItem("File/Build UberStrike/External QA/Windows Standalone 64bit (EAC)")]
+    public static void BuildWindows64StandaloneQa()
+    {
+        BuildWindows64Standalone(BuildType.Staging, WebserviceLocation.ExternalQA);
     }
 
     [MenuItem("File/Build UberStrike/Production/Windows Standalone 64bit (EAC)")]
@@ -425,17 +437,67 @@ public class SceneExporter
 
     private static void BuildWindows64Standalone(BuildType buildType, WebserviceLocation webserviceLocation)
     {
-        if (!Directory.Exists(Application.dataPath + "/Plugins/EOS"))
-            throw new UnityEditor.Build.BuildFailedException("Epic's SDK is missing in Assets/Plugins/EOS, see Easy Anti-Cheat in README.md");
         // with the dev login everybody can play as anybody
         string nakama = Application.streamingAssetsPath + "/nakama.json";
         if (buildType == BuildType.Prod && UberStrike.Realtime.NakamaAdapter.NakamaConfig.Load(File.ReadAllText(nakama), null).DevAuth)
             throw new UnityEditor.Build.BuildFailedException(nakama + ": devAuth is true. Set the values of the production server, see Easy Anti-Cheat in README.md");
 
+        DownloadEosSdk();
         BuildWindowsStandalone(true, Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
         BuildWatcher(Windows64StandaloneFolder + "/UberStrikeWatch.exe");
 
         WriteConfigurationXml(Windows64StandaloneFolder + "/" + ApplicationDataManager.StandaloneFilename + "_Data/" + ApplicationDataManager.StandaloneFilename + ".xml", buildType, webserviceLocation, ChannelType.WindowsStandalone);
+    }
+
+    // Epic's SDK is not in this public repository (Epic's licence). The first build takes it from the public Unity plugin that
+    // PlayEveryWare makes with Epic, the same file as in nakama/server/Dockerfile of photon-migration. The checksum makes sure
+    // that nobody can change it. New version: change both values and delete Assets/Plugins/EOS.
+    private const string EosSdkUrl = "https://github.com/EOS-Contrib/eos_plugin_for_unity/releases/download/v6.1.2/com.playeveryware.eos-6.1.2.tgz";
+    private const string EosSdkSha256 = "e7c8a0f15112df99d9bed2e683c9d6a86fc28e2b80d6e7e3051b0fca85d2d53f";
+
+    private static void DownloadEosSdk()
+    {
+        string folder = Application.dataPath + "/Plugins/EOS";
+        if (Directory.Exists(folder)) return;
+
+        string temp = Path.GetFullPath(FileUtil.GetUniqueTempPathInProject());
+        Directory.CreateDirectory(temp);
+        EditorUtility.DisplayProgressBar("Easy Anti-Cheat", "Downloading Epic's SDK (90 MB, only the first time)", 0.5f);
+        try
+        {
+            using (var web = new System.Net.WebClient())
+                web.DownloadFile(EosSdkUrl, temp + "/sdk.tgz");
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            using (var file = File.OpenRead(temp + "/sdk.tgz"))
+                if (string.Concat(sha.ComputeHash(file).Select(b => b.ToString("x2"))) != EosSdkSha256)
+                    throw new UnityEditor.Build.BuildFailedException("Wrong checksum: " + EosSdkUrl);
+
+            const string dll = "package/Runtime/Windows/x64/EOSSDK-Win64-Shipping.dll";
+            RunTool("tar", "-xzf sdk.tgz package/Runtime/EOS_SDK/Core package/Runtime/EOS_SDK/Generated " + dll + " " + dll + ".meta", temp);
+            File.WriteAllText(temp + "/package/Runtime/EpicOnlineServices.asmdef",
+                "{\"name\": \"EpicOnlineServices\", \"includePlatforms\": [\"WindowsStandalone64\"], \"autoReferenced\": true}");
+            Directory.Move(temp + "/package/Runtime", folder);
+        }
+        finally
+        {
+            EditorUtility.ClearProgressBar();
+            FileUtil.DeleteFileOrDirectory(temp);
+        }
+        AssetDatabase.Refresh();
+    }
+
+    private static void RunTool(string tool, string arguments, string folder)
+    {
+        var start = new System.Diagnostics.ProcessStartInfo(tool, arguments)
+            { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = folder };
+        using (var p = System.Diagnostics.Process.Start(start))
+        {
+            var errors = p.StandardError.ReadToEndAsync();
+            string log = p.StandardOutput.ReadToEnd() + errors.Result;
+            p.WaitForExit();
+            if (p.ExitCode != 0)
+                throw new UnityEditor.Build.BuildFailedException(tool + ": " + log);
+        }
     }
 
     // tools/UberStrikeWatch, compiled with the C# compiler of this editor against .NET Framework 4.5 (part of Windows),
@@ -443,18 +505,10 @@ public class SceneExporter
     private static void BuildWatcher(string output)
     {
         string mono = EditorApplication.applicationContentsPath + "/MonoBleedingEdge";
-        var start = new System.Diagnostics.ProcessStartInfo(
-            mono + "/bin/mono" + (Application.platform == RuntimePlatform.WindowsEditor ? ".exe" : ""),
+        RunTool(mono + "/bin/mono" + (Application.platform == RuntimePlatform.WindowsEditor ? ".exe" : ""),
             string.Format("\"{0}/lib/mono/4.5/csc.exe\" -nologo -noconfig -nostdlib \"-r:{0}/lib/mono/4.5-api/mscorlib.dll\" \"-r:{0}/lib/mono/4.5-api/System.dll\" -target:winexe -optimize+ \"-out:{1}\" \"{2}\"",
-                mono, Path.GetFullPath(output), Path.GetFullPath(Application.dataPath + "/../../tools/UberStrikeWatch/UberStrikeWatch.cs")))
-            { UseShellExecute = false, RedirectStandardOutput = true };
-        using (var p = System.Diagnostics.Process.Start(start))
-        {
-            string log = p.StandardOutput.ReadToEnd();
-            p.WaitForExit();
-            if (p.ExitCode != 0)
-                throw new UnityEditor.Build.BuildFailedException("UberStrikeWatch.exe: " + log);
-        }
+                mono, Path.GetFullPath(output), Path.GetFullPath(Application.dataPath + "/../../tools/UberStrikeWatch/UberStrikeWatch.cs")),
+            Application.dataPath);
     }
 
     #endregion
