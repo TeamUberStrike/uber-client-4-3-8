@@ -19,6 +19,8 @@ namespace UberStrike.Realtime.NakamaAdapter
         // server -> client match op: kick notice before MatchKick, payload = reason (Go game.OpKicked)
         public const long MatchOpKicked = 89;
 
+        // reason of a kick after a lost connection: no message for the player, the game offers to reconnect
+        public const string KickSilent = "no data for 10 s";
         // both ways: Easy Anti-Cheat data (Go anticheat.Op)
         public const long MatchOpAntiCheat = 90;
 

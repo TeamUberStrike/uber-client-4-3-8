@@ -22,6 +22,9 @@ namespace UberStrike.Realtime.NakamaAdapter
             public Func<bool> Run;
         }
 
+        // why the server removed the player from the game, empty = silence; GameConnectionManager shows and clears it
+        public static string KickReason;
+
         readonly INakamaLink _link;
         readonly ConcurrentQueue<Item> _queue = new ConcurrentQueue<Item>();
 
@@ -437,7 +440,10 @@ namespace UberStrike.Realtime.NakamaAdapter
                 _matchId = null;
                 _joining = false;
                 _link.Detach(this);
-                Debug(TDebugLevel.WARNING, "kicked: " + NakamaFraming.Utf8(data), false);
+                string why = NakamaFraming.Utf8(data);
+                if (_kind == KindGame && why != NakamaFraming.KickSilent)
+                    KickReason = why;
+                Debug(TDebugLevel.WARNING, "kicked: " + why, false);
                 return Status(StatusCode.DisconnectByServerLogic);
             }
 

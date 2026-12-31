@@ -109,9 +109,14 @@ public class GameConnectionManager : AutoMonoBehaviour<GameConnectionManager>
                 }
             case PhotonPeerListener.ConnectionEventType.Disconnected:
                 {
+                    string kicked = UberStrike.Realtime.NakamaAdapter.NakamaPeer.KickReason;
+                    UberStrike.Realtime.NakamaAdapter.NakamaPeer.KickReason = null;
                     if (_isConnectionStarted && _joinFullHackTime < Time.time)
                     {
-                        PopupSystem.ShowMessage("Connection Error", "You lost the connection to our server!\nDo you want to reconnect?", PopupSystem.AlertType.OKCancel, Reconnect, CloseGameAndBackToServerSelection);
+                        if (!string.IsNullOrEmpty(kicked))
+                            PopupSystem.ShowMessage("Removed from the game", kicked, PopupSystem.AlertType.OK, CloseGameAndBackToServerSelection);
+                        else
+                            PopupSystem.ShowMessage("Connection Error", "You lost the connection to our server!\nDo you want to reconnect?", PopupSystem.AlertType.OKCancel, Reconnect, CloseGameAndBackToServerSelection);
                         Screen.lockCursor = false;
                     }
 
