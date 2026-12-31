@@ -8,7 +8,7 @@ using UberStrike.Realtime.NakamaAdapter;
 
 namespace ClientE2E
 {
-    // Real S2/S3 flows on the live Go module: comm chat, lobby list, deathmatch, idle player, moderation kick.
+    // Real S2/S3 flows on the live Go module: comm chat, lobby list, deathmatch, heartbeat, moderation kick.
     static partial class Program
     {
         // CommRPC / LobbyRPC / GameRPC ids (Realtime.Photon.Client/Common/Defines/RPC.cs)
@@ -97,15 +97,15 @@ namespace ClientE2E
             object[] sa = splat == null ? null : Decode(splat);
             Check("dm: lethal PlayerHit -> splat (80) shooter C, victim D", sa != null && sa.Length >= 2 && Equals(sa[0], actorC) && Equals(sa[1], actorD), sa == null ? "no event" : string.Join(",", sa));
 
-            // a player who sends nothing for 13 s stays in the game
+            // heartbeat: idle 13 s in a game room, still connected
             await Wait(13000);
             bool cOk = !gc.Statuses.Any(Dropped) && gc.Peer.PeerState == PeerStateValue.Connected;
             bool dOk = !gd.Statuses.Any(Dropped) && gd.Peer.PeerState == PeerStateValue.Connected;
-            Check("idle 13 s in game room: C + D still connected", cOk && dOk, gc.LastStatus + " / " + gd.LastStatus);
+            Check("heartbeat: idle 13 s in game room, C + D still connected", cOk && dOk, gc.LastStatus + " / " + gd.LastStatus);
             gc.Clear();
             gc.Send(82, ClassDM, GPosition, Args(Position(actorC, 0)));
             gd.Send(82, ClassDM, GPosition, Args(Position(actorD, 77)));
-            Check("idle 13 s: room still live (position sync)", await gc.WaitEvent(e => Ev(e, ClassDM, GPosition) && PosHasX(e), 3000) != null, "");
+            Check("heartbeat: room still live after idle (position sync)", await gc.WaitEvent(e => Ev(e, ClassDM, GPosition) && PosHasX(e), 3000) != null, "");
 
             // moderation: non-mod refused, mod kick -> op 89 -> DisconnectByServerLogic on D only
             var probeC = new TestPeer("C probe", lc);
