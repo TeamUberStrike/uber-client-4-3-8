@@ -45,6 +45,10 @@ namespace UberStrike.Realtime.NakamaAdapter
         // EAC watches this game: it may play in games that are only for players with EAC
         public static bool Protected { get; private set; }
 
+        // This build has EAC, but the game runs without it and does not start again through the launcher: it says so and ends.
+        // A build without eos-config.json has no EAC and runs as before.
+        public static bool NotRunning { get; private set; }
+
         float _nextLogin;
 
         NakamaPeer _peer;
@@ -76,6 +80,7 @@ namespace UberStrike.Realtime.NakamaAdapter
             if (r != Result.Success && r != Result.AlreadyConfigured)
             {
                 Debug.LogError("[eac] EOS failed to initialize: " + r);
+                NotRunning = true;
                 return;
             }
 
@@ -92,6 +97,7 @@ namespace UberStrike.Realtime.NakamaAdapter
             if (_platform == null)
             {
                 Debug.LogError("[eac] EOS platform could not be created, check eos-config.json");
+                NotRunning = true;
                 return;
             }
 
@@ -100,7 +106,7 @@ namespace UberStrike.Realtime.NakamaAdapter
             {
                 Debug.LogWarning("[eac] not protected: start the game with start_protected_game.exe");
                 NakamaPeer.AntiCheat = OnServerData; // knows the room, so ReportCheat works too
-                RestartProtected();
+                NotRunning = !RestartProtected();
                 return;
             }
 
@@ -159,15 +165,15 @@ namespace UberStrike.Realtime.NakamaAdapter
                 _instance.Found(text);
         }
 
-        // UberStrike.exe was started directly: start again through the EAC launcher, once
-        static void RestartProtected()
+        // UberStrike.exe was started directly: start again through the EAC launcher, once. False = this game stays without EAC.
+        static bool RestartProtected()
         {
             const string restarted = "-eacrestarted";
             string folder = Path.GetDirectoryName(Application.dataPath);
             string launcher = Path.Combine(folder, "start_protected_game.exe");
             string[] args = Environment.GetCommandLineArgs();
             if (!File.Exists(launcher) || Array.IndexOf(args, restarted) >= 0)
-                return;
+                return false;
             try
             {
                 // keep the other arguments (-nakama ...): the launcher passes them on to the game
@@ -177,10 +183,12 @@ namespace UberStrike.Realtime.NakamaAdapter
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(launcher, line) { WorkingDirectory = folder, UseShellExecute = false });
                 Debug.Log("[eac] restarting through start_protected_game.exe");
                 Application.Quit();
+                return true;
             }
             catch (Exception e)
             {
                 Debug.LogError("[eac] launcher did not start: " + e.Message);
+                return false;
             }
         }
 
@@ -419,6 +427,8 @@ namespace UberStrike.Realtime.NakamaAdapter
 #endif
 
         public static bool Protected { get { return false; } }
+
+        public static bool NotRunning { get { return false; } }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()
