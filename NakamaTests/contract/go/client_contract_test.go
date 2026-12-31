@@ -50,11 +50,7 @@ type csVectors struct {
 		Server   string `json:"server"`
 		Hex      string `json:"hex"`
 	} `json:"joinAck"`
-	MatchOps  map[string]int64 `json:"matchOps"`
-	Heartbeat struct {
-		Op  int64  `json:"op"`
-		Hex string `json:"hex"`
-	} `json:"heartbeat"`
+	MatchOps map[string]int64 `json:"matchOps"`
 }
 
 func unhex(t *testing.T, s string) []byte {
@@ -150,11 +146,6 @@ func TestClientVectors(t *testing.T) {
 		if !ok || got != want {
 			t.Fatalf("match op %s: client %d (sent %v), Go %d", name, got, ok, want)
 		}
-	}
-
-	hb, err := rmi.ParseEnvelope(v.Heartbeat.Op, unhex(t, v.Heartbeat.Hex))
-	if err != nil || v.Heartbeat.Op != rmi.OpToServer || hb.NetworkID != rmi.ClassServerSync || hb.MethodID != roomcore.SyncInitRoom || len(hb.Args) != 0 {
-		t.Fatalf("heartbeat op %d %s -> %+v %v", v.Heartbeat.Op, v.Heartbeat.Hex, hb, err)
 	}
 }
 

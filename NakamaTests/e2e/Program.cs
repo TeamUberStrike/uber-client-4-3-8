@@ -200,30 +200,13 @@ namespace ClientE2E
             jb = await gameB.Join(meta ?? new byte[] { 0 });
             Check("kick is not a ban: B rejoins A's game", jb != null && jb.ReturnCode == 0 && NakamaFraming.ReadInt32((byte[])jb.Parameters[4], 2) == number, Describe(jb));
 
-            // silence kick: heartbeat (op 82 [2][4]) marks the session, 10 s without data = kick
-            var pc = new Platform(new NakamaIdentity { Cmid = cmidA + 5, Access = 0, Name = "e2e quiet" });
-            var lc = new NakamaLink(Config(), pc);
-            pc.Link = lc;
-            var quiet = new TestPeer("C game", lc);
-            Check("quiet C: connect", quiet.Connect("127.0.0.1:7350", cmidA + 5) && await quiet.WaitStatus(StatusCode.Connect, 15000), quiet.LastStatus);
-            OperationResponse jq = await quiet.Join(Hex(GameCreate));
-            Check("quiet C: creates a game", jq != null && jq.ReturnCode == 0, Describe(jq));
-            await Wait(NakamaLink.HeartbeatMs + 500);
-            Check("quiet C: heartbeats keep it in (no kick)", quiet.Peer.PeerState == PeerStateValue.Connected, quiet.LastStatus);
-            pc.Paused = true;
-            sw.Restart();
-            bool silent = await quiet.WaitStatus(StatusCode.DisconnectByServerLogic, 16000);
-            Check("quiet C: link stops beating -> silence kick -> DisconnectByServerLogic", silent && quiet.Debugs.Exists(d => d.Contains("no data for 10 s")), quiet.LastStatus + " " + string.Join(" | ", quiet.Debugs));
-            Line("  heartbeats stopped -> silence kick: " + sw.ElapsedMilliseconds + " ms");
-            pc.Paused = false;
-
             // leave + disconnect
             OperationResponse lv = await gameB.Leave();
             Check("op89 leave -> response 89", lv != null, "");
             gameB.Peer.Disconnect();
             Check("Disconnect -> StatusCode.Disconnect", await gameB.WaitStatus(StatusCode.Disconnect, 3000) && gameB.Peer.PeerState == PeerStateValue.Disconnected, gameB.LastStatus);
 
-            // S2/S3 real flows: comm chat, lobby list, DM, heartbeat, kick
+            // S2/S3 real flows: comm chat, lobby list, DM, idle player, kick
             await RealFlows(la, lb, comm, lobby, jl != null && jl.ReturnCode == 0 ? (int)jl.Parameters[9] : -1, actorA, cmidA, cmidB, Hex(roomId));
 
             // bad server key -> auth rejected -> ExceptionOnConnect
@@ -238,7 +221,6 @@ namespace ClientE2E
             la.Shutdown();
             lb.Shutdown();
             lm.Shutdown();
-            lc.Shutdown();
             await Wait(200);
             Check("shutdown -> attached peers see Disconnect", comm.Statuses.Contains(StatusCode.Disconnect) || comm.Peer.PeerState == PeerStateValue.Disconnected, comm.LastStatus);
         }
@@ -358,8 +340,7 @@ namespace ClientE2E
                 foreach (TestPeer p in All)
                     p.Pump();
                 foreach (Platform pl in Platform.AllPlatforms)
-                    if (!pl.Paused)
-                        pl.Link.Tick();
+                    pl.Link.Tick();
                 if (cond())
                     return true;
                 if (sw.ElapsedMilliseconds > ms)
@@ -380,7 +361,6 @@ namespace ClientE2E
             readonly Stopwatch _watch = Stopwatch.StartNew();
             readonly SynchronizationContext _ctx = SynchronizationContext.Current;
             public NakamaLink Link;
-            public bool Paused;
 
             public Platform(NakamaIdentity id)
             {

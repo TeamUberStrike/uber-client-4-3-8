@@ -19,17 +19,11 @@ namespace UberStrike.Realtime.NakamaAdapter
         // server -> client match op: kick notice before MatchKick, payload = reason (Go game.OpKicked)
         public const long MatchOpKicked = 89;
 
-        // reason of a kick after a lost connection: no message for the player, the game offers to reconnect
-        public const string KickSilent = "no data for 10 s";
         // both ways: Easy Anti-Cheat data (Go anticheat.Op)
         public const long MatchOpAntiCheat = 90;
 
-        // ServerSyncCenter InitializeRoom no-op = game room liveness (Go roomcore.SyncInitRoom)
         public const int RoomLobby = 66;
         public const int RoomComm = 88;
-
-        public const short ClassServerSync = 2;
-        public const byte SyncInitRoom = 4;
 
         public const byte EvStandard = 0;
         public const byte EvGameListInit = 3;
@@ -94,12 +88,6 @@ namespace UberStrike.Realtime.NakamaAdapter
         public static string Utf8(byte[] b)
         {
             return b == null || b.Length == 0 ? "" : System.Text.Encoding.UTF8.GetString(b);
-        }
-
-        // op 82 [2][4], no args
-        public static byte[] Heartbeat()
-        {
-            return new byte[] { (byte)ClassServerSync, (byte)(ClassServerSync >> 8), SyncInitRoom };
         }
 
         // match data op 0 -> event 0 {101 short, 100 byte, 103 byte[]}

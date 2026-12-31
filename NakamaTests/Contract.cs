@@ -63,8 +63,7 @@ namespace NakamaTests
             sb.Append(",\"kicked\":").Append(NakamaFraming.MatchOpKicked);
             sb.Append(",\"roomLobby\":").Append(NakamaFraming.RoomLobby);
             sb.Append(",\"roomComm\":").Append(NakamaFraming.RoomComm);
-            sb.Append("},\n\"heartbeat\":{\"op\":").Append(NakamaFraming.OpToServer).Append(",\"hex\":\"").Append(NakamaFraming.Hex(NakamaFraming.Heartbeat())).Append("\"}");
-            sb.Append("\n}\n");
+            sb.Append("}\n}\n");
 
             File.WriteAllText(path, sb.ToString());
             Console.WriteLine("emitted " + path);

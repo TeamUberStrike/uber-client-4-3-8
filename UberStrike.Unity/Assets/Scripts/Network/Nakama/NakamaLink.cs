@@ -44,8 +44,6 @@ namespace UberStrike.Realtime.NakamaAdapter
         public const int NotificationSingleSocket = -7;
         public const int NotificationUserBanned = -8;
         public const int FirstSyncTimeoutMs = 2000;
-        // game match kicks heartbeat members after 10 s silence (Go game.SilenceTicks)
-        public const int HeartbeatMs = 3000;
 
         readonly NakamaConfig _cfg;
         readonly INakamaPlatform _platform;
@@ -66,7 +64,6 @@ namespace UberStrike.Realtime.NakamaAdapter
         bool _connecting;
         bool _pingInFlight;
         long _nextPing;
-        long _nextBeat;
         long _emptySince = -1;
         long _authRetryAt;
         int _authFailures;
@@ -207,12 +204,6 @@ namespace UberStrike.Realtime.NakamaAdapter
             long now = Now;
             if (!_pingInFlight && now >= _nextPing)
                 Ping();
-
-            if (now >= _nextBeat)
-            {
-                _nextBeat = now + HeartbeatMs;
-                Heartbeat();
-            }
 
             if (_peers.Count == 0 && _emptySince >= 0 && now - _emptySince >= _cfg.CloseGraceMs)
             {
@@ -607,18 +598,6 @@ namespace UberStrike.Realtime.NakamaAdapter
             _platform.Log("[nakama] closing socket: " + why);
             CloseAndRelease(s, "close");
             DropPeers(false, why);
-        }
-
-        // op 82 [2][4] to every joined game room
-        void Heartbeat()
-        {
-            List<string> rooms = null;
-            foreach (KeyValuePair<string, ILinkPeer> r in _routes)
-                if (r.Value.InGameRoom(r.Key))
-                    (rooms ?? (rooms = new List<string>())).Add(r.Key);
-            if (rooms != null)
-                foreach (string m in rooms)
-                    Send(m, NakamaFraming.OpToServer, NakamaFraming.Heartbeat());
         }
 
         // one ReleaseSocket per NewSocket, after close (continuation on the owner thread)

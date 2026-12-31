@@ -262,12 +262,10 @@ namespace NakamaTests
         public readonly List<Tuple<string, long, byte[]>> Data = new List<Tuple<string, long, byte[]>>();
         public readonly List<string> Left = new List<string>();
         public readonly List<Tuple<bool, string>> Closed = new List<Tuple<bool, string>>();
-        public readonly HashSet<string> GameRooms = new HashSet<string>();
 
         public Action<LinkResult> OnReady { get { return r => Ready.Add(r); } }
         public void OnMatchData(string matchId, long opCode, byte[] data) { Data.Add(Tuple.Create(matchId, opCode, data)); }
         public void OnMatchLeft(string matchId) { Left.Add(matchId); }
-        public bool InGameRoom(string matchId) { return GameRooms.Contains(matchId); }
         public void OnLinkClosed(bool byServer, string reason) { Closed.Add(Tuple.Create(byServer, reason)); }
     }
 }

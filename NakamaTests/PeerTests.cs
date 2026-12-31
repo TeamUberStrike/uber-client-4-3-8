@@ -498,13 +498,13 @@ namespace NakamaTests
             b.Joined("m2");
 
             NakamaPeer.KickReason = null;
-            a.Link.Deliver("m1", 89, System.Text.Encoding.UTF8.GetBytes("no data for 10 s"));
+            a.Link.Deliver("m1", 89, System.Text.Encoding.UTF8.GetBytes("kicked by a moderator"));
             a.Pump();
             b.Pump();
             A.Eq(StatusCode.DisconnectByServerLogic, a.L.Statuses[a.L.Statuses.Count - 1], "op 89 -> DisconnectByServerLogic");
-            A.Eq(null, NakamaPeer.KickReason, "lost connection: no message, the game offers to reconnect");
+            A.Eq("kicked by a moderator", NakamaPeer.KickReason, "the player reads why");
             A.Eq(PeerStateValue.Disconnected, a.Peer.PeerState, "a down");
-            A.True(a.L.Debug.Exists(d => d.Contains("kicked: no data for 10 s")), "reason logged");
+            A.True(a.L.Debug.Exists(d => d.Contains("kicked: kicked by a moderator")), "reason logged");
             A.True(!a.Link.Attached.Contains(a.Peer), "a detached");
             A.Eq(PeerStateValue.Connected, b.Peer.PeerState, "b untouched");
             A.True(a.Link.Attached.Contains(b.Peer), "b attached");
@@ -754,7 +754,7 @@ namespace NakamaTests
             A.Eq(1, r.Link.Leaves.Count, "leave once");
             A.Eq("m1", r.Link.Leaves[0].Key, "leave current match");
             A.True(!r.Link.Attached.Contains(r.Peer), "detached");
-            A.True(!r.Peer.InGameRoom("m1"), "no heartbeat after stop");
+            A.True(!r.Peer.InGameRoom("m1"), "not in the room after stop");
             A.Eq(0, r.Pump(), "queued events cleared");
             r.Peer.OnMatchData("m1", 0, new byte[] { 1, 0, 2 });
             A.Eq(0, r.Peer.QueuedIncomingCommands, "late event ignored");
