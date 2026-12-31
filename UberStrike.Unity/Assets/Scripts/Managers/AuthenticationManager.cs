@@ -166,7 +166,7 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
         if (!NakamaConfig.Current.DevAuth && string.IsNullOrEmpty(NakamaConfig.Current.Token))
         {
             NakamaSession.WebToken = null;
-            _loadRealtimeToken = () => LoadRealtimeToken(emailAddress, password);
+            _loadRealtimeToken = () => LoadRealtimeToken(emailAddress, password, webArguments);
             yield return _loadRealtimeToken();
             if (string.IsNullOrEmpty(NakamaSession.WebToken))
             {
@@ -390,12 +390,19 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
     }
 
     // The realtime server does not believe the client who it is: the web service checks the login again and signs a token.
-    private static IEnumerator LoadRealtimeToken(string email, string password)
+    private static IEnumerator LoadRealtimeToken(string email, string password, WebPlayerSrcValues web)
     {
         var s = new MemoryStream();
         StringProxy.Serialize(s, email);
         StringProxy.Serialize(s, password);
         StringProxy.Serialize(s, DeviceCheck.Token);
+        if (web != null) // started from the website: its login cookie instead of email and password, both are empty then
+        {
+            Int32Proxy.Serialize(s, web.Cmid);
+            DateTimeProxy.Serialize(s, web.Expiration);
+            StringProxy.Serialize(s, web.Content);
+            StringProxy.Serialize(s, web.Hash);
+        }
         string body = Convert.ToBase64String(Cryptography.RijndaelEncrypt(s.ToArray(), Configuration.EncryptionPassPhrase, Configuration.EncryptionInitVector));
         using (var request = new UnityWebRequest(Configuration.WebserviceBaseUrl + "RealtimeToken.ashx", "POST"))
         {
