@@ -166,7 +166,8 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
         if (!NakamaConfig.Current.DevAuth && string.IsNullOrEmpty(NakamaConfig.Current.Token))
         {
             NakamaSession.WebToken = null;
-            yield return LoadRealtimeToken(emailAddress, password);
+            _loadRealtimeToken = () => LoadRealtimeToken(emailAddress, password);
+            yield return _loadRealtimeToken();
             if (string.IsNullOrEmpty(NakamaSession.WebToken))
             {
                 ShowLoginErrorPopup(LocalizedStrings.Error, "There was a problem loading UberStrike. Please check your internet connection and try again.");
@@ -375,6 +376,17 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
                 }
             }
         }
+    }
+
+    private static Func<IEnumerator> _loadRealtimeToken; // with the login of this player
+
+    // The token also holds the name: the other players see a new one after a new login on the realtime server.
+    public static IEnumerator OnNameChanged()
+    {
+        if (_loadRealtimeToken != null)
+            yield return _loadRealtimeToken();
+        if (!GameState.HasCurrentGame)
+            NakamaSession.Instance.LoginAgain();
     }
 
     // The realtime server does not believe the client who it is: the web service checks the login again and signs a token.

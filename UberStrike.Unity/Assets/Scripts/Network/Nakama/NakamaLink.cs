@@ -221,6 +221,13 @@ namespace UberStrike.Realtime.NakamaAdapter
             }
         }
 
+        // the next connection logs in again (new name in the login token)
+        public void LoginAgain()
+        {
+            _session = null;
+            CloseSocket("login again");
+        }
+
         public void Shutdown()
         {
             _waiting.Clear();

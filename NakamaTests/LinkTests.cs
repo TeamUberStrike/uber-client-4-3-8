@@ -130,6 +130,26 @@ namespace NakamaTests
         }
 
         [Test]
+        static void NewNameNeedsNewLogin()
+        {
+            var p = new FakePlatform();
+            p.Client.Next = () => Task.FromResult(N.Session());
+            var link = new NakamaLink(Cfg(), p);
+            var a = new LinkPeer();
+            link.Attach(a, "1234", a.OnReady);
+            p.Socket.Open();
+            A.Eq(1, p.Client.Auths.Count, "first login");
+
+            link.LoginAgain();
+            A.Eq(1, a.Closed.Count, "the peer connects again");
+            var b = new LinkPeer();
+            link.Attach(b, "1234", b.OnReady);
+            p.Socket.Open();
+            A.Eq(2, p.Client.Auths.Count, "a new login, not the old session");
+            A.True(b.Ready.Single().Ok, "connected");
+        }
+
+        [Test]
         static void FailureClassification()
         {
             A.Eq(LinkFailure.AuthRejected, NakamaLink.Classify(new ApiResponseException(403, "banned", 7)).Failure, "403");
