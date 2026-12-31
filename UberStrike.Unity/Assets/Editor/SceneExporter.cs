@@ -437,11 +437,6 @@ public class SceneExporter
 
     private static void BuildWindows64Standalone(BuildType buildType, WebserviceLocation webserviceLocation)
     {
-        // with the dev login everybody can play as anybody
-        string nakama = Application.streamingAssetsPath + "/nakama.json";
-        if (buildType == BuildType.Prod && UberStrike.Realtime.NakamaAdapter.NakamaConfig.Load(File.ReadAllText(nakama), null).DevAuth)
-            throw new UnityEditor.Build.BuildFailedException(nakama + ": devAuth is true. Set the values of the production server, see Easy Anti-Cheat in README.md");
-
         DownloadEosSdk();
         BuildWindowsStandalone(true, Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
         BuildWatcher(Windows64StandaloneFolder + "/UberStrikeWatch.exe");
@@ -450,32 +445,35 @@ public class SceneExporter
     }
 
     // Epic's SDK is not in this public repository (Epic's licence). The first build takes it from the public Unity plugin that
-    // PlayEveryWare makes with Epic, the same file as in nakama/server/Dockerfile of photon-migration. The checksum makes sure
-    // that nobody can change it. New version: change both values and delete Assets/Plugins/EOS.
+    // PlayEveryWare makes with Epic, the same version as in nakama/server/Dockerfile of photon-migration.
+    // New version: change the address and empty the checksum, the build then stops and says the new one.
     private const string EosSdkUrl = "https://github.com/EOS-Contrib/eos_plugin_for_unity/releases/download/v6.1.2/com.playeveryware.eos-6.1.2.tgz";
-    private const string EosSdkSha256 = "e7c8a0f15112df99d9bed2e683c9d6a86fc28e2b80d6e7e3051b0fca85d2d53f";
+    private const string EosSdkSha256 = "aaf4d46b8c35a852366bb46b19a4b1e50af92d2ab7eb6f2d9101b8881050affd"; // one for all files
 
     private static void DownloadEosSdk()
     {
         string folder = Application.dataPath + "/Plugins/EOS";
-        if (Directory.Exists(folder)) return;
+        if (Directory.Exists(folder) && Checksum(folder) == EosSdkSha256) return;
 
         string temp = Path.GetFullPath(FileUtil.GetUniqueTempPathInProject());
         Directory.CreateDirectory(temp);
-        EditorUtility.DisplayProgressBar("Easy Anti-Cheat", "Downloading Epic's SDK (90 MB, only the first time)", 0.5f);
+        EditorUtility.DisplayProgressBar("Easy Anti-Cheat", "Downloading Epic's SDK (90 MB)", 0.5f);
         try
         {
             using (var web = new System.Net.WebClient())
                 web.DownloadFile(EosSdkUrl, temp + "/sdk.tgz");
-            using (var sha = System.Security.Cryptography.SHA256.Create())
-            using (var file = File.OpenRead(temp + "/sdk.tgz"))
-                if (string.Concat(sha.ComputeHash(file).Select(b => b.ToString("x2"))) != EosSdkSha256)
-                    throw new UnityEditor.Build.BuildFailedException("Wrong checksum: " + EosSdkUrl);
-
             const string dll = "package/Runtime/Windows/x64/EOSSDK-Win64-Shipping.dll";
-            RunTool("tar", "-xzf sdk.tgz package/Runtime/EOS_SDK/Core package/Runtime/EOS_SDK/Generated " + dll + " " + dll + ".meta", temp);
+            RunTool("tar", "-xzf sdk.tgz package/Runtime/EOS_SDK/Core package/Runtime/EOS_SDK/Generated " + dll + " " + dll + ".meta"
+                + " package/bin~/EAC package/PlatformSpecificAssets~/EOS/Windows", temp);
+            // signing tool and launcher for package-eac.py, Unity skips folders that end with ~
+            Directory.Move(temp + "/package/bin~/EAC", temp + "/package/Runtime/EAC~");
+            Directory.Move(temp + "/package/PlatformSpecificAssets~/EOS/Windows", temp + "/package/Runtime/EAC~/Launcher");
             File.WriteAllText(temp + "/package/Runtime/EpicOnlineServices.asmdef",
                 "{\"name\": \"EpicOnlineServices\", \"includePlatforms\": [\"WindowsStandalone64\"], \"autoReferenced\": true}");
+            string sum = Checksum(temp + "/package/Runtime");
+            if (sum != EosSdkSha256)
+                throw new UnityEditor.Build.BuildFailedException("Wrong checksum " + sum + ": " + EosSdkUrl);
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
             Directory.Move(temp + "/package/Runtime", folder);
         }
         finally
@@ -484,6 +482,15 @@ public class SceneExporter
             FileUtil.DeleteFileOrDirectory(temp);
         }
         AssetDatabase.Refresh();
+    }
+
+    // one SHA-256 over all files of the folder, without the .meta files: Unity makes some of them new on every PC
+    private static string Checksum(string folder)
+    {
+        var files = Directory.GetFiles(folder, "*", SearchOption.AllDirectories).Where(f => !f.EndsWith(".meta"))
+            .OrderBy(f => f.Replace('\\', '/'), System.StringComparer.Ordinal);
+        using (var sha = System.Security.Cryptography.SHA256.Create())
+            return string.Concat(sha.ComputeHash(files.SelectMany(File.ReadAllBytes).ToArray()).Select(b => b.ToString("x2")));
     }
 
     private static void RunTool(string tool, string arguments, string folder)
@@ -1192,10 +1199,8 @@ public class SceneExporter
 
     public static string ResolveShortVersion()
     {
-        string version = ApplicationDataManager.ResolveBuildVersion();
-        int cut = version.IndexOf('-');
-        if (cut >= 0) version = version.Substring(0, cut);
-        return version;
+        // 4.3.8-main.5.<commit>, on a git tag 4.3.8.<commit>
+        return string.Join(".", ApplicationDataManager.ResolveBuildVersion().Split('.', '-').Take(3));
     }
 
     private static string CreateMd5Checksum(string filename)

@@ -2,6 +2,7 @@ calculation:
   branches:
     main:
       label: main
+      increment: None # a new version is only what next-version says
     feature:
       label: "{BranchName}"
       mode: ContinuousDelivery

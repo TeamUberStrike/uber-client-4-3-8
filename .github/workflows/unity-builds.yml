@@ -5,6 +5,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
+    tags: ['**']
   workflow_dispatch:
     inputs:
       platform:
@@ -21,6 +22,39 @@ on:
           - WebGL
 
 jobs:
+  # main has a version without a git tag: create the tag and build it. A build of a tag is for production.
+  tag:
+    name: Tag a new version
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install GitVersion
+        uses: gittools/actions/gitversion/setup@v5
+        with:
+          versionSpec: '7.0.x'
+
+      - name: Determine version
+        id: gitversion
+        uses: gittools/actions/gitversion/execute@v5
+
+      - name: Create the tag and start its build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.gitversion.outputs.majorMinorPatch }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/$TAG"; then exit 0; fi
+          git tag "$TAG"
+          git push origin "$TAG"
+          gh workflow run unity-builds.yml --ref "$TAG" # a tag pushed with this token does not start it
+
   prepare:
     name: Prepare matrix
     runs-on: ubuntu-latest
@@ -33,11 +67,11 @@ jobs:
           PLATFORM: ${{ github.event.inputs.platform || 'all' }}
         run: |
           include='[
-            {"platform":"Windows","target":"StandaloneWindows","runner":"ubuntu-latest","buildMethod":"SceneExporter.BuildWindowsStandaloneDev","artifactPath":"UberStrike.Unity/Latest/WindowsStandalone"},
-            {"platform":"Windows-EAC","target":"StandaloneWindows64","runner":"ubuntu-latest","buildMethod":"SceneExporter.BuildWindows64StandaloneDev","artifactPath":"UberStrike.Unity/Latest/Windows64Standalone"},
-            {"platform":"Android","target":"Android","runner":"ubuntu-latest","buildMethod":"SceneExporter.BuildAndroidDev","artifactPath":"UberStrike.Unity/Latest/Android/*.apk"},
-            {"platform":"iOS","target":"iOS","runner":"macos-15-intel","buildMethod":"SceneExporter.BuildiOS"},
-            {"platform":"WebGL","target":"WebGL","runner":"ubuntu-latest","buildMethod":"SceneExporter.BuildWebPlayerDevMain","artifactPath":"UberStrike.Unity/Latest/WebPlayer"}
+            {"platform":"Windows","target":"StandaloneWindows","runner":"ubuntu-latest","buildMethod":"SceneExporter.BuildWindowsStandaloneDev","prodMethod":"SceneExporter.BuildWindowsStandaloneProd","artifactPath":"UberStrike.Unity/Latest/WindowsStandalone"},
+            {"platform":"Windows-EAC","target":"StandaloneWindows64","runner":"ubuntu-latest","buildMethod":"SceneExporter.BuildWindows64StandaloneDev","prodMethod":"SceneExporter.BuildWindows64StandaloneProd","artifactPath":"UberStrike.Unity/Latest/Windows64Standalone"},
+            {"platform":"Android","target":"Android","runner":"ubuntu-latest","buildMethod":"SceneExporter.BuildAndroidDev","prodMethod":"SceneExporter.BuildAndroidProd","artifactPath":"UberStrike.Unity/Latest/Android/*.apk"},
+            {"platform":"iOS","target":"iOS","runner":"macos-15-intel","buildMethod":"SceneExporter.BuildiOS","prodMethod":"SceneExporter.BuildiOSProd"},
+            {"platform":"WebGL","target":"WebGL","runner":"ubuntu-latest","buildMethod":"SceneExporter.BuildWebPlayerDevMain","prodMethod":"SceneExporter.BuildWebPlayerProductionMain","artifactPath":"UberStrike.Unity/Latest/WebPlayer"}
           ]'
           if [ "$PLATFORM" != "all" ]; then
             include=$(printf '%s' "$include" | jq -c --arg p "$PLATFORM" '[.[] | select(.platform == $p)]')
@@ -116,6 +150,11 @@ jobs:
           docker run --rm --entrypoint ffmpeg "uberstrike/unity-webgl-ffmpeg:${UNITY_VERSION}" -hide_banner -version | head -1
           echo "image=uberstrike/unity-webgl-ffmpeg:${UNITY_VERSION}" >> "$GITHUB_OUTPUT"
 
+      # the file in the repository has the dev server and the dev login
+      - name: Production realtime server
+        if: github.ref_type == 'tag'
+        run: echo '{"tlsHost":"realtime.uberstrike.com"}' > UberStrike.Unity/Assets/StreamingAssets/nakama.json
+
       - name: Build ${{ matrix.platform }} in Unity
         uses: game-ci/unity-builder@v4
         env:
@@ -125,7 +164,7 @@ jobs:
         with:
           projectPath: UberStrike.Unity
           targetPlatform: ${{ matrix.target }}
-          buildMethod: ${{ matrix.buildMethod }}
+          buildMethod: ${{ github.ref_type == 'tag' && matrix.prodMethod || matrix.buildMethod }}
           versioning: Custom
           version: ${{ steps.gitversion.outputs.informationalVersion }}
           customImage: ${{ steps.webglimage.outputs.image }}
@@ -158,8 +197,23 @@ jobs:
 
           unzip -l "$IPA_PATH" | head -20
 
+      - name: Sign the Easy Anti-Cheat package
+        if: github.ref_type == 'tag' && matrix.platform == 'Windows-EAC'
+        id: eac
+        env:
+          EAC_PRIVATE_KEY: ${{ secrets.EAC_PRIVATE_KEY }}
+          EAC_PUBLIC_CERT: ${{ secrets.EAC_PUBLIC_CERT }}
+        run: |
+          : "${EAC_PRIVATE_KEY:?secret is missing, see README.md}" "${EAC_PUBLIC_CERT:?secret is missing, see README.md}"
+          KEYS=$(mktemp -d)
+          echo "$EAC_PRIVATE_KEY" | base64 -d > "$KEYS/base_private.key"
+          echo "$EAC_PUBLIC_CERT" | base64 -d > "$KEYS/base_public.cer"
+          ./package-eac.py --keys "$KEYS" --out "$RUNNER_TEMP/UberStrike-EAC"
+          rm -r "$KEYS"
+          echo "folder=$RUNNER_TEMP/UberStrike-EAC" >> "$GITHUB_OUTPUT"
+
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.platform == 'iOS' && format('UberStrike-iOS-{0}', steps.gitversion.outputs.informationalVersion) || format('UberStrike-{0}-{1}', matrix.platform, steps.gitversion.outputs.informationalVersion) }}
-          path: ${{ matrix.platform == 'iOS' && 'UberStrike.Unity/BuildIos/*.ipa' || matrix.artifactPath }}
+          path: ${{ matrix.platform == 'iOS' && 'UberStrike.Unity/BuildIos/*.ipa' || steps.eac.outputs.folder || matrix.artifactPath }}

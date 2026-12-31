@@ -66,6 +66,15 @@ GitVersion is required for local builds:
 
 `GitVersion.yml` is in the v7 format — GitVersion 7.x (or later) is required; older 5.x/6.x releases will reject it.
 
+**Release:** raise `next-version` in `GitVersion.yml`. When that is merged to `main`, GitHub finds a version without a git tag, creates the tag `v<version>` and builds it for production on all platforms (`.github/workflows/unity-builds.yml`). A tag that you push yourself is built the same way. All other builds use the dev servers. The web service only lets versions in that are in its database, so add the new one there first.
+
+`UberStrike-Windows-EAC-<version>` of a tag is the finished Easy Anti-Cheat package. To sign it, GitHub needs our key as two secrets in the environment `Unity`:
+
+```
+base64 -w0 base_private.key | gh secret set EAC_PRIVATE_KEY --env Unity
+base64 -w0 base_public.cer | gh secret set EAC_PUBLIC_CERT --env Unity
+```
+
 ## iOS Build Notes
 
 These settings/fixes are required for the iOS (iPhone/iPad) IL2CPP build to work. They are already committed — this section documents why they exist, in case a Unity upgrade or re-export regresses them.
@@ -118,7 +127,7 @@ Overridable via env vars: `UNITY`, `DEVICE` (auto-detects the first connected iP
 Easy Anti-Cheat (EAC) comes with Epic Online Services (EOS). It only exists in the 64-bit Windows player. All other
 builds (32-bit Windows, WebGL, Android, iOS, editor) compile without it.
 
-- `Assets/Plugins/EOS` (git-ignored, Epic's licence): Epic's EOS SDK 1.19.1.2. Only the 64-bit Windows build needs it, and the first one downloads it by itself (90 MB, `DownloadEosSdk` in `SceneExporter.cs`): a fixed version of the public Unity plugin that PlayEveryWare makes with Epic, checked with a checksum. New version: change the address and the checksum there and delete this folder. The SDK has no 32-bit DLL.
+- `Assets/Plugins/EOS` (git-ignored, Epic's licence): Epic's EOS SDK 1.19.1.2, the EAC launcher and the signing tool. Only the 64-bit Windows build needs them and downloads them by itself (90 MB, `DownloadEosSdk` in `SceneExporter.cs`): a fixed version of the public Unity plugin that PlayEveryWare makes with Epic. The code has one checksum for all files of the folder (without Unity's `.meta` files). If the folder does not match it, the build deletes it and downloads it again. New version: change the address there and empty the checksum, the build then stops and says the new one. The SDK has no 32-bit DLL.
 - `Assets/Scripts/Network/Nakama/EasyAntiCheat.cs`: starts EOS, signs in to EOS with the UberStrike account (server RPC `uber_eac_token`, no Epic account needed) and runs the EAC session of the current game room.
 - `tools/UberStrikeWatch`: small program that starts with the protected game. EAC closes the game with exit code `0xEEACxxxx` when it finds a cheat tool like Cheat Engine, without telling the game. The program sees the code and reports it to the server, now or at the next start, always for the player who was logged in.
 - The server part is `nakama/server/go/internal/anticheat` in photon-migration.
@@ -129,8 +138,16 @@ builds (32-bit Windows, WebGL, Android, iOS, editor) compile without it.
 Build and package:
 
 1. `UberStrike.Unity/Assets/StreamingAssets/eos-config.json` names our product at Epic and the login of the game (`productId`, `sandboxId`, `deploymentId`, `clientId`, `clientSecret`). It is in every build and players can read it, so it only ever holds a client with the GameClient policy, never a server client. Only the 64-bit Windows game uses it.
-2. Unity: **File → Build UberStrike → Local / Internal Dev / External QA / Production → Windows Standalone 64bit (EAC)**. Output: `UberStrike.Unity/Latest/Windows64Standalone`. The normal Windows builds (32-bit, without EAC) are the other entries of these menus. GitHub makes both, `Windows` and `Windows-EAC`; the second one is not signed, so it needs step 3 too. The production build stops while `StreamingAssets/nakama.json` has `devAuth: true`: set the values of the production server there (`{"tlsHost":"<name of the realtime server>"}`), the players then log in with the signed token of the web service.
-3. `./package-eac.py --tools <EAC tools> --keys <key folder> --out <new folder>` adds the launcher, signs, verifies and zips. `--realtime` and `--webservice` set tunnel addresses for a dev package, `--login-token` (with `--realtime`) the signed login. Any file changed after signing breaks the package.
+2. Unity: **File → Build UberStrike → Local / Internal Dev / External QA / Production → Windows Standalone 64bit (EAC)**. Output: `UberStrike.Unity/Latest/Windows64Standalone`. The normal Windows builds (32-bit, without EAC) are the other entries of these menus. Before a production build set `StreamingAssets/nakama.json` to `{"tlsHost":"realtime.uberstrike.com"}`, the file in the repository has the dev server and the dev login.
+3. Sign it (Python 3). `~/eac-keys` is the folder with `base_private.key` and `base_public.cer` from Epic's portal, `--out` a new folder:
+
+   ```
+   ./package-eac.py --keys ~/eac-keys --out ~/UberStrike-EAC
+   ```
+
+   This adds the launcher, signs, verifies and makes `~/UberStrike-EAC.zip`. Any file changed after signing breaks the package.
+
+GitHub makes both Windows builds, `Windows` and `Windows-EAC`. For a git tag `Windows-EAC` is already signed (see "Build Versioning"), for `main` and pull requests it is not.
 
 On the player's PC: run `EasyAntiCheat\EasyAntiCheat_EOS_Setup.exe install <productId>` once as administrator, then start `start_protected_game.exe`. The log (`Player.log`) shows `[eac] client is protected` and, in a game room, `[eac] signed in to EOS` and `[eac] session started`. Starting `UberStrike.exe` directly gives `[eac] not protected` and restarts the game once through the launcher.
 
