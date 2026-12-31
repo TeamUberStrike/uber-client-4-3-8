@@ -163,7 +163,7 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
             yield break;
         }
 
-        if (!NakamaConfig.Current.DevAuth && string.IsNullOrEmpty(NakamaConfig.Current.Token))
+        if (!NakamaConfig.Current.DevAuth && string.IsNullOrEmpty(NakamaConfig.Current.Token) && NakamaSession.TokenProvider == null)
         {
             NakamaSession.WebToken = null;
             _loadRealtimeToken = () => LoadRealtimeToken(emailAddress, password, webArguments);

@@ -13,6 +13,7 @@ using System.Threading;
 static class UberStrikeWatch
 {
     const uint Synchronize = 0x00100000, QueryLimitedInformation = 0x1000, Infinite = 0xFFFFFFFF;
+    const int MaxPending = 20;
 
     static readonly object Lock = new object();
     static readonly char[] Space = { ' ' };
@@ -142,6 +143,8 @@ static class UberStrikeWatch
             File.Delete(PendingFile);
             return;
         }
+        if (pending.Count > MaxPending)
+            pending.RemoveRange(0, pending.Count - MaxPending);
         Directory.CreateDirectory(Path.GetDirectoryName(PendingFile));
         File.WriteAllLines(PendingFile, pending.ToArray());
     }

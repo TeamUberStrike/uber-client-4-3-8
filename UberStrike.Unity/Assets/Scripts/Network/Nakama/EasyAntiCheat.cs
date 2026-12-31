@@ -34,6 +34,7 @@ namespace UberStrike.Realtime.NakamaAdapter
         ProductUserId _user;
         bool _loggingIn;
         int _login; // changes with every login and room: an answer to an older login is ignored
+        bool _loginExpiring;
         string _cheat; // not reported yet
         int _cheatCmid; // who played when it was found, 0 = nobody was logged in
         string _damage; // EAC reports a damaged game file only once, so every room gets it until the game starts again
@@ -65,7 +66,8 @@ namespace UberStrike.Realtime.NakamaAdapter
 
         void Awake()
         {
-            NakamaPeer.AntiCheat = OnServerData;
+            // until EAC runs: the server learns that this Windows game is not protected
+            NakamaPeer.AntiCheat = (peer, match, data) => peer.TellServerNoAntiCheat(match, data, "windows");
             string path = Path.Combine(Application.streamingAssetsPath, "eos-config.json");
             if (!File.Exists(path))
             {
@@ -75,6 +77,13 @@ namespace UberStrike.Realtime.NakamaAdapter
 
             var init = new InitializeOptions { ProductName = "UberStrike", ProductVersion = Application.version };
             Result r = PlatformInterface.Initialize(ref init);
+            if (r != Result.Success && r != Result.AlreadyConfigured)
+            {
+                Debug.LogError("[eac] EOS failed to initialize: " + r);
+                NotRunning = true;
+                return;
+            }
+
             Config c = JsonUtility.FromJson<Config>(File.ReadAllText(path));
             var options = new WindowsOptions
             {
@@ -87,7 +96,7 @@ namespace UberStrike.Realtime.NakamaAdapter
             _platform = PlatformInterface.Create(ref options);
             if (_platform == null)
             {
-                Debug.LogError("[eac] EOS did not start (" + r + "), check eos-config.json");
+                Debug.LogError("[eac] EOS platform could not be created, check eos-config.json");
                 NotRunning = true;
                 return;
             }
@@ -96,6 +105,7 @@ namespace UberStrike.Realtime.NakamaAdapter
             if (_antiCheat == null)
             {
                 Debug.LogWarning("[eac] not protected: start the game with start_protected_game.exe");
+                NakamaPeer.AntiCheat = OnServerData; // knows the room, so ReportCheat works too
                 NotRunning = !RestartProtected();
                 return;
             }
@@ -104,8 +114,9 @@ namespace UberStrike.Realtime.NakamaAdapter
             _antiCheat.AddNotifyMessageToServer(ref toServer, null, OnMessageToServer);
             var violated = new AddNotifyClientIntegrityViolatedOptions();
             _antiCheat.AddNotifyClientIntegrityViolated(ref violated, null, OnViolation);
+            NakamaPeer.AntiCheat = OnServerData;
             var expiring = new AddNotifyAuthExpirationOptions();
-            _platform.GetConnectInterface().AddNotifyAuthExpiration(ref expiring, null, (ref AuthExpirationCallbackInfo d) => _user = null);
+            _platform.GetConnectInterface().AddNotifyAuthExpiration(ref expiring, null, (ref AuthExpirationCallbackInfo d) => _loginExpiring = true);
             Protected = true;
             Debug.Log("[eac] client is protected");
             StartWatcher();
@@ -116,6 +127,8 @@ namespace UberStrike.Realtime.NakamaAdapter
         void StartWatcher()
         {
             string watcher = Path.Combine(Path.GetDirectoryName(Application.dataPath), "UberStrikeWatch.exe");
+            if (!File.Exists(watcher))
+                return;
             try
             {
                 string id = System.Diagnostics.Process.GetCurrentProcess().Id.ToString();
@@ -130,15 +143,17 @@ namespace UberStrike.Realtime.NakamaAdapter
 
         void Watch(string reportToken)
         {
-            if (_watcher == null || reportToken == null)
+            if (_watcher == null || reportToken == null || NakamaConfig.Current == null)
                 return;
             try
             {
                 _watcher.StandardInput.WriteLine(NakamaConfig.Current.Endpoint + "/uber/eac/report " + reportToken);
+                _watcher.StandardInput.Flush();
             }
             catch (Exception e)
             {
                 Debug.LogWarning("[eac] watcher is gone: " + e.Message);
+                _watcher = null;
             }
         }
 
@@ -146,7 +161,8 @@ namespace UberStrike.Realtime.NakamaAdapter
         public static void ReportCheat(string text)
         {
             Debug.LogError("[eac] cheat found by the game: " + text);
-            _instance.Found(text);
+            if (_instance != null)
+                _instance.Found(text);
         }
 
         // UberStrike.exe was started directly: start again through the EAC launcher, once. False = this game stays without EAC.
@@ -156,7 +172,7 @@ namespace UberStrike.Realtime.NakamaAdapter
             string folder = Path.GetDirectoryName(Application.dataPath);
             string launcher = Path.Combine(folder, "start_protected_game.exe");
             string[] args = Environment.GetCommandLineArgs();
-            if (Array.IndexOf(args, restarted) >= 0)
+            if (!File.Exists(launcher) || Array.IndexOf(args, restarted) >= 0)
                 return false;
             try
             {
@@ -165,6 +181,7 @@ namespace UberStrike.Realtime.NakamaAdapter
                 for (int i = 1; i < args.Length; i++)
                     line += " \"" + args[i].Replace("\"", "\\\"") + "\"";
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(launcher, line) { WorkingDirectory = folder, UseShellExecute = false });
+                Debug.Log("[eac] restarting through start_protected_game.exe");
                 Application.Quit();
                 return true;
             }
@@ -188,20 +205,24 @@ namespace UberStrike.Realtime.NakamaAdapter
 
             // from now on the watcher knows who plays, also in the menu
             NakamaLink link = NakamaSession.Instance;
-            if (link.IsReady && link.AuthenticatedCmid != _watchedCmid)
+            if (_watcher != null && link.IsReady && link.AuthenticatedCmid != _watchedCmid)
             {
                 _watchedCmid = link.AuthenticatedCmid;
-                link.Rpc(NakamaFraming.RpcAntiCheatToken, "{}", (reply, error) => Watch(NakamaFraming.ParseAntiCheatToken(reply, "report")));
+                link.Rpc(NakamaFraming.RpcAntiCheatToken, "{}", (reply, error) => Watch(reply == null ? null : NakamaFraming.ParseAntiCheatToken(reply, "report")));
             }
 
-            if (_match != null && _user == null && !_loggingIn && Time.realtimeSinceStartup > _nextLogin)
+            if (_match != null && (_user == null || _loginExpiring) && !_loggingIn && Time.realtimeSinceStartup > _nextLogin)
+            {
+                _loginExpiring = false;
                 Login();
-            if (_helloPending && _user != null)
+            }
+            if (_helloPending && _user != null && !_loggingIn)
                 AnswerHello();
         }
 
         void OnApplicationQuit()
         {
+            NakamaPeer.AntiCheat = null;
             if (_platform == null)
                 return;
             Leave();
@@ -217,10 +238,9 @@ namespace UberStrike.Realtime.NakamaAdapter
         {
             int login = ++_login;
             _loggingIn = true;
-            NakamaSession.Instance.Rpc(NakamaFraming.RpcAntiCheatToken, "{}", (reply, error) =>
+            _peer.RequestAntiCheatToken((token, report, error) =>
             {
-                string token = NakamaFraming.ParseAntiCheatToken(reply);
-                Watch(NakamaFraming.ParseAntiCheatToken(reply, "report"));
+                Watch(report);
                 if (token == null)
                 {
                     LoginDone(login, "no token: " + error, null);
@@ -278,7 +298,7 @@ namespace UberStrike.Realtime.NakamaAdapter
                 if (_antiCheat == null)
                     peer.TellServerNoAntiCheat(match, data, "windows");
             }
-            else if (data.Length > 1 && data[0] == KindData && _session)
+            else if (data.Length > 1 && data[0] == KindData && _session && match == _match)
             {
                 var o = new ReceiveMessageFromServerOptions { Data = new ArraySegment<byte>(data, 1, data.Length - 1) };
                 Result r = _antiCheat.ReceiveMessageFromServer(ref o);
@@ -318,8 +338,9 @@ namespace UberStrike.Realtime.NakamaAdapter
         {
             _helloPending = false;
             _match = null;
+            _peer = null;
             _login++;
-            _loggingIn = false;
+            _loggingIn = false; // the token for a login never arrives when the player has left
             if (!_session)
                 return;
             _session = false;
@@ -334,10 +355,15 @@ namespace UberStrike.Realtime.NakamaAdapter
 
         bool Send(byte kind, ArraySegment<byte> body)
         {
+            if (_peer == null)
+                return false;
             var data = new byte[body.Count + 1];
             data[0] = kind;
             Buffer.BlockCopy(body.Array, body.Offset, data, 1, body.Count);
-            return _peer.SendAntiCheat(_match, data);
+            bool sent = _peer.SendAntiCheat(_match, data);
+            if (!sent)
+                Debug.LogWarning("[eac] message to server not sent");
+            return sent;
         }
 
         // The server kicks and saves it, and bans for a cheat. Found in the menu: sent when the next room says hello.
@@ -386,6 +412,20 @@ namespace UberStrike.Realtime.NakamaAdapter
 {
     static class EasyAntiCheat
     {
+#if UNITY_EDITOR
+        const string Platform = "editor";
+#elif UNITY_WEBGL
+        const string Platform = "web";
+#elif UNITY_ANDROID
+        const string Platform = "android";
+#elif UNITY_IOS
+        const string Platform = "ios";
+#elif UNITY_STANDALONE_WIN
+        const string Platform = "windows";
+#else
+        const string Platform = "other";
+#endif
+
         public static bool Protected { get { return false; } }
 
         public static bool NotRunning { get { return false; } }
@@ -397,7 +437,7 @@ namespace UberStrike.Realtime.NakamaAdapter
             {
                 _peer = peer;
                 _match = match;
-                peer.TellServerNoAntiCheat(match, data, Application.platform == RuntimePlatform.WindowsPlayer ? "windows" : Application.platform.ToString());
+                peer.TellServerNoAntiCheat(match, data, Platform);
             };
         }
 

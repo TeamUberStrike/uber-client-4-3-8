@@ -162,6 +162,18 @@ namespace UberStrike.Realtime.NakamaAdapter
                 && _link.Send(matchId, NakamaFraming.MatchOpAntiCheat, data);
         }
 
+        // tokens of the current player: EOS login and cheat reports; done(token or null, report token or null, error) runs on the main thread
+        public void RequestAntiCheatToken(Action<string, string, string> done)
+        {
+            int gen = _gen;
+            _link.Rpc(NakamaFraming.RpcAntiCheatToken, "{}", (reply, err) => Post(gen, () =>
+            {
+                string token = reply == null ? null : NakamaFraming.ParseAntiCheatToken(reply);
+                done(token, reply == null ? null : NakamaFraming.ParseAntiCheatToken(reply, "report"), err ?? (token == null ? "bad uber_eac_token reply" : null));
+                return false;
+            }));
+        }
+
         // server hello [0] -> [2][platform]: this build runs without Easy Anti-Cheat
         public void TellServerNoAntiCheat(string matchId, byte[] hello, string platform)
         {

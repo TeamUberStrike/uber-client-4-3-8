@@ -25,13 +25,32 @@ public class GameLoader : Singleton<GameLoader>
 
     private GameLoader() { }
 
+    public static bool IsProtected(GameMetaData game)
+    {
+        return (game.GameModifierFlags & RoomProtected) != 0;
+    }
+
+    public static bool IsWithoutAntiCheat(GameMetaData game)
+    {
+        return (game.GameModifierFlags & RoomNoAntiCheat) != 0;
+    }
+
     /// <summary>
-    /// The server removes a player from a game of the other kind: do not offer it and do not join it. Admins may look at every game.
+    /// Admins may look at every game. Everybody else plays one kind of game.
+    /// </summary>
+    public static bool SeesAllGames
+    {
+        get { return PlayerDataManager.AccessLevel >= MemberAccessLevel.Admin; }
+    }
+
+    /// <summary>
+    /// The server removes a player from a game of the other kind: do not offer it and do not join it.
     /// </summary>
     public static bool CanJoin(GameMetaData game)
     {
-        int otherKind = EasyAntiCheat.Protected ? RoomNoAntiCheat : RoomProtected;
-        return (game.GameModifierFlags & otherKind) == 0 || PlayerDataManager.AccessLevel >= MemberAccessLevel.Admin;
+        if (SeesAllGames)
+            return true;
+        return EasyAntiCheat.Protected ? !IsWithoutAntiCheat(game) : !IsProtected(game);
     }
 
     public void CreateGame(UberstrikeMap map, string name = " ", string password = "", int timeLimit = 0, int killLimit = 1, int playerLimit = 1, GameModeType mode = GameModeType.None, GameFlags.GAME_FLAGS flags = 0)
@@ -56,7 +75,7 @@ public class GameLoader : Singleton<GameLoader>
     {
         if (data != null && !CanJoin(data))
         {
-            PopupSystem.ShowMessage(LocalizedStrings.Error, EasyAntiCheat.Protected ? LocalizedStrings.ThisGameIsForWebAndMobile : LocalizedStrings.ThisGameNeedsAntiCheat, PopupSystem.AlertType.OK, null);
+            PopupSystem.ShowMessage(LocalizedStrings.Error, IsProtected(data) ? LocalizedStrings.ThisGameNeedsAntiCheat : LocalizedStrings.ThisGameIsForWebAndMobile, PopupSystem.AlertType.OK, null);
         }
         else if (data != null)
         {
