@@ -66,7 +66,7 @@ GitVersion is required for local builds:
 
 `GitVersion.yml` is in the v7 format — GitVersion 7.x (or later) is required; older 5.x/6.x releases will reject it.
 
-**Release:** raise `next-version` in `GitVersion.yml`. When that is merged to `main`, GitHub finds a version without a git tag, creates the tag `v<version>` and builds it for production on all platforms (`.github/workflows/unity-builds.yml`). A tag that you push yourself is built the same way. All other builds use the dev servers. The web service only lets versions in that are in its database, so add the new one there first.
+**Release:** raise `next-version` in `GitVersion.yml`. When that is merged to `main`, GitHub finds a version without a git tag, creates the tag `v<version>` and builds the Easy Anti-Cheat package for production (`.github/workflows/unity-builds.yml`), for now no other platform. A tag that you push yourself is built the same way. All other builds use the dev servers. The web service only lets versions in that are in its database, so add the new one there first.
 
 `UberStrike-Windows-EAC-<version>` of a tag is the finished Easy Anti-Cheat package. To sign it, GitHub needs our key as two secrets in the environment `Unity`:
 
@@ -150,7 +150,7 @@ Build and package:
 
    This adds the launcher, signs, verifies and makes `~/UberStrike-EAC.zip`. Any file changed after signing breaks the package. `--realtime` and `--webservice` set tunnel addresses for a dev package, `--login-token` (with `--realtime`) the signed login.
 
-GitHub makes both Windows builds, `Windows` and `Windows-EAC`. For a git tag `Windows-EAC` is already signed (see "Build Versioning"), for `main` and pull requests it is not.
+For `main` and pull requests GitHub makes both Windows builds, `Windows` and `Windows-EAC`, the second one not signed. For a git tag it only makes `Windows-EAC`, signed (see "Build Versioning").
 
 On the player's PC: run `EasyAntiCheat\EasyAntiCheat_EOS_Setup.exe install <productId>` once as administrator, then start `start_protected_game.exe`. The log (`Player.log`) shows `[eac] client is protected` and, in a game room, `[eac] signed in to EOS` and `[eac] session started`. Starting `UberStrike.exe` directly gives `[eac] not protected` and restarts the game once through the launcher.
 The 64-bit Windows build only runs with EAC. Started directly, `UberStrike.exe` starts itself again through the launcher. If it still runs without EAC (the launcher is missing or did not start, EOS did not start, or it was started with `-eacrestarted`), it shows "Easy Anti-Cheat is not running" before the login and closes: the server would let it into no game. To try a build without the signing key, delete `eos-config.json` from its `StreamingAssets`: it then runs without EAC, and a server that requires EAC removes it from every game.
