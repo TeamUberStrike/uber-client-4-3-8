@@ -123,7 +123,7 @@ builds (32-bit Windows, WebGL, Android, iOS, editor) compile without it and keep
   - `EpicOnlineServices.asmdef` with `"includePlatforms": ["WindowsStandalone64"]` and `"autoReferenced": true`.
   - `x86_64/EOSSDK-Win64-Shipping.dll`, in the import settings enabled for 64-bit Windows only. The SDK has no 32-bit DLL.
 - `Assets/Scripts/Network/Nakama/EasyAntiCheat.cs`: starts EOS, signs in to EOS with the UberStrike account (server RPC `uber_eac_token`, no Epic account needed) and runs the EAC session of the current game room.
-- `tools/UberStrikeWatch`: small program that starts with the protected game. EAC closes the game with exit code `0xEEACxxxx` when it finds a cheat tool like Cheat Engine, without telling the game. The program sees the code and reports it to the server, or after the next login. A player can delete it, so it helps to find cheaters but proves nothing if it is silent.
+- `tools/UberStrikeWatch`: small program that starts with the protected game. EAC closes the game with exit code `0xEEACxxxx` when it finds a cheat tool like Cheat Engine, without telling the game. The program sees the code and reports it to the server, now or at the next start, always for the player who was logged in. A player can delete it, so it helps to find cheaters but proves nothing if it is silent.
 - Match op 90 carries the data: the server says hello `[0]`, the client answers `[0][id token]`, then both send `[1][EAC data]`; `[3][text]` from the client = cheat found, the server kicks and saves it. Builds without EAC answer `[2][platform]`. The server part is `nakama/server/go/internal/anticheat` in photon-migration.
 - Two kinds of games when the server runs with `UBER_EAC_MODE=kick`:
   - **Protected** (bit `GameLoader.ProtectedGame`): only players that EAC has confirmed. A game created by a protected Windows client is protected. Builds without EAC do not show these games, and the server removes them there whatever platform they claim.
@@ -132,7 +132,7 @@ builds (32-bit Windows, WebGL, Android, iOS, editor) compile without it and keep
 Build and package:
 
 1. Put `eos-config.json` into `UberStrike.Unity/Assets/StreamingAssets/` (git-ignored) with `productId`, `sandboxId`, `deploymentId`, `clientId`, `clientSecret`. Use a client with the GameClient policy: players can read this file. Never use a server client here.
-2. Unity: **File → Build UberStrike → Internal Dev / Production → Windows Standalone 64bit (EAC)**. Output: `UberStrike.Unity/Latest/Windows64Standalone`.
+2. Unity: **File → Build UberStrike → Internal Dev / Production → Windows Standalone 64bit (EAC)**. Output: `UberStrike.Unity/Latest/Windows64Standalone`. The production build stops while `StreamingAssets/nakama.json` has `devAuth: true`: set the values of the production server there (`{"tlsHost":"<name of the realtime server>"}`), the players then log in with the signed token of the web service.
 3. `./package-eac.py --tools <EAC tools> --keys <key folder> --out <new folder>` adds the launcher, signs, verifies and zips. `--realtime` and `--webservice` set tunnel addresses for a dev package. Any file changed after signing breaks the package.
 
 On the player's PC: run `EasyAntiCheat\EasyAntiCheat_EOS_Setup.exe install <productId>` once as administrator, then start `start_protected_game.exe`. The log (`Player.log`) shows `[eac] client is protected` and, in a game room, `[eac] signed in to EOS` and `[eac] session started`. Starting `UberStrike.exe` directly gives `[eac] not protected` and restarts the game once through the launcher.

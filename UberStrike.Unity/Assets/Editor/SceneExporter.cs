@@ -427,6 +427,10 @@ public class SceneExporter
     {
         if (!Directory.Exists(Application.dataPath + "/Plugins/EOS"))
             throw new UnityEditor.Build.BuildFailedException("Epic's SDK is missing in Assets/Plugins/EOS, see Easy Anti-Cheat in README.md");
+        // with the dev login everybody can play as anybody
+        string nakama = Application.streamingAssetsPath + "/nakama.json";
+        if (buildType == BuildType.Prod && UberStrike.Realtime.NakamaAdapter.NakamaConfig.Load(File.ReadAllText(nakama), null).DevAuth)
+            throw new UnityEditor.Build.BuildFailedException(nakama + ": devAuth is true. Set the values of the production server, see Easy Anti-Cheat in README.md");
 
         BuildWindowsStandalone(true, Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
         BuildWatcher(Windows64StandaloneFolder + "/UberStrikeWatch.exe");

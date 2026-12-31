@@ -33,9 +33,13 @@ namespace UberStrike.Realtime.NakamaAdapter
         AntiCheatClientInterface _antiCheat;
         ProductUserId _user;
         bool _loggingIn;
+        int _login; // changes with every login and room: an answer to an older login is ignored
         bool _loginExpiring;
-        string _violation;
+        string _cheat; // not reported yet
+        int _cheatCmid; // who played when it was found, 0 = nobody was logged in
+        string _damage; // EAC reports a damaged game file only once, so every room gets it until the game starts again
         System.Diagnostics.Process _watcher;
+        int _watchedCmid;
         static EasyAntiCheat _instance;
 
         // EAC watches this game: it may play in games that are only for players with EAC
@@ -113,7 +117,7 @@ namespace UberStrike.Realtime.NakamaAdapter
         }
 
         // EAC closes the game without a word when it finds a cheat tool. UberStrikeWatch.exe sees the exit code and
-        // reports it to the server, or keeps it until the next login. It gets "<report url> <token>" lines on stdin.
+        // reports it to the server, now or at the next start. It gets "<report url> <token>" lines on stdin.
         void StartWatcher()
         {
             string watcher = Path.Combine(Path.GetDirectoryName(Application.dataPath), "UberStrikeWatch.exe");
@@ -151,11 +155,8 @@ namespace UberStrike.Realtime.NakamaAdapter
         public static void ReportCheat(string text)
         {
             Debug.LogError("[eac] cheat found by the game: " + text);
-            if (_instance == null)
-                return;
-            _instance._violation = text; // found in the menu: sent when the next room says hello
-            if (_instance._match != null)
-                _instance.ReportViolation();
+            if (_instance != null)
+                _instance.Found(text);
         }
 
         // UberStrike.exe was started directly: start again through the EAC launcher, once
@@ -189,6 +190,14 @@ namespace UberStrike.Realtime.NakamaAdapter
             if (_antiCheat == null)
                 return;
 
+            // from now on the watcher knows who plays, also in the menu
+            NakamaLink link = NakamaSession.Instance;
+            if (_watcher != null && link.IsReady && link.AuthenticatedCmid != _watchedCmid)
+            {
+                _watchedCmid = link.AuthenticatedCmid;
+                link.Rpc(NakamaFraming.RpcAntiCheatToken, "{}", (reply, error) => Watch(reply == null ? null : NakamaFraming.ParseAntiCheatToken(reply, "report")));
+            }
+
             if (_match != null && (_user == null || _loginExpiring) && !_loggingIn && Time.realtimeSinceStartup > _nextLogin)
             {
                 _loginExpiring = false;
@@ -214,15 +223,18 @@ namespace UberStrike.Realtime.NakamaAdapter
 
         void Login()
         {
+            int login = ++_login;
             _loggingIn = true;
             _peer.RequestAntiCheatToken((token, report, error) =>
             {
                 Watch(report);
                 if (token == null)
                 {
-                    LoginDone("no token: " + error, null);
+                    LoginDone(login, "no token: " + error, null);
                     return;
                 }
+                if (login != _login)
+                    return;
                 var o = new LoginOptions { Credentials = new Credentials { Type = ExternalCredentialType.OpenidAccessToken, Token = token } };
                 _platform.GetConnectInterface().Login(ref o, null, (ref LoginCallbackInfo d) =>
                 {
@@ -230,21 +242,23 @@ namespace UberStrike.Realtime.NakamaAdapter
                         return;
                     if (d.ResultCode != Result.InvalidUser || d.ContinuanceToken == null)
                     {
-                        LoginDone(d.ResultCode.ToString(), d.ResultCode == Result.Success ? d.LocalUserId : null);
+                        LoginDone(login, d.ResultCode.ToString(), d.ResultCode == Result.Success ? d.LocalUserId : null);
                         return;
                     }
                     var create = new CreateUserOptions { ContinuanceToken = d.ContinuanceToken };
                     _platform.GetConnectInterface().CreateUser(ref create, null, (ref CreateUserCallbackInfo u) =>
                     {
                         if (u.ResultCode != Result.OperationWillRetry)
-                            LoginDone(u.ResultCode.ToString(), u.ResultCode == Result.Success ? u.LocalUserId : null);
+                            LoginDone(login, u.ResultCode.ToString(), u.ResultCode == Result.Success ? u.LocalUserId : null);
                     });
                 });
             });
         }
 
-        void LoginDone(string result, ProductUserId user)
+        void LoginDone(int login, string result, ProductUserId user)
         {
+            if (login != _login)
+                return;
             _loggingIn = false;
             _nextLogin = Time.realtimeSinceStartup + LoginRetrySeconds;
             _user = user;
@@ -267,8 +281,7 @@ namespace UberStrike.Realtime.NakamaAdapter
                 // sign in for every room: the player can change the account in between
                 _user = null;
                 _nextLogin = 0f;
-                if (_violation != null)
-                    ReportViolation();
+                Report();
                 if (_antiCheat == null)
                     peer.AnswerNoAntiCheat(match, data, "windows");
             }
@@ -313,6 +326,8 @@ namespace UberStrike.Realtime.NakamaAdapter
             _helloPending = false;
             _match = null;
             _peer = null;
+            _login++;
+            _loggingIn = false; // the token for a login never arrives when the player has left
             if (!_session)
                 return;
             _session = false;
@@ -325,29 +340,55 @@ namespace UberStrike.Realtime.NakamaAdapter
             Send(KindData, d.MessageData);
         }
 
-        void Send(byte kind, ArraySegment<byte> body)
+        bool Send(byte kind, ArraySegment<byte> body)
         {
             if (_peer == null)
-                return;
+                return false;
             var data = new byte[body.Count + 1];
             data[0] = kind;
             Buffer.BlockCopy(body.Array, body.Offset, data, 1, body.Count);
-            if (!_peer.SendAntiCheat(_match, data))
+            bool sent = _peer.SendAntiCheat(_match, data);
+            if (!sent)
                 Debug.LogWarning("[eac] message to server not sent");
+            return sent;
         }
 
-        // the server kicks and saves it; the text names the cheat
-        void ReportViolation()
+        // The server kicks and saves it, and bans for a cheat. Found in the menu: sent when the next room says hello.
+        // A cheat is reported once and only for the player who had it, or a second player of this PC would be banned too.
+        void Report()
         {
-            Send(KindReport, new ArraySegment<byte>(System.Text.Encoding.UTF8.GetBytes(_violation)));
+            if (_match == null)
+                return;
+            if (_cheatCmid != 0 && _cheatCmid != NakamaSession.Instance.AuthenticatedCmid)
+                _cheat = null;
+            string text = _cheat ?? _damage;
+            if (text != null && Send(KindReport, new ArraySegment<byte>(System.Text.Encoding.UTF8.GetBytes(text))))
+                _cheat = null;
+        }
+
+        void Found(string cheat)
+        {
+            _cheat = cheat;
+            _cheatCmid = NakamaSession.Instance.AuthenticatedCmid;
+            Report();
         }
 
         void OnViolation(ref OnClientIntegrityViolatedCallbackInfo d)
         {
-            Debug.LogError("[eac] integrity violation " + d.ViolationType + ": " + d.ViolationMessage);
-            _violation = d.ViolationType + ": " + d.ViolationMessage;
-            if (_match != null)
-                ReportViolation();
+            string text = d.ViolationType + ": " + d.ViolationMessage;
+            Debug.LogError("[eac] integrity violation " + text);
+            switch (d.ViolationType)
+            {
+                case AntiCheatClientViolationType.ForbiddenToolDetected:
+                case AntiCheatClientViolationType.ForbiddenModuleLoaded:
+                case AntiCheatClientViolationType.CorruptedMemory:
+                    Found(text);
+                    break;
+                default:
+                    _damage = text;
+                    Report();
+                    break;
+            }
         }
     }
 }

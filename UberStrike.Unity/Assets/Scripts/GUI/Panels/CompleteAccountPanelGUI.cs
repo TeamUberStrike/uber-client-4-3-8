@@ -267,6 +267,7 @@ public class CompleteAccountPanelGUI : PanelGuiBase
                     PlayerDataManager.NameSecure = name;
                     StartCoroutine(ItemManager.Instance.StartGetInventory(false));
                     CommConnectionManager.CommCenter.SendUpdatedActorInfo();
+                    MonoRoutine.Start(AuthenticationManager.OnNameChanged());
 
                     //start home screen
                     MenuPageManager.Instance.LoadPage(PageType.Home);

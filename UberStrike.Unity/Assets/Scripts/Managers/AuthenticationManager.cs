@@ -387,7 +387,6 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
     {
         NakamaSession.WebToken = null;
         bool cookie = web != null && web.IsValid;
-        byte[] body;
         using (var s = new MemoryStream())
         {
             Int32Proxy.Serialize(s, cookie ? web.Cmid : 0);
@@ -396,27 +395,43 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
             StringProxy.Serialize(s, cookie ? web.Hash : string.Empty);
             StringProxy.Serialize(s, cookie ? string.Empty : email);
             StringProxy.Serialize(s, cookie ? string.Empty : password);
-            body = Encoding.ASCII.GetBytes(Convert.ToBase64String(Cryptography.RijndaelEncrypt(s.ToArray(), Configuration.EncryptionPassPhrase, Configuration.EncryptionInitVector)));
+            _realtimeTokenRequest = Encoding.ASCII.GetBytes(Convert.ToBase64String(Cryptography.RijndaelEncrypt(s.ToArray(), Configuration.EncryptionPassPhrase, Configuration.EncryptionInitVector)));
         }
+        yield return RequestRealtimeToken();
+    }
+
+    // The token also holds the name: the other players see a new one after a new login on the realtime server.
+    public static IEnumerator OnNameChanged()
+    {
+        if (!NakamaConfig.Current.DevAuth)
+            yield return RequestRealtimeToken();
+        if (!GameState.HasCurrentGame)
+            NakamaSession.Instance.LoginAgain();
+    }
+
+    private static byte[] _realtimeTokenRequest;
+
+    private static IEnumerator RequestRealtimeToken()
+    {
         using (var request = new UnityWebRequest(Configuration.WebserviceBaseUrl + "RealtimeToken.ashx", "POST"))
         {
-            request.uploadHandler = new UploadHandlerRaw(body);
+            request.uploadHandler = new UploadHandlerRaw(_realtimeTokenRequest);
             request.downloadHandler = new DownloadHandlerBuffer();
             request.SetRequestHeader("Content-Type", "text/plain");
             request.timeout = 10;
             yield return request.SendWebRequest();
+            RealtimeTokenReply reply = null;
             try
             {
                 if (request.result == UnityWebRequest.Result.Success)
-                {
-                    var reply = JsonUtility.FromJson<RealtimeTokenReply>(request.downloadHandler.text);
-                    NakamaSession.WebToken = reply != null ? reply.token : null;
-                }
+                    reply = JsonUtility.FromJson<RealtimeTokenReply>(request.downloadHandler.text);
             }
             catch (ArgumentException)
             {
             }
-            if (string.IsNullOrEmpty(NakamaSession.WebToken))
+            if (reply != null && !string.IsNullOrEmpty(reply.token))
+                NakamaSession.WebToken = reply.token;
+            else
                 Debug.LogWarning("[nakama] no login token from the web service: " + request.responseCode + " " + request.error);
         }
     }

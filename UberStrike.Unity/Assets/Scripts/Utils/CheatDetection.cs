@@ -132,7 +132,6 @@ public class CheatDetection : MonoBehaviour
         SyncSystemTime();
 
         LimitedQueue<float> timeDifference = new LimitedQueue<float>(5);
-        int fast = 0;
 
         while (true)
         {
@@ -150,14 +149,17 @@ public class CheatDetection : MonoBehaviour
                 timeDifference.Enqueue(speed);
                 SyncSystemTime();
 
-                // a clock that is set back gives one fast value, only a cheat gives three in a row
-                fast = speed > 1.3f ? fast + 1 : 0;
-                if (fast == 3 || (timeDifference.Count == 5 && IsSpeedHacking(timeDifference)))
+                // a clock that is set back gives one fast value, only a cheat gives three out of five (also when it is switched on and off)
+                int fast = 0;
+                foreach (float f in timeDifference)
+                    if (f > 1.3f)
+                        fast++;
+                if (fast >= 3 || (timeDifference.Count == 5 && IsSpeedHacking(timeDifference)))
                 {
                     UberStrike.Realtime.NakamaAdapter.EasyAntiCheat.ReportCheat("speedhack (game runs " + speed.ToString("0.0") + " times as fast)");
                     CommConnectionManager.CommCenter.SendSpeedhackDetection(timeDifference);
                     //CommConnectionManager.CommCenter.OnDisconnectAndDisablePhoton("You were temporarily banned for Speedhacking");
-                    break;
+                    timeDifference.Clear(); // measure again: the player can come back without restarting the game
                 }
             }
         }

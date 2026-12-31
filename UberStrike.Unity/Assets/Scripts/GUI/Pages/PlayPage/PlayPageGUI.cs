@@ -1373,8 +1373,8 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
     /// </summary>
     public void Show()
     {
-        //update game list of currently selected server
-        if (_isConnectedToGameServer)
+        //update game list of currently selected server (none is selected when the player was removed from a game)
+        if (_isConnectedToGameServer && GameServerController.Instance.SelectedServer != null)
         {
             ShowGameSelection();
         }

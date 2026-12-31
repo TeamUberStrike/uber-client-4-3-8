@@ -1,7 +1,7 @@
 // Started by the protected game (EasyAntiCheat.cs): UberStrikeWatch.exe <process id of the game>
 // EAC closes the game with exit code 0xEEACxxxx when it finds a cheat tool, and nobody else gets to know.
-// This program waits for that code and reports it to the server. Without a login it keeps the report for the next one.
-// stdin: "<report url> <token>" lines from the game. Built by SceneExporter.BuildWindows64Standalone.
+// This program waits for that code and reports it to the server, or keeps the report for the next start.
+// stdin: "<report url> <token>" lines from the game, the token says who is logged in. Built by SceneExporter.BuildWindows64Standalone.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -39,10 +39,19 @@ static class UberStrikeWatch
             return 0;
         lock (Lock)
         {
-            List<string> pending = Load();
-            pending.Add(code + " " + (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds);
-            Save(pending);
-            SendPending();
+            if (_token == null)
+                return 0; // nobody was logged in
+            try
+            {
+                List<string> pending = Load();
+                pending.Add(code + " " + (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds + " " + _token);
+                Save(pending);
+                SendPending();
+            }
+            catch (Exception)
+            {
+                return 1; // Windows would show an error window
+            }
         }
         return 0;
     }
@@ -75,8 +84,6 @@ static class UberStrikeWatch
 
     static void SendPending()
     {
-        if (_token == null)
-            return;
         List<string> pending = Load();
         if (pending.Count == 0)
             return;
@@ -84,13 +91,14 @@ static class UberStrikeWatch
         Save(pending);
     }
 
+    // report = "<code> <unix time> <token>", the token of the player it is about: the next player can be another one.
     // true = the server has it or never wants it
     static bool Send(string report)
     {
         string[] p = report.Split(Space);
         uint code;
         long at;
-        if (p.Length != 2 || !uint.TryParse(p[0], out code) || !long.TryParse(p[1], out at))
+        if (p.Length != 3 || !uint.TryParse(p[0], out code) || !long.TryParse(p[1], out at))
             return true;
         try
         {
@@ -98,7 +106,7 @@ static class UberStrikeWatch
             r.Method = "POST";
             r.ContentType = "application/json";
             r.Timeout = 10000;
-            r.Headers["Authorization"] = "Bearer " + _token;
+            r.Headers["Authorization"] = "Bearer " + p[2];
             byte[] body = Encoding.ASCII.GetBytes("{\"code\":" + code + ",\"at\":" + at + "}");
             using (Stream s = r.GetRequestStream())
                 s.Write(body, 0, body.Length);
@@ -108,7 +116,7 @@ static class UberStrikeWatch
         catch (WebException e)
         {
             var response = e.Response as HttpWebResponse;
-            return response != null && response.StatusCode == HttpStatusCode.BadRequest;
+            return response != null && (response.StatusCode == HttpStatusCode.BadRequest || response.StatusCode == HttpStatusCode.Unauthorized);
         }
         catch (IOException)
         {

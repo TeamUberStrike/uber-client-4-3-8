@@ -91,6 +91,7 @@ public class NameChangePanelGUI : PanelGuiBase
                                     PlayerDataManager.NameSecure = newName;
                                     StartCoroutine(ItemManager.Instance.StartGetInventory(false));
                                     CommConnectionManager.CommCenter.SendUpdatedActorInfo();
+                                    MonoRoutine.Start(AuthenticationManager.OnNameChanged());
                                     Hide();
                                     break;
 
