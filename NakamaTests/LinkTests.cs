@@ -108,6 +108,7 @@ namespace NakamaTests
             link.Attach(b, "1234", b.OnReady);
             A.Eq(LinkFailure.AuthRejected, b.Ready.Single().Failure, "backoff");
             A.Eq(1, p.Client.Auths.Count, "no hammering during backoff");
+            A.Eq(1, p.Replaced.Count, "the player is told once");
 
             p.Now += 3000;
             p.Client.Next = () => Task.FromResult(N.Session());
@@ -115,6 +116,17 @@ namespace NakamaTests
             link.Attach(c, "1234", c.OnReady);
             p.Socket.Open();
             A.True(c.Ready.Single().Ok, "retry after backoff");
+        }
+
+        [Test]
+        static void BannedPlayerReadsWhy()
+        {
+            var p = new FakePlatform();
+            p.Client.Next = () => Task.FromException<ISession>(new ApiResponseException(403, "You are banned!", 7));
+            var a = new LinkPeer();
+            new NakamaLink(Cfg(), p).Attach(a, "1234", a.OnReady);
+            A.Eq(LinkFailure.AuthRejected, a.Ready.Single().Failure, "403 -> AuthRejected");
+            A.Eq("You are banned!", p.Replaced.Single(), "text of the server");
         }
 
         [Test]

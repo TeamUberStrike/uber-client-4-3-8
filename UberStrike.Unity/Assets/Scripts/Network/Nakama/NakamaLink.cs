@@ -326,6 +326,10 @@ namespace UberStrike.Realtime.NakamaAdapter
                     _session = null;
                     _authFailures++;
                     _authRetryAt = Now + Math.Min(30000, 1000L << Math.Min(_authFailures, 5));
+                    // 403: the server says why, e.g. a ban
+                    var api = e as ApiResponseException;
+                    if (_authFailures == 1)
+                        _platform.SessionReplaced(api != null && api.StatusCode == 403 ? api.Message : "The game server refused your login.\nPlease restart the game and log in again.");
                 }
                 if (socket != null && _socket == socket)
                     _socket = null;
