@@ -33,7 +33,9 @@ namespace UberStrike.Realtime.NakamaAdapter
         AntiCheatClientInterface _antiCheat;
         ProductUserId _user;
         bool _loggingIn;
-        string _violation; // EAC reports it only once, so every room gets it until the game starts again
+        string _cheat; // not reported yet
+        int _cheatCmid; // who played when it was found, 0 = nobody was logged in
+        string _damage; // EAC reports a damaged game file only once, so every room gets it until the game starts again
         System.Diagnostics.Process _watcher;
         int _watchedCmid;
         static EasyAntiCheat _instance;
@@ -143,7 +145,7 @@ namespace UberStrike.Realtime.NakamaAdapter
         public static void ReportCheat(string text)
         {
             Debug.LogError("[eac] cheat found by the game: " + text);
-            _instance.Report(text);
+            _instance.Found(text);
         }
 
         // UberStrike.exe was started directly: start again through the EAC launcher, once. False = this game stays without EAC.
@@ -266,8 +268,7 @@ namespace UberStrike.Realtime.NakamaAdapter
                 // sign in for every room: the player can change the account in between
                 _user = null;
                 _nextLogin = 0f;
-                if (_violation != null)
-                    Report(_violation);
+                Report();
                 if (_antiCheat == null)
                     peer.TellServerNoAntiCheat(match, data, "windows");
             }
@@ -315,27 +316,50 @@ namespace UberStrike.Realtime.NakamaAdapter
             Send(KindData, d.MessageData);
         }
 
-        void Send(byte kind, ArraySegment<byte> body)
+        bool Send(byte kind, ArraySegment<byte> body)
         {
             var data = new byte[body.Count + 1];
             data[0] = kind;
             Buffer.BlockCopy(body.Array, body.Offset, data, 1, body.Count);
-            _peer.SendAntiCheat(_match, data);
+            return _peer.SendAntiCheat(_match, data);
         }
 
         // The server kicks and saves it, and bans for a cheat. Found in the menu: sent when the next room says hello.
-        void Report(string text)
+        // A cheat is reported once and only for the player who had it, or a second player of this PC would be banned too.
+        void Report()
         {
-            _violation = text;
-            if (_match != null)
-                Send(KindReport, new ArraySegment<byte>(System.Text.Encoding.UTF8.GetBytes(text)));
+            if (_match == null)
+                return;
+            if (_cheatCmid != 0 && _cheatCmid != NakamaSession.Instance.AuthenticatedCmid)
+                _cheat = null;
+            string text = _cheat ?? _damage;
+            if (text != null && Send(KindReport, new ArraySegment<byte>(System.Text.Encoding.UTF8.GetBytes(text))))
+                _cheat = null;
+        }
+
+        void Found(string cheat)
+        {
+            _cheat = cheat;
+            _cheatCmid = NakamaSession.Instance.AuthenticatedCmid;
+            Report();
         }
 
         void OnViolation(ref OnClientIntegrityViolatedCallbackInfo d)
         {
             string text = d.ViolationType + ": " + d.ViolationMessage;
             Debug.LogError("[eac] integrity violation " + text);
-            Report(text);
+            switch (d.ViolationType)
+            {
+                case AntiCheatClientViolationType.ForbiddenToolDetected:
+                case AntiCheatClientViolationType.ForbiddenModuleLoaded:
+                case AntiCheatClientViolationType.CorruptedMemory:
+                    Found(text);
+                    break;
+                default:
+                    _damage = text;
+                    Report();
+                    break;
+            }
         }
     }
 }
