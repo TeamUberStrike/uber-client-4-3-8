@@ -48,7 +48,7 @@ Defaults: `http://127.0.0.1:7350`, key `defaultkey`, no dev auth.
 
 Login (Q2): custom id = token, `vars.token` = token. Token source order: `NakamaSession.TokenProvider`,
 dev token `dev:<cmid>:<access>:<name>` (`-nakamadev`, node `UBER_DEV_AUTH=true`), `NakamaSession.WebToken`, `-nakamatoken`.
-4.3.8 web login has no token yet: the login flow must set `NakamaSession.WebToken` once the web mints one.
+With `devAuth` false the login flow gets the token from the web service (`RealtimeToken.ashx`, `AuthenticationManager.LoadRealtimeToken`).
 
 ## Wire
 

@@ -27,6 +27,7 @@ def main():
     p.add_argument("--keys", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--realtime", help="dev only: pin the realtime server (Cloudflare tunnel URL)")
+    p.add_argument("--login-token", action="store_true", help="with --realtime: log in with the signed token of the web service (server with UBER_DEV_AUTH=false)")
     p.add_argument("--webservice", help="dev only: web service base URL (Cloudflare tunnel URL)")
     a = p.parse_args()
 
@@ -51,7 +52,7 @@ def main():
 
     if a.realtime:
         (a.out / "UberStrike_Data/StreamingAssets/nakama.json").write_text(
-            json.dumps({"devAuth": True, "endpoint": a.realtime.rstrip("/")}))
+            json.dumps({"devAuth": not a.login_token, "endpoint": a.realtime.rstrip("/")}))
     if a.webservice:
         xml = a.out / "UberStrike_Data/UberStrike.xml"
         text, n = re.subn(r'WebServiceBaseUrl="[^"]*"', f'WebServiceBaseUrl="{a.webservice.rstrip("/")}/"', xml.read_text())

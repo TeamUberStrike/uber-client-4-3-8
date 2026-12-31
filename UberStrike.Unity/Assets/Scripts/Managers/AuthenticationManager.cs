@@ -1,11 +1,16 @@
 using System;
 using System.Collections;
+using System.IO;
+using System.Text;
 using Cmune.DataCenter.Common.Entities;
 using Cmune.Util;
+using UberStrike.Core.Serialization;
 using UberStrike.Core.Types;
 using UberStrike.Core.ViewModel;
+using UberStrike.Realtime.NakamaAdapter;
 using UberStrike.WebService.Unity;
 using UnityEngine;
+using UnityEngine.Networking;
 
 public class AuthenticationManager : Singleton<AuthenticationManager>
 {
@@ -156,6 +161,16 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
                 PanelManager.Instance.OpenPanel(PanelType.Login);
             }
             yield break;
+        }
+
+        if (!NakamaConfig.Current.DevAuth)
+        {
+            yield return LoadRealtimeToken(emailAddress, password, webArguments);
+            if (string.IsNullOrEmpty(NakamaSession.WebToken))
+            {
+                ShowLoginErrorPopup(LocalizedStrings.Error, "There was a problem loading UberStrike. Please check your internet connection and try again.");
+                yield break;
+            }
         }
 
         PlayerDataManager.Instance.ServerLocalPlayerMemberView = loginResult.MemberView;
@@ -358,6 +373,48 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
                     EventPopupManager.Instance.AddEventPopup(new FacebookInvitePopupDialog());
                 }
             }
+        }
+    }
+
+    [Serializable]
+    private class RealtimeTokenReply
+    {
+        public string token;
+    }
+
+    // The realtime server does not believe the client who it is: the web service checks the login again and signs a token.
+    private static IEnumerator LoadRealtimeToken(string email, string password, WebPlayerSrcValues web)
+    {
+        NakamaSession.WebToken = null;
+        bool cookie = web != null && web.IsValid;
+        byte[] body;
+        using (var s = new MemoryStream())
+        {
+            Int32Proxy.Serialize(s, cookie ? web.Cmid : 0);
+            DateTimeProxy.Serialize(s, cookie ? web.Expiration : DateTime.MinValue);
+            StringProxy.Serialize(s, cookie ? web.Content : string.Empty);
+            StringProxy.Serialize(s, cookie ? web.Hash : string.Empty);
+            StringProxy.Serialize(s, cookie ? string.Empty : email);
+            StringProxy.Serialize(s, cookie ? string.Empty : password);
+            body = Encoding.ASCII.GetBytes(Convert.ToBase64String(Cryptography.RijndaelEncrypt(s.ToArray(), Configuration.EncryptionPassPhrase, Configuration.EncryptionInitVector)));
+        }
+        using (var request = new UnityWebRequest(Configuration.WebserviceBaseUrl + "RealtimeToken.ashx", "POST"))
+        {
+            request.uploadHandler = new UploadHandlerRaw(body);
+            request.downloadHandler = new DownloadHandlerBuffer();
+            request.SetRequestHeader("Content-Type", "text/plain");
+            request.timeout = 10;
+            yield return request.SendWebRequest();
+            try
+            {
+                if (request.result == UnityWebRequest.Result.Success)
+                    NakamaSession.WebToken = JsonUtility.FromJson<RealtimeTokenReply>(request.downloadHandler.text).token;
+            }
+            catch (ArgumentException)
+            {
+            }
+            if (string.IsNullOrEmpty(NakamaSession.WebToken))
+                Debug.LogWarning("[nakama] no login token from the web service: " + request.responseCode + " " + request.error);
         }
     }
 
