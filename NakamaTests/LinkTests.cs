@@ -108,6 +108,7 @@ namespace NakamaTests
             link.Attach(b, "1234", b.OnReady);
             A.Eq(LinkFailure.AuthRejected, b.Ready.Single().Failure, "backoff");
             A.Eq(1, p.Client.Auths.Count, "no hammering during backoff");
+            A.Eq(1, p.Replaced.Count, "the player is told once");
 
             p.Now += 3000;
             p.Client.Next = () => Task.FromResult(N.Session());

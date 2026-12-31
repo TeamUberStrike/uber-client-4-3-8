@@ -497,11 +497,12 @@ namespace NakamaTests
             a.Joined("m1");
             b.Joined("m2");
 
+            NakamaPeer.KickReason = null;
             a.Link.Deliver("m1", 89, System.Text.Encoding.UTF8.GetBytes("no data for 10 s"));
             a.Pump();
             b.Pump();
             A.Eq(StatusCode.DisconnectByServerLogic, a.L.Statuses[a.L.Statuses.Count - 1], "op 89 -> DisconnectByServerLogic");
-            A.Eq("no data for 10 s", NakamaPeer.KickReason, "op 89 keeps the reason");
+            A.Eq(null, NakamaPeer.KickReason, "lost connection: no message, the game offers to reconnect");
             A.Eq(PeerStateValue.Disconnected, a.Peer.PeerState, "a down");
             A.True(a.L.Debug.Exists(d => d.Contains("kicked: no data for 10 s")), "reason logged");
             A.True(!a.Link.Attached.Contains(a.Peer), "a detached");
@@ -532,6 +533,7 @@ namespace NakamaTests
             r.Link.Deliver("m1", 89, new byte[] { 0x78 });
             r.Pump();
             A.Eq(StatusCode.DisconnectByServerLogic, r.L.Statuses[r.L.Statuses.Count - 1], "kick before ack");
+            A.Eq("x", NakamaPeer.KickReason, "a reason is kept for the player");
             A.Eq(PeerStateValue.Disconnected, r.Peer.PeerState, "down");
         }
 

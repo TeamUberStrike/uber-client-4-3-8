@@ -3,10 +3,12 @@ using Cmune.Realtime.Common;
 using Cmune.Realtime.Photon.Client;
 using Cmune.Util;
 using UberStrike.Realtime.Common;
+using UberStrike.Realtime.NakamaAdapter;
 
 public static class GameListManager
 {
     private static Dictionary<CmuneRoomID, GameMetaData> _gameList = new Dictionary<CmuneRoomID, GameMetaData>();
+    private static bool _hasProtectedGames;
 
     public static int PlayersCount { get; private set; }
 
@@ -31,6 +33,7 @@ public static class GameListManager
     {
         PlayersCount = 0;
         _gameList.Clear();
+        _hasProtectedGames = false;
 
         foreach (RoomMetaData room in ev.Rooms)
         {
@@ -39,6 +42,13 @@ public static class GameListManager
                 GameMetaData game = room as GameMetaData;
                 if (game != null)
                 {
+                    if (GameLoader.IsProtected(game))
+                    {
+                        _hasProtectedGames = true;
+                        if (!EasyAntiCheat.Protected)
+                            continue; // the server would remove us
+                    }
+
                     PlayersCount += game.ConnectedPlayers;
                     game.Latency = GameServerManager.Instance.GetServerLatency(game.ServerConnection);
 
@@ -61,6 +71,14 @@ public static class GameListManager
             if (room.ServerConnection == serverConnection || GameServerManager.Instance.PhotonServerCount == 1)
                 room.Latency = GameServerManager.Instance.GetServerLatency(room.ServerConnection);
         }
+    }
+
+    /// <summary>
+    /// For players with Easy Anti-Cheat: this game is also open to players without it (web and mobile).
+    /// </summary>
+    public static bool IsWithoutAntiCheat(GameMetaData game)
+    {
+        return _hasProtectedGames && EasyAntiCheat.Protected && !GameLoader.IsProtected(game);
     }
 
     public static void ClearGameList()

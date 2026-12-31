@@ -453,7 +453,7 @@ namespace UberStrike.Realtime.NakamaAdapter
                 _joining = false;
                 _link.Detach(this);
                 string why = NakamaFraming.Utf8(data);
-                if (_kind == KindGame)
+                if (_kind == KindGame && why != NakamaFraming.KickSilent)
                     KickReason = why;
                 Debug(TDebugLevel.WARNING, "kicked: " + why, false);
                 return Status(StatusCode.DisconnectByServerLogic);

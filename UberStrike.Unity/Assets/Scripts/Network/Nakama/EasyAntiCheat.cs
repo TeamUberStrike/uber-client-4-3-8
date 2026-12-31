@@ -37,6 +37,10 @@ namespace UberStrike.Realtime.NakamaAdapter
         string _violation;
         System.Diagnostics.Process _watcher;
         static EasyAntiCheat _instance;
+
+        // EAC watches this game: it may play in games that are only for players with EAC
+        public static bool Protected { get; private set; }
+
         float _nextLogin;
 
         NakamaPeer _peer;
@@ -103,6 +107,7 @@ namespace UberStrike.Realtime.NakamaAdapter
             NakamaPeer.AntiCheat = OnServerData;
             var expiring = new AddNotifyAuthExpirationOptions();
             _platform.GetConnectInterface().AddNotifyAuthExpiration(ref expiring, null, (ref AuthExpirationCallbackInfo d) => _loginExpiring = true);
+            Protected = true;
             Debug.Log("[eac] client is protected");
             StartWatcher();
         }
@@ -366,6 +371,8 @@ namespace UberStrike.Realtime.NakamaAdapter
 #else
         const string Platform = "other";
 #endif
+
+        public static bool Protected { get { return false; } }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()

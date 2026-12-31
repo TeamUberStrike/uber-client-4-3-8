@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine;
 using Cmune.Util;
 using UberStrike.Core.Types;
+using UberStrike.Realtime.NakamaAdapter;
 
 /// <summary>
 /// <copyright>(c) Cmune Ltd. 2011</copyright>
@@ -11,10 +12,20 @@ using UberStrike.Core.Types;
 /// </summary>
 public class GameLoader : Singleton<GameLoader>
 {
+    /// <summary>
+    /// Bit of GameModifierFlags: only players with Easy Anti-Cheat (wire.RoomProtected on the server, which checks it).
+    /// </summary>
+    public const int ProtectedGame = 1 << 16;
+
     private GameMetaData data;
     private UberstrikeMap map;
 
     private GameLoader() { }
+
+    public static bool IsProtected(GameMetaData game)
+    {
+        return (game.GameModifierFlags & ProtectedGame) != 0;
+    }
 
     public void CreateGame(UberstrikeMap map, string name = " ", string password = "", int timeLimit = 0, int killLimit = 1, int playerLimit = 1, GameModeType mode = GameModeType.None, GameFlags.GAME_FLAGS flags = 0)
     {
@@ -27,7 +38,7 @@ public class GameLoader : Singleton<GameLoader>
                                 playerLimit,
                                 mode.GetGameModeID());
 
-        gameData.GameModifierFlags = (int)flags;
+        gameData.GameModifierFlags = (int)flags | (EasyAntiCheat.Protected ? ProtectedGame : 0);
         gameData.SplatLimit = killLimit;
         gameData.Password = password;
 
@@ -36,7 +47,11 @@ public class GameLoader : Singleton<GameLoader>
 
     public void JoinGame(GameMetaData data)
     {
-        if (data != null)
+        if (data != null && IsProtected(data) && !EasyAntiCheat.Protected)
+        {
+            PopupSystem.ShowMessage(LocalizedStrings.Error, LocalizedStrings.ThisGameNeedsAntiCheat, PopupSystem.AlertType.OK, null);
+        }
+        else if (data != null)
         {
             this.data = data;
             this.map = LevelManager.Instance.GetMapWithId(data.MapID);

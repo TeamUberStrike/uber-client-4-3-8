@@ -326,6 +326,8 @@ namespace UberStrike.Realtime.NakamaAdapter
                     _session = null;
                     _authFailures++;
                     _authRetryAt = Now + Math.Min(30000, 1000L << Math.Min(_authFailures, 5));
+                    if (_authFailures == 1)
+                        _platform.SessionReplaced("The game server refused your login.\nPlease restart the game and log in again.");
                 }
                 if (socket != null && _socket == socket)
                     _socket = null;

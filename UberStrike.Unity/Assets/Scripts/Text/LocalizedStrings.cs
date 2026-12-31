@@ -556,6 +556,8 @@ public static class LocalizedStrings
 	public static string ThirtyDays = "30 Days";
 	public static string ThisActionCannotBeUndoneCaps = "THIS ACTION CANNOT BE UNDONE.";
 	public static string ThisGameIsFull = "This game is full.";
+	public static string ThisGameNeedsAntiCheat = "This game is only for players with Easy Anti-Cheat.";
+	public static string NoAntiCheat = "[No Anti-Cheat]";
 	public static string ThisGameNoLongerExists = "This game no longer exists.";
 	public static string ThisIsAListOfPeopleYouHaveAskedToJoinClanNotAccepted = "This is a list of people you have asked to join the clan who have not yet accepted.";
 	public static string ThisIsTheOfficialNameOfYourClan = "This is the official name of your clan.";

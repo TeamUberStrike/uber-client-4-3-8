@@ -220,7 +220,7 @@ public abstract class FpsGameMode : ClientGameMode
 
     private void ApplyGameFlags()
     {
-        GameFlags.GAME_FLAGS flag = (GameFlags.GAME_FLAGS)GameData.GameModifierFlags;
+        GameFlags.GAME_FLAGS flag = (GameFlags.GAME_FLAGS)(GameData.GameModifierFlags & ~GameLoader.ProtectedGame);
 
         if (_singleWeaponSettings.ContainsKey(flag))
         {
