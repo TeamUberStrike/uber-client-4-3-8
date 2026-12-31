@@ -116,18 +116,15 @@ Overridable via env vars: `UNITY`, `DEVICE` (auto-detects the first connected iP
 ## Easy Anti-Cheat (64-bit Windows)
 
 Easy Anti-Cheat (EAC) comes with Epic Online Services (EOS). It only exists in the 64-bit Windows player. All other
-builds (32-bit Windows, WebGL, Android, iOS, editor) compile without it and keep working.
+builds (32-bit Windows, WebGL, Android, iOS, editor) compile without it.
 
 - `Assets/Plugins/EOS` (git-ignored, Epic's licence): Epic's EOS SDK 1.19.1.2. Only the 64-bit Windows build needs it, and the first one downloads it by itself (90 MB, `DownloadEosSdk` in `SceneExporter.cs`): a fixed version of the public Unity plugin that PlayEveryWare makes with Epic, checked with a checksum. New version: change the address and the checksum there and delete this folder. The SDK has no 32-bit DLL.
 - `Assets/Scripts/Network/Nakama/EasyAntiCheat.cs`: starts EOS, signs in to EOS with the UberStrike account (server RPC `uber_eac_token`, no Epic account needed) and runs the EAC session of the current game room.
 - `tools/UberStrikeWatch`: small program that starts with the protected game. EAC closes the game with exit code `0xEEACxxxx` when it finds a cheat tool like Cheat Engine, without telling the game. The program sees the code and reports it to the server, now or at the next start, always for the player who was logged in.
-- Match op 90 carries the data: the server says hello `[0]`, the client answers `[0][id token]`, then both send `[1][EAC data]`; `[3][text]` from the client = cheat or damaged file found (see "When EAC finds a cheat"). Builds without EAC answer `[2][platform]`. The server part is `nakama/server/go/internal/anticheat` in photon-migration.
-- Two kinds of games when the server runs with `UBER_EAC_MODE=kick`:
-  - **Protected** (bit `GameLoader.ProtectedGame`): only players that EAC has confirmed. A game created by a protected Windows client is protected. The list labels them "Anti-Cheat protected". Builds without EAC do not show these games, and the server removes them there whatever platform they claim.
-  - **Open** (bit `GameLoader.NoAntiCheatGame`): only web and mobile. A Windows client with EAC does not show these games and does not join them (`GameLoader.CanJoin`, also for a join from the chat), and the server removes a player with EAC from one. Windows without EAC is removed by the server.
-  - Admins see and join both kinds on every platform, also without EAC. The server decides this by the access level of the login.
-  - The server sets the bits. If it does not run with `kick`, it sets neither: its games are for everybody.
-- The game's own checks (`CheatDetection.cs`: changed weapon and movement values, speedhack) do not run in the WebGL and iOS builds.
+- The server part is `nakama/server/go/internal/anticheat` in photon-migration.
+- With `UBER_EAC_MODE=kick` there are two kinds of games. The server decides who may be in which one, the client only shows and joins its own kind (`GameLoader.CanJoin`). Admins see and join both.
+  - **Protected** (`GameLoader.RoomProtected`): only players that EAC has confirmed. A game created by a protected Windows client is protected. The list labels them "Anti-Cheat protected".
+  - **Open** (`GameLoader.RoomNoAntiCheat`): only web and mobile.
 
 Build and package:
 
@@ -136,7 +133,6 @@ Build and package:
 3. `./package-eac.py --tools <EAC tools> --keys <key folder> --out <new folder>` adds the launcher, signs, verifies and zips. `--realtime` and `--webservice` set tunnel addresses for a dev package, `--login-token` (with `--realtime`) the signed login. Any file changed after signing breaks the package.
 
 On the player's PC: run `EasyAntiCheat\EasyAntiCheat_EOS_Setup.exe install <productId>` once as administrator, then start `start_protected_game.exe`. The log (`Player.log`) shows `[eac] client is protected` and, in a game room, `[eac] signed in to EOS` and `[eac] session started`. Starting `UberStrike.exe` directly gives `[eac] not protected` and restarts the game once through the launcher.
-The 64-bit Windows build only runs with EAC. Started directly, `UberStrike.exe` starts itself again through the launcher. If it still runs without EAC (the launcher is missing or did not start, EOS did not start, or it was started with `-eacrestarted`), it shows "Easy Anti-Cheat is not running" before the login and closes: the server would let it into no game. To try a build without the signing key, delete `eos-config.json` from its `StreamingAssets`: it then runs without EAC, and a server that requires EAC removes it from every game.
 
 Never commit or ship the integrity key `base_private.key`.
 
@@ -147,14 +143,8 @@ Easy Anti-Cheat is switched on in the game server, in `nakama/server/.env` of ph
 | Variable | Value |
 |---|---|
 | `UBER_EAC_MODE` | `off` (default): nothing happens. `log`: only saves what it finds. `kick`: removes and bans |
-| `UBER_EAC_BAN_MINUTES` | length of the ban after a found cheat, default `360`. `0` = only kick |
-| `UBER_EOS_PRODUCT_ID` | same value as `productId` in `eos-config.json` |
-| `UBER_EOS_SANDBOX_ID` | same value as `sandboxId` in `eos-config.json` |
-| `UBER_EOS_DEPLOYMENT_ID` | same value as `deploymentId` in `eos-config.json` |
-| `UBER_EOS_CLIENT_ID` | a client only for the server, with Epic's policy TrustedServer. Never the `clientId` of `eos-config.json` |
-| `UBER_EOS_CLIENT_SECRET` | the secret of that client. Only in this `.env`, never in git or in the game |
-
-Then `docker compose up -d --build` (production: `nakama/deploy/DEPLOY.md`). If one of the five `UBER_EOS_` values is missing, EAC does not start; with `kick` the server does not start either. The log says which one.
+| `UBER_EOS_PRODUCT_ID`, `UBER_EOS_SANDBOX_ID`, `UBER_EOS_DEPLOYMENT_ID` | the values of `eos-config.json` |
+| `UBER_EOS_CLIENT_ID`, `UBER_EOS_CLIENT_SECRET` | a client only for the server, with Epic's policy TrustedServer. Never the one of `eos-config.json`, never in git |
 
 ### When EAC finds a cheat
 
@@ -164,12 +154,12 @@ The server decides what happens. With `UBER_EAC_MODE=kick`:
 |---|---|---|
 | EAC tells the game that it found a cheat tool, foreign code or changed memory | removed from the game at once | 6 hours |
 | EAC closes the game because of a cheat tool | out, because the game is closed. `UberStrikeWatch` reports it to the server | 6 hours |
-| The game itself finds changed weapon or movement values or a speedhack | removed at once | 6 hours |
+| The game itself finds changed memory | removed at once | 6 hours |
 | Epic's server asks our server to remove the player | removed | no: it does not say why, and the same message comes for a damaged game file |
 | A game file is changed, damaged or missing | removed, and reads which file it is | no |
 | Windows without EAC | removed | no |
 
-The ban ends by itself, after the time in `UBER_EAC_BAN_MINUTES`. Every case with the text the player reads: `nakama/CONFIG.md` in photon-migration.
+Every case with the text the player reads: `nakama/CONFIG.md` in photon-migration.
 
 ## WebPlayer (WebGL) publish
 

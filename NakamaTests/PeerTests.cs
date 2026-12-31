@@ -232,11 +232,9 @@ namespace NakamaTests
                 r.Connected();
                 A.True(!r.Peer.SendAntiCheat("m1", new byte[] { 0 }), "refused outside a room");
                 r.Joined();
-                A.True(r.Peer.InGameRoom("m1"), "in game room");
                 r.Link.Deliver("m1", 90, new byte[] { 1, 7 });
-                ((ILinkPeer)r.Peer).OnMatchData("other", 90, new byte[] { 1, 8 });
                 r.Pump();
-                A.Eq("m1:01-07", string.Join(",", got.ToArray()), "op 90 of the joined match only");
+                A.Eq("m1:01-07", string.Join(",", got.ToArray()), "op 90 of the joined match");
                 A.True(r.Peer.SendAntiCheat("m1", new byte[] { 1, 9 }), "send");
                 A.True(!r.Peer.SendAntiCheat("other", new byte[] { 1, 9 }), "refused for another match");
                 A.Eq(1, r.Link.Sent.Count, "one send");
@@ -250,23 +248,8 @@ namespace NakamaTests
                 A.Eq(2, r.Link.Sent.Count, "only the hello is answered");
                 A.Bytes(new byte[] { 2, 0x77, 0x65, 0x62 }, r.Link.Sent[1].Data, "[2]web");
 
-                string token = null, report = null, error = null;
-                r.Peer.RequestAntiCheatToken((k, p, e) => { token = k; report = p; error = e; });
-                r.Link.LastRpc("uber_eac_token").Done("{\"token\":\"abc\",\"report\":\"xyz\"}", null);
-                A.True(token == null, "token only on the main thread");
-                r.Pump();
-                A.Eq("abc", token, "token");
-                A.Eq("xyz", report, "report token");
-                A.True(error == null, "no error");
-                r.Peer.RequestAntiCheatToken((k, p, e) => { token = k; error = e; });
-                r.Link.LastRpc("uber_eac_token").Done("junk", null);
-                r.Pump();
-                A.True(token == null && error != null, "bad reply is an error");
-
-                NakamaPeer.AntiCheat = null;
-                r.Link.Deliver("m1", 90, new byte[] { 0 });
-                r.Pump();
-                A.True(r.Peer.InGameRoom("m1"), "ignored by builds without EAC");
+                A.Eq("abc", NakamaFraming.ParseAntiCheatToken("{\"token\":\"abc\"}"), "token");
+                A.True(NakamaFraming.ParseAntiCheatToken("junk") == null, "bad reply");
             }
             finally { NakamaPeer.AntiCheat = null; }
         }
@@ -497,12 +480,10 @@ namespace NakamaTests
             a.Joined("m1");
             b.Joined("m2");
 
-            NakamaPeer.KickReason = null;
             a.Link.Deliver("m1", 89, System.Text.Encoding.UTF8.GetBytes("no data for 10 s"));
             a.Pump();
             b.Pump();
             A.Eq(StatusCode.DisconnectByServerLogic, a.L.Statuses[a.L.Statuses.Count - 1], "op 89 -> DisconnectByServerLogic");
-            A.Eq(null, NakamaPeer.KickReason, "lost connection: no message, the game offers to reconnect");
             A.Eq(PeerStateValue.Disconnected, a.Peer.PeerState, "a down");
             A.True(a.L.Debug.Exists(d => d.Contains("kicked: no data for 10 s")), "reason logged");
             A.True(!a.Link.Attached.Contains(a.Peer), "a detached");
@@ -533,7 +514,6 @@ namespace NakamaTests
             r.Link.Deliver("m1", 89, new byte[] { 0x78 });
             r.Pump();
             A.Eq(StatusCode.DisconnectByServerLogic, r.L.Statuses[r.L.Statuses.Count - 1], "kick before ack");
-            A.Eq("x", NakamaPeer.KickReason, "a reason is kept for the player");
             A.Eq(PeerStateValue.Disconnected, r.Peer.PeerState, "down");
         }
 

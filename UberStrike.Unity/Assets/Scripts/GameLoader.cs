@@ -17,40 +17,21 @@ public class GameLoader : Singleton<GameLoader>
     /// Bits of GameModifierFlags, set and checked by the server: only players with Easy Anti-Cheat (wire.RoomProtected),
     /// only players without it (wire.RoomNoAntiCheat). A game with neither is for everybody.
     /// </summary>
-    public const int ProtectedGame = 1 << 16;
-    public const int NoAntiCheatGame = 1 << 17;
+    public const int RoomProtected = 1 << 16;
+    public const int RoomNoAntiCheat = 1 << 17;
 
     private GameMetaData data;
     private UberstrikeMap map;
 
     private GameLoader() { }
 
-    public static bool IsProtected(GameMetaData game)
-    {
-        return (game.GameModifierFlags & ProtectedGame) != 0;
-    }
-
-    public static bool IsWithoutAntiCheat(GameMetaData game)
-    {
-        return (game.GameModifierFlags & NoAntiCheatGame) != 0;
-    }
-
     /// <summary>
-    /// Admins may look at every game. Everybody else plays one kind of game.
-    /// </summary>
-    public static bool SeesAllGames
-    {
-        get { return PlayerDataManager.AccessLevel >= MemberAccessLevel.Admin; }
-    }
-
-    /// <summary>
-    /// The server removes a player from a game of the other kind: do not offer it and do not join it.
+    /// The server removes a player from a game of the other kind: do not offer it and do not join it. Admins may look at every game.
     /// </summary>
     public static bool CanJoin(GameMetaData game)
     {
-        if (SeesAllGames)
-            return true;
-        return EasyAntiCheat.Protected ? !IsWithoutAntiCheat(game) : !IsProtected(game);
+        int otherKind = EasyAntiCheat.Protected ? RoomNoAntiCheat : RoomProtected;
+        return (game.GameModifierFlags & otherKind) == 0 || PlayerDataManager.AccessLevel >= MemberAccessLevel.Admin;
     }
 
     public void CreateGame(UberstrikeMap map, string name = " ", string password = "", int timeLimit = 0, int killLimit = 1, int playerLimit = 1, GameModeType mode = GameModeType.None, GameFlags.GAME_FLAGS flags = 0)
@@ -64,7 +45,7 @@ public class GameLoader : Singleton<GameLoader>
                                 playerLimit,
                                 mode.GetGameModeID());
 
-        gameData.GameModifierFlags = (int)flags | (EasyAntiCheat.Protected ? ProtectedGame : 0);
+        gameData.GameModifierFlags = (int)flags | (EasyAntiCheat.Protected ? RoomProtected : 0);
         gameData.SplatLimit = killLimit;
         gameData.Password = password;
 
@@ -75,7 +56,7 @@ public class GameLoader : Singleton<GameLoader>
     {
         if (data != null && !CanJoin(data))
         {
-            PopupSystem.ShowMessage(LocalizedStrings.Error, IsProtected(data) ? LocalizedStrings.ThisGameNeedsAntiCheat : LocalizedStrings.ThisGameIsForWebAndMobile, PopupSystem.AlertType.OK, null);
+            PopupSystem.ShowMessage(LocalizedStrings.Error, EasyAntiCheat.Protected ? LocalizedStrings.ThisGameIsForWebAndMobile : LocalizedStrings.ThisGameNeedsAntiCheat, PopupSystem.AlertType.OK, null);
         }
         else if (data != null)
         {

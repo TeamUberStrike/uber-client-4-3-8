@@ -184,13 +184,6 @@ public class ApplicationDataManager : MonoSingleton<ApplicationDataManager>
         if (PopupSystem.IsAnyPopupOpen)
             PopupSystem.ClearAll();
 
-        // the server lets a Windows game without Easy Anti-Cheat into no game: say it now, not after the login
-        if (EasyAntiCheat.NotRunning)
-        {
-            PopupSystem.ShowMessage(LocalizedStrings.Error, LocalizedStrings.AntiCheatNotRunning, PopupSystem.AlertType.OK, Application.Quit);
-            yield break;
-        }
-
         initApplicationProgressPopup = PopupSystem.ShowProgress("Initializing", "Connecting to UberStrike...");
         initApplicationProgressPopup.ManualProgress = 0.1f;
 

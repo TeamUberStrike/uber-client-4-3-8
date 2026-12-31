@@ -558,7 +558,6 @@ public static class LocalizedStrings
 	public static string ThisGameIsFull = "This game is full.";
 	public static string ThisGameNeedsAntiCheat = "This game is only for players with Easy Anti-Cheat.";
 	public static string ThisGameIsForWebAndMobile = "This game is only for web and mobile players.";
-	public static string AntiCheatNotRunning = "Easy Anti-Cheat is not running.\nStart the game with start_protected_game.exe. If that does not help, install the game again.";
 	public static string AntiCheatProtected = "Anti-Cheat protected";
 	public static string ThisGameNoLongerExists = "This game no longer exists.";
 	public static string ThisIsAListOfPeopleYouHaveAskedToJoinClanNotAccepted = "This is a list of people you have asked to join the clan who have not yet accepted.";
