@@ -52,8 +52,6 @@ UberStrike.Unity/EditorConfiguration.xml
 
 .venv/
 
-# Easy Anti-Cheat, see README: Epic's SDK (proprietary), EOS ids and client secret
+# Easy Anti-Cheat, see README: Epic's SDK (proprietary)
 UberStrike.Unity/Assets/Plugins/EOS/
 UberStrike.Unity/Assets/Plugins/EOS.meta
-UberStrike.Unity/Assets/StreamingAssets/eos-config.json
-UberStrike.Unity/Assets/StreamingAssets/eos-config.json.meta

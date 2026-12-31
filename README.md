@@ -134,12 +134,12 @@ builds (32-bit Windows, WebGL, Android, iOS, editor) compile without it and keep
 
 Build and package:
 
-1. Put `eos-config.json` into `UberStrike.Unity/Assets/StreamingAssets/` (git-ignored) with `productId`, `sandboxId`, `deploymentId`, `clientId`, `clientSecret`. Use a client with the GameClient policy: players can read this file. Never use a server client here.
+1. `UberStrike.Unity/Assets/StreamingAssets/eos-config.json` names our product at Epic and the login of the game (`productId`, `sandboxId`, `deploymentId`, `clientId`, `clientSecret`). It is in every build and players can read it, so it only ever holds a client with the GameClient policy, never a server client. Only the 64-bit Windows game uses it.
 2. Unity: **File → Build UberStrike → Internal Dev / Production → Windows Standalone 64bit (EAC)**. Output: `UberStrike.Unity/Latest/Windows64Standalone`. The production build stops while `StreamingAssets/nakama.json` has `devAuth: true`: set the values of the production server there (`{"tlsHost":"<name of the realtime server>"}`), the players then log in with the signed token of the web service.
 3. `./package-eac.py --tools <EAC tools> --keys <key folder> --out <new folder>` adds the launcher, signs, verifies and zips. `--realtime` and `--webservice` set tunnel addresses for a dev package, `--login-token` (with `--realtime`) the signed login. Any file changed after signing breaks the package.
 
 On the player's PC: run `EasyAntiCheat\EasyAntiCheat_EOS_Setup.exe install <productId>` once as administrator, then start `start_protected_game.exe`. The log (`Player.log`) shows `[eac] client is protected` and, in a game room, `[eac] signed in to EOS` and `[eac] session started`. Starting `UberStrike.exe` directly gives `[eac] not protected` and restarts the game once through the launcher.
-A build with `eos-config.json` only runs with EAC. Started directly, `UberStrike.exe` starts itself again through the launcher. If it still runs without EAC (the launcher is missing or did not start, EOS did not start, or it was started with `-eacrestarted`), it shows "Easy Anti-Cheat is not running" before the login and closes: the server would let it into no game. A build without `eos-config.json` has no EAC and runs as before.
+The 64-bit Windows build only runs with EAC. Started directly, `UberStrike.exe` starts itself again through the launcher. If it still runs without EAC (the launcher is missing or did not start, EOS did not start, or it was started with `-eacrestarted`), it shows "Easy Anti-Cheat is not running" before the login and closes: the server would let it into no game. To try a build without the signing key, delete `eos-config.json` from its `StreamingAssets`: it then runs without EAC, and a server that requires EAC removes it from every game.
 
 Never commit or ship the integrity key `base_private.key`.
 
