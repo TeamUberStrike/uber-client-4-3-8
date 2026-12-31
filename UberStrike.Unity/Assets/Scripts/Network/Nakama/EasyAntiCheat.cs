@@ -33,6 +33,7 @@ namespace UberStrike.Realtime.NakamaAdapter
         AntiCheatClientInterface _antiCheat;
         ProductUserId _user;
         bool _loggingIn;
+        int _login; // changes with every login and room: an answer to an older login is ignored
         string _cheat; // not reported yet
         int _cheatCmid; // who played when it was found, 0 = nobody was logged in
         string _damage; // EAC reports a damaged game file only once, so every room gets it until the game starts again
@@ -214,6 +215,7 @@ namespace UberStrike.Realtime.NakamaAdapter
 
         void Login()
         {
+            int login = ++_login;
             _loggingIn = true;
             NakamaSession.Instance.Rpc(NakamaFraming.RpcAntiCheatToken, "{}", (reply, error) =>
             {
@@ -221,9 +223,11 @@ namespace UberStrike.Realtime.NakamaAdapter
                 Watch(NakamaFraming.ParseAntiCheatToken(reply, "report"));
                 if (token == null)
                 {
-                    LoginDone("no token: " + error, null);
+                    LoginDone(login, "no token: " + error, null);
                     return;
                 }
+                if (login != _login)
+                    return;
                 var o = new LoginOptions { Credentials = new Credentials { Type = ExternalCredentialType.OpenidAccessToken, Token = token } };
                 _platform.GetConnectInterface().Login(ref o, null, (ref LoginCallbackInfo d) =>
                 {
@@ -231,21 +235,23 @@ namespace UberStrike.Realtime.NakamaAdapter
                         return;
                     if (d.ResultCode != Result.InvalidUser || d.ContinuanceToken == null)
                     {
-                        LoginDone(d.ResultCode.ToString(), d.ResultCode == Result.Success ? d.LocalUserId : null);
+                        LoginDone(login, d.ResultCode.ToString(), d.ResultCode == Result.Success ? d.LocalUserId : null);
                         return;
                     }
                     var create = new CreateUserOptions { ContinuanceToken = d.ContinuanceToken };
                     _platform.GetConnectInterface().CreateUser(ref create, null, (ref CreateUserCallbackInfo u) =>
                     {
                         if (u.ResultCode != Result.OperationWillRetry)
-                            LoginDone(u.ResultCode.ToString(), u.ResultCode == Result.Success ? u.LocalUserId : null);
+                            LoginDone(login, u.ResultCode.ToString(), u.ResultCode == Result.Success ? u.LocalUserId : null);
                     });
                 });
             });
         }
 
-        void LoginDone(string result, ProductUserId user)
+        void LoginDone(int login, string result, ProductUserId user)
         {
+            if (login != _login)
+                return;
             _loggingIn = false;
             _nextLogin = Time.realtimeSinceStartup + LoginRetrySeconds;
             _user = user;
@@ -287,9 +293,17 @@ namespace UberStrike.Realtime.NakamaAdapter
             var copy = new CopyIdTokenOptions { LocalUserId = _user };
             IdToken? token;
             Result r = _platform.GetConnectInterface().CopyIdToken(ref copy, out token);
+            if (r != Result.Success || token == null)
+            {
+                // login expired: sign in again, then answer
+                Debug.LogWarning("[eac] id token: " + r);
+                _user = null;
+                _helloPending = true;
+                return;
+            }
+
             var begin = new BeginSessionOptions { LocalUserId = _user, Mode = AntiCheatClientMode.ClientServer };
-            if (r == Result.Success)
-                r = _antiCheat.BeginSession(ref begin);
+            r = _antiCheat.BeginSession(ref begin);
             if (r != Result.Success)
             {
                 Debug.LogError("[eac] session did not start: " + r);
@@ -304,6 +318,8 @@ namespace UberStrike.Realtime.NakamaAdapter
         {
             _helloPending = false;
             _match = null;
+            _login++;
+            _loggingIn = false;
             if (!_session)
                 return;
             _session = false;
