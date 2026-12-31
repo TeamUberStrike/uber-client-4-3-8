@@ -84,11 +84,11 @@ public class CheatDetection : MonoBehaviour
     public static void SyncSystemTime()
     {
         _gameTime = SystemTime.Running;
-        _dateTime = DateTime.Now;
+        _dateTime = DateTime.UtcNow;
     }
 
     public static int GameTime { get { return SystemTime.Running - _gameTime; } }
-    public static int RealTime { get { return (int)((DateTime.Now - _dateTime).TotalMilliseconds); } }
+    public static int RealTime { get { return (int)((DateTime.UtcNow - _dateTime).TotalMilliseconds); } }
 
     void Start()
     {
@@ -132,6 +132,7 @@ public class CheatDetection : MonoBehaviour
         SyncSystemTime();
 
         LimitedQueue<float> timeDifference = new LimitedQueue<float>(5);
+        int fast = 0;
 
         while (true)
         {
@@ -139,11 +140,21 @@ public class CheatDetection : MonoBehaviour
 
             if (GameState.HasCurrentGame)
             {
-                timeDifference.Enqueue(GameTime / (float)RealTime);
+                int real = RealTime;
+                if (real < 0)
+                    SyncSystemTime(); // the clock was set back
+                if (real < 1000)
+                    continue; // too short to compare (a match just started), the next round measures all of it
+
+                float speed = GameTime / (float)real;
+                timeDifference.Enqueue(speed);
                 SyncSystemTime();
 
-                if (timeDifference.Count == 5 && IsSpeedHacking(timeDifference))
+                // a clock that is set back gives one fast value, only a cheat gives three in a row
+                fast = speed > 1.3f ? fast + 1 : 0;
+                if (fast == 3 || (timeDifference.Count == 5 && IsSpeedHacking(timeDifference)))
                 {
+                    UberStrike.Realtime.NakamaAdapter.EasyAntiCheat.ReportCheat("speedhack (game runs " + speed.ToString("0.0") + " times as fast)");
                     CommConnectionManager.CommCenter.SendSpeedhackDetection(timeDifference);
                     //CommConnectionManager.CommCenter.OnDisconnectAndDisablePhoton("You were temporarily banned for Speedhacking");
                     break;
@@ -170,9 +181,7 @@ public class CheatDetection : MonoBehaviour
         }
         variance *= 100;
 
-        if (mean > 2) return true;
-        else if (mean > 1.1f && variance < 0.05f) return true;
-        else return false;
+        return mean > 1.1f && variance < 0.05f;
     }
 #endif
 }
