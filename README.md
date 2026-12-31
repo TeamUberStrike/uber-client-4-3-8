@@ -126,9 +126,9 @@ builds (32-bit Windows, WebGL, Android, iOS, editor) compile without it and keep
 - `tools/UberStrikeWatch`: small program that starts with the protected game. EAC closes the game with exit code `0xEEACxxxx` when it finds a cheat tool like Cheat Engine, without telling the game. The program sees the code and reports it to the server, now or at the next start, always for the player who was logged in. A player can delete it, so it helps to find cheaters but proves nothing if it is silent.
 - Match op 90 carries the data: the server says hello `[0]`, the client answers `[0][id token]`, then both send `[1][EAC data]`; `[3][text]` from the client = cheat found, the server kicks and saves it. Builds without EAC answer `[2][platform]`. The server part is `nakama/server/go/internal/anticheat` in photon-migration.
 - Two kinds of games when the server runs with `UBER_EAC_MODE=kick`:
-  - **Protected** (bit `GameLoader.ProtectedGame`): only players that EAC has confirmed. A game created by a protected Windows client is protected. Builds without EAC do not show these games, and the server removes them there whatever platform they claim.
+  - **Protected** (bit `GameLoader.ProtectedGame`): only players that EAC has confirmed. A game created by a protected Windows client is protected. The list labels them "Anti-Cheat protected". Builds without EAC do not show these games, and the server removes them there whatever platform they claim.
   - **Open** (bit `GameLoader.NoAntiCheatGame`): only web and mobile. A Windows client with EAC does not show these games and does not join them (`GameLoader.CanJoin`, also for a join from the chat), and the server removes a player with EAC from one. Windows without EAC is removed by the server.
-  - Admins see and join both kinds on every platform, also without EAC; open games are marked `[No Anti-Cheat]` for them. The server decides this by the access level of the login.
+  - Admins see and join both kinds on every platform, also without EAC. The server decides this by the access level of the login.
   - The server sets the bits. If it does not run with `kick`, it sets neither: its games are for everybody.
 - The game's own checks (`CheatDetection.cs`: changed weapon and movement values, speedhack) do not run in the WebGL and iOS builds.
 

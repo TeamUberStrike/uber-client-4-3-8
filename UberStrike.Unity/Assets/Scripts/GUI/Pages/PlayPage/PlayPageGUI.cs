@@ -1262,7 +1262,7 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
                 //name
                 x = 12 + _privateGameWidth + _moderatorInGameWidth - 2;
                 GUI.Label(new Rect(x, y, _gameNameWidth, 48), game.RoomName, style);
-                GUI.Label(new Rect(x + 5, y + 15, _gameNameWidth - 20, 48), GameLoader.SeesAllGames && GameLoader.IsWithoutAntiCheat(game) ? LevelRestrictionText(game) + " " + LocalizedStrings.NoAntiCheat : LevelRestrictionText(game), BlueStonez.label_interparkmed_10pt_left);
+                GUI.Label(new Rect(x + 5, y + 15, _gameNameWidth - 20, 48), GameLoader.IsProtected(game) ? LocalizedStrings.AntiCheatProtected + "  " + LevelRestrictionText(game) : LevelRestrictionText(game), BlueStonez.label_interparkmed_10pt_left);
 
                 //map
                 x = 12 + _privateGameWidth + _moderatorInGameWidth + _gameNameWidth - 3;
