@@ -395,6 +395,7 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
             StringProxy.Serialize(s, cookie ? web.Hash : string.Empty);
             StringProxy.Serialize(s, cookie ? string.Empty : email);
             StringProxy.Serialize(s, cookie ? string.Empty : password);
+            StringProxy.Serialize(s, DeviceCheck.Token);
             _realtimeTokenRequest = Encoding.ASCII.GetBytes(Convert.ToBase64String(Cryptography.RijndaelEncrypt(s.ToArray(), Configuration.EncryptionPassPhrase, Configuration.EncryptionInitVector)));
         }
         yield return RequestRealtimeToken();
