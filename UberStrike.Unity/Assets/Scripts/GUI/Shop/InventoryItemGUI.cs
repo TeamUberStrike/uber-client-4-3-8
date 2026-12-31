@@ -56,7 +56,7 @@ public class InventoryItemGUI : BaseItemGUI
             {
                 if (!InventoryItem.IsPermanent)
                     DrawBuyButton(new Rect(rect.width - 50, 7, 46, 46), LocalizedStrings.Renew, ShopArea.Inventory);
-                else if (InventoryItem.AmountRemaining >= 0)
+                else if (InventoryItem.AmountRemaining >= 0 && !InventoryItem.IsOwnedForever)
                     DrawBuyButton(new Rect(rect.width - 50, 7, 46, 46), LocalizedStrings.Buy, ShopArea.Inventory);
             }
 
@@ -132,7 +132,7 @@ public class InventoryItemGUI : BaseItemGUI
         Color remainingColor = Color.white;
         string remaingDays;
 
-        if (InventoryItem.AmountRemaining >= 0)
+        if (InventoryItem.AmountRemaining >= 0 && !InventoryItem.IsOwnedForever)
         {
             remaingDays = InventoryItem.AmountRemaining == 1
                 ? InventoryItem.AmountRemaining + " use remaining"
