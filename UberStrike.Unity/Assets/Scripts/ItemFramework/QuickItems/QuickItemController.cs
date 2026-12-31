@@ -1,4 +1,5 @@
 ﻿using Cmune.Util;
+using UberStrike.Core.Types;
 using UberStrike.Realtime.Common;
 using UnityEngine;
 
@@ -6,6 +7,7 @@ public class QuickItemController : Singleton<QuickItemController>
 {
     private BaseQuickItem[] _quickItems;
     private const float CooldownTime = 0.5f;
+    private const int GrenadeRechargeTime = 30000;
     private bool _isEnabled;
 
     public bool IsEnabled
@@ -42,6 +44,8 @@ public class QuickItemController : Singleton<QuickItemController>
                 //configure quick item
                 if (_quickItems[i] != null)
                 {
+                    if (inventoryItem != null && inventoryItem.IsOwnedForever) SetGrenadePack(_quickItems[i]);
+
                     // item is a consumable when recharge time <= 0
                     if (_quickItems[i].Configuration.RechargeTime <= 0)
                     {
@@ -53,7 +57,7 @@ public class QuickItemController : Singleton<QuickItemController>
                             NextCooldownFinishTime = Time.time + CooldownTime;
                         };
 
-                        Restriction.InitializeSlot(i, _quickItems[i], inventoryItem.AmountRemaining);
+                        Restriction.InitializeSlot(i, _quickItems[i], GetAmount(inventoryItem, _quickItems[i].Configuration));
                     }
                     else
                     {
@@ -260,9 +264,40 @@ public class QuickItemController : Singleton<QuickItemController>
         return false;
     }
 
+    // The server does not send how many grenades are in a pack and how fast they come back, so the number of the
+    // name counts ("Spring Grenades: 3")
+    private static void SetGrenadePack(BaseQuickItem item)
+    {
+        var config = item.Configuration;
+        if (config.BehaviourType != QuickItemLogic.SpringGrenade || config.RechargeTime > 0 || string.IsNullOrEmpty(config.Name)) return;
+
+        int amount;
+        if (!int.TryParse(config.Name.Substring(config.Name.LastIndexOf(' ') + 1), out amount) || amount <= 0) return;
+
+        // The configuration belongs to the item of the shop list
+        config = CloneUtil.Clone(config);
+        config.AmountRemaining = amount;
+        config.RechargeTime = GrenadeRechargeTime;
+        item.Configuration = config;
+    }
+
+    // A bot that is owned forever can be used as often as its rules allow
+    private static int GetAmount(InventoryItem inventoryItem, QuickItemConfiguration config)
+    {
+        switch (config.BehaviourType)
+        {
+            case QuickItemLogic.HealthPack:
+            case QuickItemLogic.ArmorPack:
+            case QuickItemLogic.AmmoPack:
+                if (inventoryItem.IsOwnedForever) return Mathf.Max(1, config.UsesPerLife);
+                break;
+        }
+        return inventoryItem.AmountRemaining;
+    }
+
     private void UseConsumableItem(InventoryItem inventoryItem)
     {
-        if (IsConsumptionEnabled)
+        if (IsConsumptionEnabled && !inventoryItem.IsOwnedForever)
         {
             UberStrike.WebService.Unity.ShopWebServiceClient.UseConsumableItem(PlayerDataManager.CmidSecure,
                 inventoryItem.Item.ItemId, null, null);

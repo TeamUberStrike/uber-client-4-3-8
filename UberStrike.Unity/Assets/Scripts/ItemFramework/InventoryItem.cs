@@ -28,6 +28,15 @@ public class InventoryItem
     public System.DateTime? ExpirationDate { get; set; }
     public bool IsHighlighted { get; set; }
 
+    /// <summary>
+    /// The server sends no amount (0 or -1) for items that are owned forever. Items that are used up are not in
+    /// the inventory anymore.
+    /// </summary>
+    public bool IsOwnedForever
+    {
+        get { return IsPermanent && AmountRemaining <= 0; }
+    }
+
     public bool IsValid
     {
         get { return IsPermanent || DaysRemaining > 0; }
