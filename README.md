@@ -127,8 +127,9 @@ builds (32-bit Windows, WebGL, Android, iOS, editor) compile without it and keep
 - Match op 90 carries the data: the server says hello `[0]`, the client answers `[0][id token]`, then both send `[1][EAC data]`; `[3][text]` from the client = cheat found, the server kicks and saves it. Builds without EAC answer `[2][platform]`. The server part is `nakama/server/go/internal/anticheat` in photon-migration.
 - Two kinds of games when the server runs with `UBER_EAC_MODE=kick`:
   - **Protected** (bit `GameLoader.ProtectedGame`): only players that EAC has confirmed. A game created by a protected Windows client is protected. Builds without EAC do not show these games, and the server removes them there whatever platform they claim.
-  - **Open**: web and mobile, and Windows players with EAC. Windows players see `[No Anti-Cheat]` in the game list. Windows without EAC is removed.
-  - Admins see and join both kinds on every platform, also without EAC. The server decides this by the access level of the login.
+  - **Open**: only web and mobile. A Windows client with EAC does not show these games and does not join them (`GameLoader.CanJoin`, also for a join from the chat), and the server removes a player with EAC from one. Windows without EAC is removed by the server.
+  - Admins see and join both kinds on every platform, also without EAC; open games are marked `[No Anti-Cheat]` for them. The server decides this by the access level of the login.
+  - A server that does not run with `kick` has only open games, for everybody.
 - The game's own checks (`CheatDetection.cs`: changed weapon and movement values, speedhack) do not run in the WebGL and iOS builds.
 
 Build and package:

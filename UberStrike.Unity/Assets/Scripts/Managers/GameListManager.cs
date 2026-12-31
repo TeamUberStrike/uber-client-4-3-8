@@ -8,7 +8,10 @@ using UberStrike.Realtime.NakamaAdapter;
 public static class GameListManager
 {
     private static Dictionary<CmuneRoomID, GameMetaData> _gameList = new Dictionary<CmuneRoomID, GameMetaData>();
-    private static bool _hasProtectedGames;
+    /// <summary>
+    /// The server protects games with Easy Anti-Cheat: its permanent games exist in both kinds then.
+    /// </summary>
+    public static bool HasProtectedGames { get; private set; }
 
     public static int PlayersCount { get; private set; }
 
@@ -33,7 +36,14 @@ public static class GameListManager
     {
         PlayersCount = 0;
         _gameList.Clear();
-        _hasProtectedGames = false;
+        HasProtectedGames = false;
+
+        foreach (RoomMetaData room in ev.Rooms)
+        {
+            GameMetaData game = room as GameMetaData;
+            if (game != null && room.RoomID.IsVersionCompatible && GameLoader.IsProtected(game))
+                HasProtectedGames = true;
+        }
 
         foreach (RoomMetaData room in ev.Rooms)
         {
@@ -43,12 +53,8 @@ public static class GameListManager
                 if (game != null)
                 {
                     PlayersCount += game.ConnectedPlayers;
-                    if (GameLoader.IsProtected(game))
-                    {
-                        _hasProtectedGames = true;
-                        if (!GameLoader.CanJoinProtected)
-                            continue; // the server would remove us
-                    }
+                    if (!GameLoader.CanJoin(game))
+                        continue; // the other kind of game
 
                     game.Latency = GameServerManager.Instance.GetServerLatency(game.ServerConnection);
 
@@ -74,17 +80,17 @@ public static class GameListManager
     }
 
     /// <summary>
-    /// For players who see both kinds of games: this game is also open to players without Easy Anti-Cheat (web and mobile).
+    /// For admins, who see both kinds of games: this game is for players without Easy Anti-Cheat (web and mobile).
     /// </summary>
     public static bool IsWithoutAntiCheat(GameMetaData game)
     {
-        return _hasProtectedGames && GameLoader.CanJoinProtected && !GameLoader.IsProtected(game);
+        return HasProtectedGames && GameLoader.SeesAllGames && !GameLoader.IsProtected(game);
     }
 
     public static void ClearGameList()
     {
         GameListManager._gameList.Clear();
-        _hasProtectedGames = false;
+        HasProtectedGames = false;
     }
 
     public static bool TryGetGame(CmuneRoomID id, out GameMetaData game)

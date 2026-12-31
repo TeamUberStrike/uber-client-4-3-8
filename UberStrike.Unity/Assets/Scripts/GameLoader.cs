@@ -29,11 +29,24 @@ public class GameLoader : Singleton<GameLoader>
     }
 
     /// <summary>
-    /// Protected games are for players with Easy Anti-Cheat and for admins, who may look at every game. The server checks both.
+    /// Admins may look at every game. Everybody else plays one kind of game.
     /// </summary>
-    public static bool CanJoinProtected
+    public static bool SeesAllGames
     {
-        get { return EasyAntiCheat.Protected || PlayerDataManager.AccessLevel >= MemberAccessLevel.Admin; }
+        get { return PlayerDataManager.AccessLevel >= MemberAccessLevel.Admin; }
+    }
+
+    /// <summary>
+    /// With Easy Anti-Cheat only protected games, without it only open ones. A server that protects no games has only
+    /// open ones, for everybody. The server removes a player from a game of the other kind.
+    /// </summary>
+    public static bool CanJoin(GameMetaData game)
+    {
+        if (SeesAllGames)
+            return true;
+        if (IsProtected(game))
+            return EasyAntiCheat.Protected;
+        return !EasyAntiCheat.Protected || !GameListManager.HasProtectedGames;
     }
 
     public void CreateGame(UberstrikeMap map, string name = " ", string password = "", int timeLimit = 0, int killLimit = 1, int playerLimit = 1, GameModeType mode = GameModeType.None, GameFlags.GAME_FLAGS flags = 0)
@@ -56,9 +69,9 @@ public class GameLoader : Singleton<GameLoader>
 
     public void JoinGame(GameMetaData data)
     {
-        if (data != null && IsProtected(data) && !CanJoinProtected)
+        if (data != null && !CanJoin(data))
         {
-            PopupSystem.ShowMessage(LocalizedStrings.Error, LocalizedStrings.ThisGameNeedsAntiCheat, PopupSystem.AlertType.OK, null);
+            PopupSystem.ShowMessage(LocalizedStrings.Error, IsProtected(data) ? LocalizedStrings.ThisGameNeedsAntiCheat : LocalizedStrings.ThisGameIsForWebAndMobile, PopupSystem.AlertType.OK, null);
         }
         else if (data != null)
         {
