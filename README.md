@@ -143,6 +143,22 @@ The 64-bit Windows build only runs with EAC. Started directly, `UberStrike.exe` 
 
 Never commit or ship the integrity key `base_private.key`.
 
+### Settings of the server
+
+Easy Anti-Cheat is switched on in the game server, in `nakama/server/.env` of photon-migration:
+
+| Variable | Value |
+|---|---|
+| `UBER_EAC_MODE` | `off` (default): nothing happens. `log`: only saves what it finds. `kick`: removes and bans |
+| `UBER_EAC_BAN_MINUTES` | length of the ban after a found cheat, default `360`. `0` = only kick |
+| `UBER_EOS_PRODUCT_ID` | same value as `productId` in `eos-config.json` |
+| `UBER_EOS_SANDBOX_ID` | same value as `sandboxId` in `eos-config.json` |
+| `UBER_EOS_DEPLOYMENT_ID` | same value as `deploymentId` in `eos-config.json` |
+| `UBER_EOS_CLIENT_ID` | a client only for the server, with Epic's policy TrustedServer. Never the `clientId` of `eos-config.json` |
+| `UBER_EOS_CLIENT_SECRET` | the secret of that client. Only in this `.env`, never in git or in the game |
+
+Then `docker compose up -d --build`. If one of the five `UBER_EOS_` values is missing, EAC does not start; with `kick` the server does not start either. The log says which one.
+
 ### When EAC finds a cheat
 
 The server decides what happens. With `UBER_EAC_MODE=kick`:
@@ -156,7 +172,7 @@ The server decides what happens. With `UBER_EAC_MODE=kick`:
 | A game file is changed, damaged or missing | removed, and reads which file it is | no |
 | Windows without EAC | removed | no |
 
-The ban ends by itself. `UBER_EAC_BAN_MINUTES` on the server sets its length (default 360). With `log` the server only saves what was found, with `off` (default) it does nothing. Every case with the text the player reads: `nakama/CONFIG.md` in photon-migration.
+The ban ends by itself, after the time in `UBER_EAC_BAN_MINUTES`. Every case with the text the player reads: `nakama/CONFIG.md` in photon-migration.
 
 ## WebPlayer (WebGL) publish
 
