@@ -145,7 +145,7 @@ Never commit or ship the integrity key `base_private.key`.
 
 ### Settings of the server
 
-Easy Anti-Cheat is switched on in the game server, in `nakama/server/.env` of photon-migration:
+Easy Anti-Cheat is switched on in the game server, in `nakama/server/.env` of photon-migration, for production in `nakama/deploy/.env`:
 
 | Variable | Value |
 |---|---|
@@ -157,7 +157,7 @@ Easy Anti-Cheat is switched on in the game server, in `nakama/server/.env` of ph
 | `UBER_EOS_CLIENT_ID` | a client only for the server, with Epic's policy TrustedServer. Never the `clientId` of `eos-config.json` |
 | `UBER_EOS_CLIENT_SECRET` | the secret of that client. Only in this `.env`, never in git or in the game |
 
-Then `docker compose up -d --build`. If one of the five `UBER_EOS_` values is missing, EAC does not start; with `kick` the server does not start either. The log says which one.
+Then `docker compose up -d --build` (production: `nakama/deploy/DEPLOY.md`). If one of the five `UBER_EOS_` values is missing, EAC does not start; with `kick` the server does not start either. The log says which one.
 
 ### When EAC finds a cheat
 
