@@ -408,7 +408,10 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
             try
             {
                 if (request.result == UnityWebRequest.Result.Success)
-                    NakamaSession.WebToken = JsonUtility.FromJson<RealtimeTokenReply>(request.downloadHandler.text).token;
+                {
+                    var reply = JsonUtility.FromJson<RealtimeTokenReply>(request.downloadHandler.text);
+                    NakamaSession.WebToken = reply != null ? reply.token : null;
+                }
             }
             catch (ArgumentException)
             {
