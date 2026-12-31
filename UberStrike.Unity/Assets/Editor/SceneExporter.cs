@@ -433,7 +433,34 @@ public class SceneExporter
     public static void BuildWindows64StandaloneProd()
     {
         BuildWindows64Standalone(BuildType.Prod, WebserviceLocation.Production);
+        BuildWindowsSetup();
     }
+
+    // The download for players, Latest/UberStrikeSetup.exe: signs the build with our keys and packs it with Inno Setup
+    private static void BuildWindowsSetup()
+    {
+        string keys = System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile) + "/eac-keys";
+        if (!Directory.Exists(keys)) // so on GitHub, unity-builds.yml signs after the build
+        {
+            Debug.LogWarning("Not signed and no setup, " + keys + " is missing: see Easy Anti-Cheat in README.md");
+            return;
+        }
+
+        bool windows = Application.platform == RuntimePlatform.WindowsEditor;
+        string root = Path.GetFullPath(Application.dataPath + "/../..");
+        string game = Path.GetFullPath(Application.dataPath + "/../Latest/UberStrike");
+        if (Directory.Exists(game)) Directory.Delete(game, true);
+        RunTool(windows ? "python" : "python3", string.Format("package-eac.py --keys \"{0}\" --out \"{1}\"", keys, game), root);
+        if (windows)
+        {
+            string productId = JsonUtility.FromJson<EosConfig>(File.ReadAllText(Application.streamingAssetsPath + "/eos-config.json")).productId;
+            RunTool(System.Environment.GetFolderPath(System.Environment.SpecialFolder.ProgramFilesX86) + "/Inno Setup 6/ISCC.exe",
+                string.Format("\"/DGame={0}\" /DProductId={1} /DVersion={2} tools/UberStrikeSetup.iss", game, productId, ResolveShortVersion()), root);
+        }
+        Debug.Log("For players: " + game + (windows ? "Setup.exe" : ".zip (UberStrikeSetup.exe needs Windows)"));
+    }
+
+    [System.Serializable] private class EosConfig { public string productId; }
 
     private static void BuildWindows64Standalone(BuildType buildType, WebserviceLocation webserviceLocation)
     {
