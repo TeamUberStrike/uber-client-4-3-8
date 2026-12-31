@@ -97,26 +97,6 @@
       ]
     },
     {
-      "Id": 6,
-      "Name": "The Smiler",
-      "Description": "Play to win the Smiler!",
-      "Price": 1000,
-      "Currency": "Credits",
-      "Category": "Pro",
-      "IsAvailableInShop": true,
-      "IconUrl": "Lottery/SmilerIcon",
-      "ImageUrl": "Lottery/Smiler",
-      "ExposeItemsToPlayers": true,
-      "ItemsAttributed": 1,
-      "PointsAttributed": 2000,
-      "PointsAttributedWeight": 99,
-      "CreditsAttributed": 0,
-      "CreditsAttributedWeight": 0,
-      "MysteryBoxItems": [
-        { "ItemId": 1511, "Name": "The Smiler", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 }
-      ]
-    },
-    {
       "Id": 7,
       "Name": "Snake Special",
       "Description": "Try your luck to win one exclusive snake item!",
@@ -424,6 +404,51 @@
       ]
     },
     {
+      "Id": 25,
+      "Name": "The Smiler",
+      "Description": "Play to win the Smiler!",
+      "Price": 1000,
+      "Currency": "Credits",
+      "Category": "Pro",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/SmilerIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 73,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/SmilerGold",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 2000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1456, "Name": "The Golden Mask", "Amount": 1, "Duration": "SevenDays" }
+          ]
+        },
+        {
+          "Id": 74,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/SmilerSanity",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1512, "Name": "The Mask of Sanity", "Amount": 1, "Duration": "ThirtyDays" }
+          ]
+        },
+        {
+          "Id": 75,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/Smiler",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1511, "Name": "The Smiler", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
       "Id": 8,
       "Name": "Eos",
       "Description": "Play to win the Eos!",
@@ -648,7 +673,7 @@
       "Id": 13,
       "Name": "AK-47 Special",
       "Description": "Win one of the special editions of the AK-47!",
-      "Price": 1950,
+      "Price": 1750,
       "Currency": "Credits",
       "Category": "Elite",
       "IsAvailableInShop": true,
@@ -693,7 +718,7 @@
       "Id": 17,
       "Name": "M4A1 Special",
       "Description": "Win one of the special editions of the M4A1!",
-      "Price": 1950,
+      "Price": 1750,
       "Currency": "Credits",
       "Category": "Elite",
       "IsAvailableInShop": true,
@@ -738,7 +763,7 @@
       "Id": 18,
       "Name": "M4A1 Silenced Special",
       "Description": "Win one of the special editions of the M4A1 Silenced!",
-      "Price": 1950,
+      "Price": 1750,
       "Currency": "Credits",
       "Category": "Elite",
       "IsAvailableInShop": true,
@@ -828,7 +853,7 @@
       "Id": 20,
       "Name": "G3 SG/1 Special",
       "Description": "Win one of the special editions of the G3 SG/1!",
-      "Price": 1950,
+      "Price": 1550,
       "Currency": "Credits",
       "Category": "Elite",
       "IsAvailableInShop": true,
@@ -873,7 +898,7 @@
       "Id": 21,
       "Name": "MSR Special",
       "Description": "Win one of the special editions of the MSR!",
-      "Price": 1950,
+      "Price": 1550,
       "Currency": "Credits",
       "Category": "Elite",
       "IsAvailableInShop": true,
@@ -918,7 +943,7 @@
       "Id": 22,
       "Name": "The Persuader Special",
       "Description": "Win one of the special editions of The Persuader!",
-      "Price": 1950,
+      "Price": 1550,
       "Currency": "Credits",
       "Category": "Elite",
       "IsAvailableInShop": true,
@@ -963,7 +988,7 @@
       "Id": 23,
       "Name": "USP .45 Special",
       "Description": "Win one of the special editions of the USP .45!",
-      "Price": 1950,
+      "Price": 1550,
       "Currency": "Credits",
       "Category": "Elite",
       "IsAvailableInShop": true,
@@ -1008,7 +1033,7 @@
       "Id": 24,
       "Name": "USP .45 Silenced Special",
       "Description": "Win one of the special editions of the USP .45 Silenced!",
-      "Price": 1950,
+      "Price": 1550,
       "Currency": "Credits",
       "Category": "Elite",
       "IsAvailableInShop": true,
