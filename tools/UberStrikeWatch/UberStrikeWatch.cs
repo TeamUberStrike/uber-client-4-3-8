@@ -16,6 +16,7 @@ static class UberStrikeWatch
     const int MaxPending = 20;
 
     static readonly object Lock = new object();
+    static readonly char[] Space = { ' ' };
     static readonly string PendingFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "UberStrike", "eac-closed.txt");
     static string _url, _token;
 
@@ -51,14 +52,23 @@ static class UberStrikeWatch
         string line;
         while ((line = Console.In.ReadLine()) != null)
         {
-            string[] p = line.Split(' ');
+            // the game's writer can put a byte order mark in front
+            int start = line.IndexOf("http", StringComparison.Ordinal);
+            string[] p = start < 0 ? new string[0] : line.Substring(start).Split(Space);
             if (p.Length != 2)
                 continue;
             lock (Lock)
             {
                 _url = p[0];
                 _token = p[1];
-                SendPending();
+                try
+                {
+                    SendPending();
+                }
+                catch (Exception)
+                {
+                    // an error here must not end the process: the report stays in the file, the wait for the game goes on
+                }
             }
         }
     }
@@ -77,7 +87,7 @@ static class UberStrikeWatch
     // true = the server has it or never wants it
     static bool Send(string report)
     {
-        string[] p = report.Split(' ');
+        string[] p = report.Split(Space);
         uint code;
         long at;
         if (p.Length != 2 || !uint.TryParse(p[0], out code) || !long.TryParse(p[1], out at))
@@ -99,6 +109,10 @@ static class UberStrikeWatch
         {
             var response = e.Response as HttpWebResponse;
             return response != null && response.StatusCode == HttpStatusCode.BadRequest;
+        }
+        catch (IOException)
+        {
+            return false;
         }
     }
 

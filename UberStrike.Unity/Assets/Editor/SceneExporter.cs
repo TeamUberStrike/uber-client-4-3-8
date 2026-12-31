@@ -434,13 +434,14 @@ public class SceneExporter
         WriteConfigurationXml(Windows64StandaloneFolder + "/" + ApplicationDataManager.StandaloneFilename + "_Data/" + ApplicationDataManager.StandaloneFilename + ".xml", buildType, webserviceLocation, ChannelType.WindowsStandalone);
     }
 
-    // tools/UberStrikeWatch, compiled with the C# compiler of this editor (runs on the .NET Framework of Windows)
+    // tools/UberStrikeWatch, compiled with the C# compiler of this editor against .NET Framework 4.5 (part of Windows),
+    // not against Mono: that has methods which Windows does not have
     private static void BuildWatcher(string output)
     {
         string mono = EditorApplication.applicationContentsPath + "/MonoBleedingEdge";
         var start = new System.Diagnostics.ProcessStartInfo(
             mono + "/bin/mono" + (Application.platform == RuntimePlatform.WindowsEditor ? ".exe" : ""),
-            string.Format("\"{0}/lib/mono/4.5/csc.exe\" -nologo -target:winexe -optimize+ \"-out:{1}\" \"{2}\"",
+            string.Format("\"{0}/lib/mono/4.5/csc.exe\" -nologo -noconfig -nostdlib \"-r:{0}/lib/mono/4.5-api/mscorlib.dll\" \"-r:{0}/lib/mono/4.5-api/System.dll\" -target:winexe -optimize+ \"-out:{1}\" \"{2}\"",
                 mono, Path.GetFullPath(output), Path.GetFullPath(Application.dataPath + "/../../tools/UberStrikeWatch/UberStrikeWatch.cs")))
             { UseShellExecute = false, RedirectStandardOutput = true };
         using (var p = System.Diagnostics.Process.Start(start))

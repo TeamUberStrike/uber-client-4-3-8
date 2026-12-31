@@ -91,6 +91,7 @@ namespace UberStrike.Realtime.NakamaAdapter
             if (_antiCheat == null)
             {
                 Debug.LogWarning("[eac] not protected: start the game with start_protected_game.exe");
+                NakamaPeer.AntiCheat = OnServerData; // no answer to the hello, but ReportCheat still works
                 RestartProtected();
                 return;
             }
@@ -145,10 +146,11 @@ namespace UberStrike.Realtime.NakamaAdapter
         public static void ReportCheat(string text)
         {
             Debug.LogError("[eac] cheat found by the game: " + text);
-            if (_instance == null || _instance._match == null)
+            if (_instance == null)
                 return;
-            _instance._violation = text;
-            _instance.ReportViolation();
+            _instance._violation = text; // found in the menu: sent when the next room says hello
+            if (_instance._match != null)
+                _instance.ReportViolation();
         }
 
         // UberStrike.exe was started directly: start again through the EAC launcher, once
@@ -177,11 +179,11 @@ namespace UberStrike.Realtime.NakamaAdapter
                 return;
 
             _platform.Tick();
+            if (_match != null && !_peer.InGameRoom(_match))
+                Leave();
             if (_antiCheat == null)
                 return;
 
-            if (_match != null && !_peer.InGameRoom(_match))
-                Leave();
             if (_match != null && (_user == null || _loginExpiring) && !_loggingIn && Time.realtimeSinceStartup > _nextLogin)
             {
                 _loginExpiring = false;
@@ -260,6 +262,8 @@ namespace UberStrike.Realtime.NakamaAdapter
                 // sign in for every room: the player can change the account in between
                 _user = null;
                 _nextLogin = 0f;
+                if (_violation != null)
+                    ReportViolation();
             }
             else if (data.Length > 1 && data[0] == KindData && _session && match == _match)
             {
@@ -295,8 +299,6 @@ namespace UberStrike.Realtime.NakamaAdapter
             _session = true;
             Send(KindHello, new ArraySegment<byte>(System.Text.Encoding.ASCII.GetBytes((string)token.Value.JsonWebToken)));
             Debug.Log("[eac] session started");
-            if (_violation != null)
-                ReportViolation();
         }
 
         void Leave()
@@ -337,7 +339,7 @@ namespace UberStrike.Realtime.NakamaAdapter
         {
             Debug.LogError("[eac] integrity violation " + d.ViolationType + ": " + d.ViolationMessage);
             _violation = d.ViolationType + ": " + d.ViolationMessage;
-            if (_session)
+            if (_match != null)
                 ReportViolation();
         }
     }

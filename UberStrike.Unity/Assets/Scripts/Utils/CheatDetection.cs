@@ -3,7 +3,9 @@ using System.Collections;
 using System.Collections.Generic;
 using Cmune.Realtime.Common.Security;
 using Cmune.Realtime.Photon.Client;
+using UberStrike.Core.Types;
 using UberStrike.Helper;
+using UberStrike.Realtime.Common;
 using UnityEngine;
 using Cmune.Util;
 
@@ -61,6 +63,11 @@ public class CheatDetection : MonoBehaviour
         }
         else if (now != null && _enviromentSum.ReadData(true) != Checksum(now))
             return "movement (gravity " + now.Gravity + ", acceleration " + now.GroundAcceleration + ")";
+
+        // set from the room's flags when the player joins, never anywhere else
+        if (GameState.HasCurrentGame && GameState.CurrentGame.HasAvatarLoaded(GameState.CurrentGame.MyActorId) && GameState.LocalPlayer.MoveController.IsLowGravity
+            && !GameFlags.IsFlagSet(GameFlags.GAME_FLAGS.LowGravity, GameState.CurrentGame.GameData.GameModifierFlags))
+            return "movement (low gravity)";
         return null;
     }
 
@@ -97,12 +104,19 @@ public class CheatDetection : MonoBehaviour
             try
             {
                 SecureMemoryMonitor.Instance.PerformCheck();
-                found = FindChangedValue();
             }
             catch (Exception e)
             {
                 UberStrike.Realtime.NakamaAdapter.EasyAntiCheat.ReportCheat("changed memory: " + e.Message);
                 CommConnectionManager.CommCenter.OnDisconnectAndDisablePhoton("You have been disconnected. Please restart UberStrike.");
+            }
+            try
+            {
+                found = FindChangedValue();
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e); // an error in the check is not a cheat
             }
             if (found != null)
                 UberStrike.Realtime.NakamaAdapter.EasyAntiCheat.ReportCheat("changed " + found);
@@ -161,4 +175,4 @@ public class CheatDetection : MonoBehaviour
         else return false;
     }
 #endif
-}
+}
