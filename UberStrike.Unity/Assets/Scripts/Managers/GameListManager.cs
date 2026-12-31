@@ -42,14 +42,14 @@ public static class GameListManager
                 GameMetaData game = room as GameMetaData;
                 if (game != null)
                 {
+                    PlayersCount += game.ConnectedPlayers;
                     if (GameLoader.IsProtected(game))
                     {
                         _hasProtectedGames = true;
-                        if (!EasyAntiCheat.Protected)
+                        if (!GameLoader.CanJoinProtected)
                             continue; // the server would remove us
                     }
 
-                    PlayersCount += game.ConnectedPlayers;
                     game.Latency = GameServerManager.Instance.GetServerLatency(game.ServerConnection);
 
                     _gameList[game.RoomID] = game;
@@ -74,16 +74,17 @@ public static class GameListManager
     }
 
     /// <summary>
-    /// For players with Easy Anti-Cheat: this game is also open to players without it (web and mobile).
+    /// For players who see both kinds of games: this game is also open to players without Easy Anti-Cheat (web and mobile).
     /// </summary>
     public static bool IsWithoutAntiCheat(GameMetaData game)
     {
-        return _hasProtectedGames && EasyAntiCheat.Protected && !GameLoader.IsProtected(game);
+        return _hasProtectedGames && GameLoader.CanJoinProtected && !GameLoader.IsProtected(game);
     }
 
     public static void ClearGameList()
     {
         GameListManager._gameList.Clear();
+        _hasProtectedGames = false;
     }
 
     public static bool TryGetGame(CmuneRoomID id, out GameMetaData game)

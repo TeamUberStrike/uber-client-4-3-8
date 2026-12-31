@@ -19,6 +19,7 @@ public class CheatDetection : MonoBehaviour
 
     public static void Protect(WeaponItemConfiguration weapon)
     {
+#if !UNITY_IPHONE && !UNITY_WEBGL // the other builds never run the check (StartCheckSecureMemory)
         if (weapon == null)
             return;
         SecureMemory<int> sum;
@@ -26,6 +27,7 @@ public class CheatDetection : MonoBehaviour
             sum.WriteData(Checksum(weapon));
         else
             _weapons.Add(weapon, new SecureMemory<int>(Checksum(weapon)));
+#endif
     }
 
     private static int Checksum(WeaponItemConfiguration w)

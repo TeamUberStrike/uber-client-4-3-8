@@ -128,12 +128,14 @@ builds (32-bit Windows, WebGL, Android, iOS, editor) compile without it and keep
 - Two kinds of games when the server runs with `UBER_EAC_MODE=kick`:
   - **Protected** (bit `GameLoader.ProtectedGame`): only players that EAC has confirmed. A game created by a protected Windows client is protected. Builds without EAC do not show these games, and the server removes them there whatever platform they claim.
   - **Open**: web and mobile, and Windows players with EAC. Windows players see `[No Anti-Cheat]` in the game list. Windows without EAC is removed.
+  - Admins see and join both kinds on every platform, also without EAC. The server decides this by the access level of the login.
+- The game's own checks (`CheatDetection.cs`: changed weapon and movement values, speedhack) do not run in the WebGL and iOS builds.
 
 Build and package:
 
 1. Put `eos-config.json` into `UberStrike.Unity/Assets/StreamingAssets/` (git-ignored) with `productId`, `sandboxId`, `deploymentId`, `clientId`, `clientSecret`. Use a client with the GameClient policy: players can read this file. Never use a server client here.
 2. Unity: **File → Build UberStrike → Internal Dev / Production → Windows Standalone 64bit (EAC)**. Output: `UberStrike.Unity/Latest/Windows64Standalone`. The production build stops while `StreamingAssets/nakama.json` has `devAuth: true`: set the values of the production server there (`{"tlsHost":"<name of the realtime server>"}`), the players then log in with the signed token of the web service.
-3. `./package-eac.py --tools <EAC tools> --keys <key folder> --out <new folder>` adds the launcher, signs, verifies and zips. `--realtime` and `--webservice` set tunnel addresses for a dev package. Any file changed after signing breaks the package.
+3. `./package-eac.py --tools <EAC tools> --keys <key folder> --out <new folder>` adds the launcher, signs, verifies and zips. `--realtime` and `--webservice` set tunnel addresses for a dev package, `--login-token` (with `--realtime`) the signed login. Any file changed after signing breaks the package.
 
 On the player's PC: run `EasyAntiCheat\EasyAntiCheat_EOS_Setup.exe install <productId>` once as administrator, then start `start_protected_game.exe`. The log (`Player.log`) shows `[eac] client is protected` and, in a game room, `[eac] signed in to EOS` and `[eac] session started`. Starting `UberStrike.exe` directly gives `[eac] not protected` and restarts the game once through the launcher.
 

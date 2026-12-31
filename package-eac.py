@@ -30,6 +30,8 @@ def main():
     p.add_argument("--login-token", action="store_true", help="with --realtime: log in with the signed token of the web service (server with UBER_DEV_AUTH=false)")
     p.add_argument("--webservice", help="dev only: web service base URL (Cloudflare tunnel URL)")
     a = p.parse_args()
+    if a.login_token and not a.realtime:
+        p.error("--login-token needs --realtime")
 
     data = a.build / "UberStrike_Data"
     config_path = data / "StreamingAssets/eos-config.json"
@@ -40,7 +42,14 @@ def main():
     if a.out.exists():
         sys.exit(f"{a.out} exists already, choose a new folder")
     config = json.loads(config_path.read_text())
+    try:
+        package(a, config)
+    except BaseException:
+        shutil.rmtree(a.out, ignore_errors=True)  # an unsigned folder must not look like a package
+        raise
 
+
+def package(a, config):
     shutil.copytree(a.build, a.out)
     shutil.copytree(a.tools / "win/dist", a.out, dirs_exist_ok=True)
 

@@ -165,11 +165,16 @@ namespace UberStrike.Realtime.NakamaAdapter
             const string restarted = "-eacrestarted";
             string folder = Path.GetDirectoryName(Application.dataPath);
             string launcher = Path.Combine(folder, "start_protected_game.exe");
-            if (!File.Exists(launcher) || Array.IndexOf(Environment.GetCommandLineArgs(), restarted) >= 0)
+            string[] args = Environment.GetCommandLineArgs();
+            if (!File.Exists(launcher) || Array.IndexOf(args, restarted) >= 0)
                 return;
             try
             {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(launcher, restarted) { WorkingDirectory = folder, UseShellExecute = false });
+                // keep the other arguments (-nakama ...): the launcher passes them on to the game
+                string line = restarted;
+                for (int i = 1; i < args.Length; i++)
+                    line += " \"" + args[i].Replace("\"", "\\\"") + "\"";
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(launcher, line) { WorkingDirectory = folder, UseShellExecute = false });
                 Debug.Log("[eac] restarting through start_protected_game.exe");
                 Application.Quit();
             }

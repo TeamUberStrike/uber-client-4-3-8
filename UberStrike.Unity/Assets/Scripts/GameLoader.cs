@@ -1,5 +1,6 @@
 ﻿using UberStrike.Realtime.Common;
 using System.Collections;
+using Cmune.DataCenter.Common.Entities;
 using UnityEngine;
 using Cmune.Util;
 using UberStrike.Core.Types;
@@ -27,6 +28,14 @@ public class GameLoader : Singleton<GameLoader>
         return (game.GameModifierFlags & ProtectedGame) != 0;
     }
 
+    /// <summary>
+    /// Protected games are for players with Easy Anti-Cheat and for admins, who may look at every game. The server checks both.
+    /// </summary>
+    public static bool CanJoinProtected
+    {
+        get { return EasyAntiCheat.Protected || PlayerDataManager.AccessLevel >= MemberAccessLevel.Admin; }
+    }
+
     public void CreateGame(UberstrikeMap map, string name = " ", string password = "", int timeLimit = 0, int killLimit = 1, int playerLimit = 1, GameModeType mode = GameModeType.None, GameFlags.GAME_FLAGS flags = 0)
     {
         GameMetaData gameData = new GameMetaData(CmuneNetworkManager.RoomCreationMethod,
@@ -47,7 +56,7 @@ public class GameLoader : Singleton<GameLoader>
 
     public void JoinGame(GameMetaData data)
     {
-        if (data != null && IsProtected(data) && !EasyAntiCheat.Protected)
+        if (data != null && IsProtected(data) && !CanJoinProtected)
         {
             PopupSystem.ShowMessage(LocalizedStrings.Error, LocalizedStrings.ThisGameNeedsAntiCheat, PopupSystem.AlertType.OK, null);
         }
