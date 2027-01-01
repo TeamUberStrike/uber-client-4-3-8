@@ -66,7 +66,7 @@ GitVersion is required for local builds:
 
 `GitVersion.yml` is in the v7 format — GitVersion 7.x (or later) is required; older 5.x/6.x releases will reject it.
 
-**Release:** write `+semver: minor` (or `patch`, `major`) into the title of the pull request. Only the title gets to `main`, so a commit message in the branch has no effect. After the merge GitHub creates the git tag, like `v4.4.0`, and builds the Easy Anti-Cheat package for production (`.github/workflows/unity-builds.yml`), for now no other platform. Only the first tag `v4.3.8` comes without it. A tag that you push yourself is built the same way. All other builds use the dev servers. The web service only lets versions in that are in its database, so add the new one there first. After the tag `v4.3.8` all other builds of `main` are already called 4.3.9 (`4.3.9-main.1`), so it needs that one too.
+**Release:** write `+semver: minor` (or `patch`, `major`) into the title of the pull request. Only the title gets to `main`, so a commit message in the branch has no effect. After the merge GitHub creates the git tag, like `v4.4.0`, and builds the Easy Anti-Cheat package for production (`.github/workflows/unity-builds.yml`), for now no other platform. Only the first tag `v4.3.8` comes without it. A tag that you push yourself is built the same way. All other builds use the dev servers. The web service only lets versions in that are in its database, so add the new one there first, with its maps. Builds after the tag `v4.3.8` keep its version (`4.3.8-main.1`) and need no new entry.
 
 A tag makes `UberStrikeSetup-<tag>`, the download for players, and `UberStrike-Windows-EAC-<version>`, the signed files in it. To sign them, GitHub needs our key as two secrets in the environment `Unity`:
 
