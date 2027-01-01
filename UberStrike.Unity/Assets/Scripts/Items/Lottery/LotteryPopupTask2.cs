@@ -27,24 +27,37 @@ public class LotteryPopupTask2
 
     private IEnumerator StartTask()
     {
-        while (_state == State.None)
+        while (!_popup.IsLotteryReturned)
         {
-            yield return new WaitForEndOfFrame();
-        }
+            while (_state == State.None)
+            {
+                if (_popup.IsClosed) yield break;
+                yield return new WaitForEndOfFrame();
+            }
 
-        if (_state == State.Rolled)
-        {
             _popup.IsWaiting = true;
             _popup.IsUIDisabled = true;
 
             float time = 0;
-            while (!_popup.IsLotteryReturned || time < MinWaitingTime)
+            while (!(_popup.IsLotteryReturned || _popup.IsLotteryFailed) || time < MinWaitingTime)
             {
                 time += Time.deltaTime;
                 yield return new WaitForEndOfFrame();
             }
 
             _popup.IsWaiting = false;
+
+            //the server gave no prize: let the player try again or leave
+            if (_popup.IsLotteryFailed)
+            {
+                _state = State.None;
+                _popup.IsUIDisabled = false;
+                PopupSystem.ShowMessage(LocalizedStrings.Error, "The spin did not work. Please try again later.", PopupSystem.AlertType.OK);
+            }
+        }
+
+        if (_state == State.Rolled)
+        {
 
             //play expolosion effect
             PrefabManager.Instance.InstantiateLotteryEffect();

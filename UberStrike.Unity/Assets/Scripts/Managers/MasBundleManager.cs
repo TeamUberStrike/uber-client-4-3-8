@@ -23,6 +23,11 @@ public class MasBundleManager : Singleton<MasBundleManager>
 
     public int Count { get; private set; }
 
+    /// <summary>
+    /// True while the bundles come from the client because the server has none (development builds only)
+    /// </summary>
+    public bool IsPreview { get; private set; }
+
     private bool _canMakeMasPayments = false;
     public bool CanMakeMasPayments
     {
@@ -89,6 +94,18 @@ public class MasBundleManager : Singleton<MasBundleManager>
 
     public void Initialize()
     {
+        // Runs on every login
+        _bundlesPerCategory.Clear();
+        Count = 0;
+        IsPreview = false;
+
+        // The other channels have no store, so there is nothing to ask the server for
+        if (!HasStore)
+        {
+            if (BundlePreview.IsAllowed) SetPreviewBundles();
+            return;
+        }
+
         // Get the Mac App Store packs 
         if (Application.isEditor || ApplicationDataManager.Channel == ChannelType.MacAppStore)
         {
@@ -102,6 +119,68 @@ public class MasBundleManager : Singleton<MasBundleManager>
                 (bundles) => SetBundles(bundles),
                 (exception) => CmuneDebug.LogError("Error getting bundles from the server."));
         }
+    }
+
+    public static bool HasStore
+    {
+        get
+        {
+            return Application.isEditor
+                || ApplicationDataManager.Channel == ChannelType.MacAppStore
+                || ApplicationDataManager.Channel == ChannelType.IPad
+                || ApplicationDataManager.Channel == ChannelType.IPhone;
+        }
+    }
+
+    private void SetPreviewBundles()
+    {
+        IsPreview = true;
+        foreach (var bundle in BundlePreview.Load())
+        {
+            bundle.IsOwned = IsItemPackOwned(bundle.BundleView.BundleItemViews);
+            AddBundle(bundle);
+            Count++;
+        }
+        Debug.Log("[Bundles] The server has no bundles, showing the preview: " + Count);
+    }
+
+    private void AddBundle(MasBundleUnityView bundle)
+    {
+        List<MasBundleUnityView> bundles;
+        if (!_bundlesPerCategory.TryGetValue(bundle.Category, out bundles))
+        {
+            bundles = new List<MasBundleUnityView>();
+            _bundlesPerCategory[bundle.Category] = bundles;
+        }
+
+        bundles.Add(bundle);
+    }
+
+    public void ShowPreviewMessage(MasBundleUnityView bundle)
+    {
+        PopupSystem.ShowMessage(bundle.BundleView.Name, "This is a preview. The server has no bundles yet, so nothing is paid and nothing is added to your inventory.", PopupSystem.AlertType.Cancel, null, string.Empty, null, LocalizedStrings.OkCaps);
+    }
+
+    /// <summary>
+    /// Opens a bundle on its shop page. The shop has to be the current page.
+    /// </summary>
+    public static void ShowInShop(MasBundleUnityView bundle)
+    {
+        CmuneEventHandler.Route(new SelectShopAreaEvent() { ShopArea = ShopArea.Packs });
+        PopupSystem.Show(new MasBundlePopup(bundle));
+    }
+
+    /// <summary>
+    /// The server has no call to give a bundle to another player yet, so there is only the preview
+    /// </summary>
+    public bool CanGift { get { return IsPreview; } }
+
+    public void GiftBundle(MasBundleUnityView bundle, PublicProfileView friend)
+    {
+        if (!CanGift) return;
+
+        InboxManager.Instance.AddGiftPreview(bundle.BundleView.Id);
+        PopupSystem.ShowMessage(bundle.BundleView.Name, string.Format("This is a preview. The server can not send gifts yet, so nothing is paid and {0} gets nothing. Your own inbox shows what {0} would get.", friend.Name), PopupSystem.AlertType.Cancel, null, string.Empty, null, LocalizedStrings.OkCaps);
     }
 
     private void SetBundles(List<BundleView> bundleViews)
@@ -122,18 +201,15 @@ public class MasBundleManager : Singleton<MasBundleManager>
 
                 if (!string.IsNullOrEmpty(uniqueId))
                 {
-                    List<MasBundleUnityView> bundles;
-                    if (!_bundlesPerCategory.TryGetValue(view.Category, out bundles))
-                    {
-                        bundles = new List<MasBundleUnityView>();
-                        _bundlesPerCategory[view.Category] = bundles;
-                    }
-
-                    bundles.Add(new MasBundleUnityView(view));
+                    AddBundle(new MasBundleUnityView(view));
                 }
             }
 
             GetStoreKitProductData();
+        }
+        else if (BundlePreview.IsAllowed)
+        {
+            SetPreviewBundles();
         }
         else
         {

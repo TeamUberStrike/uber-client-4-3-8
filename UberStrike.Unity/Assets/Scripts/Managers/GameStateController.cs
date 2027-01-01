@@ -83,11 +83,13 @@ public class GameStateController : Singleton<GameStateController>
         }
     }
 
-    public void LoadTryWeaponMode(int itemId = 0)
+    /// <param name="onQuit">Where to go afterwards, null = the shop with the buy window of the weapon</param>
+    public void LoadTryWeaponMode(int itemId = 0, Action onQuit = null)
     {
         BackgroundMusicPlayer.Instance.Stop();
 
         _shopTryWeaponState.ItemId = itemId;
+        _shopTryWeaponState.OnQuit = onQuit;
         StateMachine.SetState((int)GameStateId.TryWeapon);
     }
 

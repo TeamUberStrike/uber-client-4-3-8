@@ -1,0 +1,1164 @@
+{
+  "MysteryBoxes": [
+    {
+      "Id": 1,
+      "Name": "Angry Box of Shotguns",
+      "Description": "Win one of the shotguns inside!",
+      "Price": 500,
+      "Currency": "Credits",
+      "Category": "Starter",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/AngryShotgunsIcon",
+      "ImageUrl": "Lottery/AngryShotguns",
+      "ExposeItemsToPlayers": true,
+      "ItemsAttributed": 1,
+      "PointsAttributed": 0,
+      "PointsAttributedWeight": 0,
+      "CreditsAttributed": 0,
+      "CreditsAttributedWeight": 0,
+      "MysteryBoxItems": [
+        { "ItemId": 1013, "Name": "Snotgun", "Amount": 1, "Duration": "OneDay", "ItemWeight": 42 },
+        { "ItemId": 1015, "Name": "Thunderbuss", "Amount": 1, "Duration": "OneDay", "ItemWeight": 42 },
+        { "ItemId": 1298, "Name": "Vlad", "Amount": 1, "Duration": "SevenDays", "ItemWeight": 10 },
+        { "ItemId": 1014, "Name": "Pain Hammer", "Amount": 1, "Duration": "ThirtyDays", "ItemWeight": 5 },
+        { "ItemId": 1242, "Name": "Firewave", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 }
+      ]
+    },
+    {
+      "Id": 2,
+      "Name": "Sniper's Supply",
+      "Description": "Win one of the sniper rifles inside!",
+      "Price": 500,
+      "Currency": "Credits",
+      "Category": "Starter",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/SnipersSupplyIcon",
+      "ImageUrl": "Lottery/SnipersSupply",
+      "ExposeItemsToPlayers": true,
+      "ItemsAttributed": 1,
+      "PointsAttributed": 0,
+      "PointsAttributedWeight": 0,
+      "CreditsAttributed": 0,
+      "CreditsAttributedWeight": 0,
+      "MysteryBoxItems": [
+        { "ItemId": 1016, "Name": "Ordinator Rifle", "Amount": 1, "Duration": "OneDay", "ItemWeight": 42 },
+        { "ItemId": 1300, "Name": "Snap Shot", "Amount": 1, "Duration": "OneDay", "ItemWeight": 42 },
+        { "ItemId": 1239, "Name": "Nefarious Needler", "Amount": 1, "Duration": "SevenDays", "ItemWeight": 10 },
+        { "ItemId": 1017, "Name": "Deliverator", "Amount": 1, "Duration": "ThirtyDays", "ItemWeight": 5 },
+        { "ItemId": 1018, "Name": "Vanquisher", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 }
+      ]
+    },
+    {
+      "Id": 3,
+      "Name": "Crate O Cannons",
+      "Description": "Win one of the cannons inside!",
+      "Price": 500,
+      "Currency": "Credits",
+      "Category": "Starter",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/CrateOCannonsIcon",
+      "ImageUrl": "Lottery/CrateOCannons",
+      "ExposeItemsToPlayers": true,
+      "ItemsAttributed": 1,
+      "PointsAttributed": 0,
+      "PointsAttributedWeight": 0,
+      "CreditsAttributed": 0,
+      "CreditsAttributedWeight": 0,
+      "MysteryBoxItems": [
+        { "ItemId": 1299, "Name": "Ultima Cannon", "Amount": 1, "Duration": "OneDay", "ItemWeight": 42 },
+        { "ItemId": 1019, "Name": "Painzerfaust", "Amount": 1, "Duration": "OneDay", "ItemWeight": 42 },
+        { "ItemId": 1020, "Name": "Force Cannon", "Amount": 1, "Duration": "SevenDays", "ItemWeight": 10 },
+        { "ItemId": 1145, "Name": "Enigma Cannon", "Amount": 1, "Duration": "ThirtyDays", "ItemWeight": 5 },
+        { "ItemId": 1311, "Name": "The Lovewalking Gun", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 }
+      ]
+    },
+    {
+      "Id": 4,
+      "Name": "Gunners Goods",
+      "Description": "Win one of the machine guns inside!",
+      "Price": 500,
+      "Currency": "Credits",
+      "Category": "Starter",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/GunnersGoodsIcon",
+      "ImageUrl": "Lottery/GunnersGoods",
+      "ExposeItemsToPlayers": true,
+      "ItemsAttributed": 1,
+      "PointsAttributed": 0,
+      "PointsAttributedWeight": 0,
+      "CreditsAttributed": 0,
+      "CreditsAttributedWeight": 0,
+      "MysteryBoxItems": [
+        { "ItemId": 1241, "Name": "Sabertooth", "Amount": 1, "Duration": "OneDay", "ItemWeight": 42 },
+        { "ItemId": 1012, "Name": "Battlesnake", "Amount": 1, "Duration": "OneDay", "ItemWeight": 42 },
+        { "ItemId": 1011, "Name": "Shadow Gun", "Amount": 1, "Duration": "SevenDays", "ItemWeight": 10 },
+        { "ItemId": 1146, "Name": "UMG", "Amount": 1, "Duration": "ThirtyDays", "ItemWeight": 5 },
+        { "ItemId": 1359, "Name": "UZI", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 }
+      ]
+    },
+    {
+      "Id": 7,
+      "Name": "Snake Special",
+      "Description": "Try your luck to win one exclusive snake item!",
+      "Price": 1950,
+      "Currency": "Credits",
+      "Category": "Elite",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/SnakeEditionIcon",
+      "ImageUrl": "Lottery/SnakeEdition",
+      "ExposeItemsToPlayers": true,
+      "ItemsAttributed": 1,
+      "PointsAttributed": 3500,
+      "PointsAttributedWeight": 495,
+      "CreditsAttributed": 0,
+      "CreditsAttributedWeight": 0,
+      "MysteryBoxItems": [
+        { "ItemId": 3085, "Name": "AWP [Snake]", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 },
+        { "ItemId": 3073, "Name": "AK-47 [Snake]", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 },
+        { "ItemId": 3081, "Name": "Particle Lance [Snake]", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 },
+        { "ItemId": 3079, "Name": "SPAS-12 [Snake]", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 },
+        { "ItemId": 3066, "Name": "Boomslang", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 }
+      ]
+    },
+    {
+      "Id": 8,
+      "Name": "Dragon Special",
+      "Description": "Try your luck to win one exclusive dragon item!",
+      "Price": 1950,
+      "Currency": "Credits",
+      "Category": "Elite",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/DragonWeaponsIcon",
+      "ImageUrl": "Lottery/DragonWeapons",
+      "ExposeItemsToPlayers": true,
+      "ItemsAttributed": 1,
+      "PointsAttributed": 3500,
+      "PointsAttributedWeight": 792,
+      "CreditsAttributed": 0,
+      "CreditsAttributedWeight": 0,
+      "MysteryBoxItems": [
+        { "ItemId": 1301, "Name": "Vanquisher Dragon", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 },
+        { "ItemId": 1316, "Name": "Particle Lance Dragon", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 },
+        { "ItemId": 1313, "Name": "Battlesnake Dragon", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 },
+        { "ItemId": 1315, "Name": "Enigma Cannon Dragon", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 },
+        { "ItemId": 1314, "Name": "Thunderbuss Dragon", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 },
+        { "ItemId": 1303, "Name": "UMG Dragon", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 },
+        { "ItemId": 1302, "Name": "Magma Rifle Dragon", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 },
+        { "ItemId": 1312, "Name": "Mythic Edge Dragon", "Amount": 1, "Duration": "Permanent", "ItemWeight": 1 }
+      ]
+    }
+  ],
+  "LuckyDraws": [
+    {
+      "Id": 1,
+      "Name": "AWP Classic",
+      "Description": "Play to win the AWP Classic!",
+      "Price": 650,
+      "Currency": "Credits",
+      "Category": "Pro",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/AwpClassicIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 1,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/Points1000",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 1000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 2,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/Points1500",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 1500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 3,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/AwpClassic",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1355, "Name": "AWP", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 2,
+      "Name": "SPAS-12 Classic",
+      "Description": "Play to win the SPAS-12 Classic!",
+      "Price": 650,
+      "Currency": "Credits",
+      "Category": "Pro",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/SpasClassicIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 4,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/Points1000",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 1000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 5,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/Points1500",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 1500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 6,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/SpasClassic",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1374, "Name": "SPAS-12", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 3,
+      "Name": "SIG-552 Classic",
+      "Description": "Play to win the SIG-552 Classic!",
+      "Price": 650,
+      "Currency": "Credits",
+      "Category": "Pro",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/SigClassicIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 7,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/Points1000",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 1000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 8,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/Points1500",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 1500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 9,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/SigClassic",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1370, "Name": "SIG 552", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 4,
+      "Name": "Particle Lance",
+      "Description": "Play to win the Particle Lance!",
+      "Price": 650,
+      "Currency": "Credits",
+      "Category": "Pro",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/ParticleLanceIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 10,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/Points1000",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 1000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 11,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/Points1500",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 1500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 12,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/ParticleLancePerm",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1147, "Name": "Particle Lance", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 5,
+      "Name": "Ophion",
+      "Description": "Play to win the Ophion!",
+      "Price": 1000,
+      "Currency": "Credits",
+      "Category": "Pro",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/OphionIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 13,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/Points2000Green",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 2000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 14,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/Points3000",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 15,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/Ophion",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1438, "Name": "Crown of Ophion", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1437, "Name": "Guard of Ophion", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1435, "Name": "Axis of Ophion", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1434, "Name": "Torch of Ophion", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1439, "Name": "Spurs of Ophion", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 7,
+      "Name": "Ophion Scout",
+      "Description": "Play to win the Ophion Scout!",
+      "Price": 1000,
+      "Currency": "Credits",
+      "Category": "Pro",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/OphionScoutIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 19,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/Points2000Green",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 2000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 20,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/Points3000",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 21,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/OphionScout",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1429, "Name": "Crown of Ophion Scout", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1430, "Name": "Guard of Ophion Scout", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1431, "Name": "Axis of Ophion Scout", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1432, "Name": "Torch of Helios", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1428, "Name": "Spurs of Helios", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 25,
+      "Name": "The Smiler",
+      "Description": "Play to win the Smiler!",
+      "Price": 1000,
+      "Currency": "Credits",
+      "Category": "Pro",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/SmilerIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 73,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/SmilerGold",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 2000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1456, "Name": "The Golden Mask", "Amount": 1, "Duration": "SevenDays" }
+          ]
+        },
+        {
+          "Id": 74,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/SmilerSanity",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1512, "Name": "The Mask of Sanity", "Amount": 1, "Duration": "ThirtyDays" }
+          ]
+        },
+        {
+          "Id": 75,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/Smiler",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1511, "Name": "The Smiler", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 8,
+      "Name": "Eos",
+      "Description": "Play to win the Eos!",
+      "Price": 650,
+      "Currency": "Credits",
+      "Category": "Pro",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/EosIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 22,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/Points1000",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 1000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 23,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/Points1500",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 1500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 24,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/Eos",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1454, "Name": "Eos", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 16,
+      "Name": "Sentai Samurai Silver",
+      "Description": "Play to win the Sentai Samurai Silver!",
+      "Price": 1200,
+      "Currency": "Credits",
+      "Category": "Pro",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/SentaiIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 46,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/Points2000Green",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 2000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 47,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/Points3000",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 48,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/Sentai",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1570, "Name": "White Sentai Samurai Helmet", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1573, "Name": "White Sentai Samurai Harness", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1572, "Name": "White Sentai Samurai Greaves", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1571, "Name": "White Sentai Samurai Gloves", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1569, "Name": "White Sentai Samurai Boots", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 10,
+      "Name": "AWP Special",
+      "Description": "Win one of the special editions of The AWP!",
+      "Price": 1950,
+      "Currency": "Credits",
+      "Category": "Elite",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/AwpSpecialIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 28,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/AwpBlack",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1356, "Name": "AWP Black", "Amount": 1, "Duration": "SevenDays" }
+          ]
+        },
+        {
+          "Id": 29,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/AwpCamo",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 4500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1357, "Name": "AWP Camo", "Amount": 1, "Duration": "ThirtyDays" }
+          ]
+        },
+        {
+          "Id": 30,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/AwpTiger",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1358, "Name": "AWP Tiger", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 11,
+      "Name": "SPAS-12 Special",
+      "Description": "Win one of the special editions of the SPAS-12!",
+      "Price": 1950,
+      "Currency": "Credits",
+      "Category": "Elite",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/SpasSpecialIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 31,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/SpasBlack",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1377, "Name": "SPAS-12 Black", "Amount": 1, "Duration": "SevenDays" }
+          ]
+        },
+        {
+          "Id": 32,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/SpasCamo",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 4500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1375, "Name": "SPAS-12 Camo", "Amount": 1, "Duration": "ThirtyDays" }
+          ]
+        },
+        {
+          "Id": 33,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/SpasTiger",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1376, "Name": "SPAS-12 Tiger", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 12,
+      "Name": "SIG 552 Special",
+      "Description": "Win one of the special editions of the SIG-552!",
+      "Price": 1950,
+      "Currency": "Credits",
+      "Category": "Elite",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/SigSpecialIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 34,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/SigBlack",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1373, "Name": "SIG 552 Black", "Amount": 1, "Duration": "SevenDays" }
+          ]
+        },
+        {
+          "Id": 35,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/SigCamo",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 4500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1371, "Name": "SIG 552 Camo", "Amount": 1, "Duration": "ThirtyDays" }
+          ]
+        },
+        {
+          "Id": 36,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/SigTiger",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1372, "Name": "SIG 552 Tiger", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 13,
+      "Name": "AK-47 Special",
+      "Description": "Win one of the special editions of the AK-47!",
+      "Price": 1750,
+      "Currency": "Credits",
+      "Category": "Elite",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/AkTigerIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 37,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/AkBlack",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1478, "Name": "AK-47 Black", "Amount": 1, "Duration": "SevenDays" }
+          ]
+        },
+        {
+          "Id": 38,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/AkCamo30",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 4500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1479, "Name": "AK-47 Camo", "Amount": 1, "Duration": "ThirtyDays" }
+          ]
+        },
+        {
+          "Id": 39,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/AkTiger",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1480, "Name": "AK-47 Tiger", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 17,
+      "Name": "M4A1 Special",
+      "Description": "Win one of the special editions of the M4A1!",
+      "Price": 1750,
+      "Currency": "Credits",
+      "Category": "Elite",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/M4SpecialIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 49,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/M4Black",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1486, "Name": "M4A1 Black", "Amount": 1, "Duration": "SevenDays" }
+          ]
+        },
+        {
+          "Id": 50,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/M4Camo",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 4500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1487, "Name": "M4A1 Camo", "Amount": 1, "Duration": "ThirtyDays" }
+          ]
+        },
+        {
+          "Id": 51,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/M4Tiger",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1488, "Name": "M4A1 Tiger", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 18,
+      "Name": "M4A1 Silenced Special",
+      "Description": "Win one of the special editions of the M4A1 Silenced!",
+      "Price": 1750,
+      "Currency": "Credits",
+      "Category": "Elite",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/M4sSpecialIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 52,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/M4sBlack",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1508, "Name": "M4A1 Silenced Black", "Amount": 1, "Duration": "SevenDays" }
+          ]
+        },
+        {
+          "Id": 53,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/M4sCamo",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 4500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1506, "Name": "M4A1 Silenced Camo", "Amount": 1, "Duration": "ThirtyDays" }
+          ]
+        },
+        {
+          "Id": 54,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/M4sTiger",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1509, "Name": "M4A1 Silenced Tiger", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 19,
+      "Name": "UZI Special",
+      "Description": "Win one of the special editions of the UZI!",
+      "Price": 1950,
+      "Currency": "Credits",
+      "Category": "Elite",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/UziSpecialIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 55,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/Uzi7",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1359, "Name": "UZI", "Amount": 1, "Duration": "SevenDays" }
+          ]
+        },
+        {
+          "Id": 56,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/UziCamo",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 4500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1360, "Name": "UZI Camo", "Amount": 1, "Duration": "ThirtyDays" }
+          ]
+        },
+        {
+          "Id": 57,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/UziTiger",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1489, "Name": "UZI Tiger", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 20,
+      "Name": "G3 SG/1 Special",
+      "Description": "Win one of the special editions of the G3 SG/1!",
+      "Price": 1550,
+      "Currency": "Credits",
+      "Category": "Elite",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/G3SpecialIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 58,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/G3Black",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1537, "Name": "G3 SG/1 Black", "Amount": 1, "Duration": "SevenDays" }
+          ]
+        },
+        {
+          "Id": 59,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/G3Camo",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 4500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1543, "Name": "G3 SG/1 Camo", "Amount": 1, "Duration": "ThirtyDays" }
+          ]
+        },
+        {
+          "Id": 60,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/G3Tiger",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1542, "Name": "G3 SG/1 Tiger", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 21,
+      "Name": "MSR Special",
+      "Description": "Win one of the special editions of the MSR!",
+      "Price": 1550,
+      "Currency": "Credits",
+      "Category": "Elite",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/MsrSpecialIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 61,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/MsrBlack",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1545, "Name": "MSR Black", "Amount": 1, "Duration": "SevenDays" }
+          ]
+        },
+        {
+          "Id": 62,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/MsrCamo",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 4500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1544, "Name": "MSR Camo", "Amount": 1, "Duration": "ThirtyDays" }
+          ]
+        },
+        {
+          "Id": 63,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/MsrTiger",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1546, "Name": "MSR Tiger", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 22,
+      "Name": "The Persuader Special",
+      "Description": "Win one of the special editions of The Persuader!",
+      "Price": 1550,
+      "Currency": "Credits",
+      "Category": "Elite",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/PersuaderSpecialIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 64,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/PersuaderBlack",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1539, "Name": "The Persuader Black", "Amount": 1, "Duration": "SevenDays" }
+          ]
+        },
+        {
+          "Id": 65,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/PersuaderGold",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 4500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1547, "Name": "The Persuader Gold", "Amount": 1, "Duration": "ThirtyDays" }
+          ]
+        },
+        {
+          "Id": 66,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/PersuaderTiger",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1550, "Name": "The Persuader Tiger", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 23,
+      "Name": "USP .45 Special",
+      "Description": "Win one of the special editions of the USP .45!",
+      "Price": 1550,
+      "Currency": "Credits",
+      "Category": "Elite",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/UspSpecialIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 67,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/UspBlack",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1365, "Name": "USP .45 Black", "Amount": 1, "Duration": "SevenDays" }
+          ]
+        },
+        {
+          "Id": 68,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/UspCamo",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 4500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1364, "Name": "USP .45 Camo", "Amount": 1, "Duration": "ThirtyDays" }
+          ]
+        },
+        {
+          "Id": 69,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/UspTiger",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1366, "Name": "USP .45 Tiger", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 24,
+      "Name": "USP .45 Silenced Special",
+      "Description": "Win one of the special editions of the USP .45 Silenced!",
+      "Price": 1550,
+      "Currency": "Credits",
+      "Category": "Elite",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/UspSSpecialIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 70,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/UspSBlack",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1369, "Name": "USP .45 Silenced Black", "Amount": 1, "Duration": "SevenDays" }
+          ]
+        },
+        {
+          "Id": 71,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/UspSCamo",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 4500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1368, "Name": "USP .45 Silenced Camo", "Amount": 1, "Duration": "ThirtyDays" }
+          ]
+        },
+        {
+          "Id": 72,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/UspSTiger",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1382, "Name": "USP .45 Silenced Tiger", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 14,
+      "Name": "Ophion Scout Camo",
+      "Description": "Play to win the Ophion Scout Camo!",
+      "Price": 1200,
+      "Currency": "Credits",
+      "Category": "Pro",
+      "IsAvailableInShop": true,
+      "IconUrl": "Lottery/OphionScoutCamoIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 40,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/Points2000Green",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 2000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 41,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/Points3000",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 3000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 42,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/OphionScoutCamo",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 0,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1450, "Name": "Crown of Ophion Scout Camo", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1451, "Name": "Guard of Ophion Scout Camo", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1452, "Name": "Axis of Ophion Scout Camo", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1449, "Name": "Torch of Helios Camo", "Amount": 1, "Duration": "Permanent" },
+            { "ItemId": 1448, "Name": "Spurs of Helios Camo", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 15,
+      "Name": "Daily Lucky Draw!",
+      "Description": "Click Play to claim a different gift every day!",
+      "Price": 0,
+      "Currency": "Points",
+      "Category": "Login",
+      "IsAvailableInShop": false,
+      "IconUrl": "Lottery/DailyIcon",
+      "LuckyDrawSets": [
+        {
+          "Id": 43,
+          "SetWeight": 94,
+          "ImageUrl": "Lottery/DailyGreen",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 500,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 44,
+          "SetWeight": 5,
+          "ImageUrl": "Lottery/DailyRed",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 1000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": []
+        },
+        {
+          "Id": 45,
+          "SetWeight": 1,
+          "ImageUrl": "Lottery/DailyYellow",
+          "ExposeItemsToPlayers": true,
+          "PointsAttributed": 2000,
+          "CreditsAttributed": 0,
+          "LuckyDrawSetItems": [
+            { "ItemId": 1362, "Name": "The Golden Gun", "Amount": 1, "Duration": "Permanent" }
+          ]
+        }
+      ]
+    }
+  ]
+}

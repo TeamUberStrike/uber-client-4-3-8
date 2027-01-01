@@ -59,6 +59,8 @@ public class HomePageGUI : MonoBehaviour
 
     private void OnGUI()
     {
+        if (GiftPopup.IsOpen) return;
+
         GUI.depth = (int)GuiDepth.Page;
         Matrix4x4 scaleMatrix = MobileMenuScale.Begin();
 

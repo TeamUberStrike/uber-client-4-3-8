@@ -1,4 +1,5 @@
 ﻿using System;
+using UberStrike.Core.Models.Views;
 using UnityEngine;
 
 public abstract class LotteryPopupDialog : IPopupDialog
@@ -19,12 +20,20 @@ public abstract class LotteryPopupDialog : IPopupDialog
     protected Action _onLotteryRolled;
     protected Action _onLotteryReturned;
     protected bool _showExitButton = true;
+    private readonly PopupEscapeKey _escapeKey = new PopupEscapeKey();
 
     public string Text { get; set; }
 
     public string Title { get; set; }
 
     public bool IsLotteryReturned { get; protected set; }
+
+    /// <summary>
+    /// The roll did not give a prize (server error). Cleared when the player tries again.
+    /// </summary>
+    public bool IsLotteryFailed { get; private set; }
+
+    public bool IsClosed { get; private set; }
 
     public bool IsVisible { get; set; }
 
@@ -39,6 +48,13 @@ public abstract class LotteryPopupDialog : IPopupDialog
 
     public void OnGUI()
     {
+        // Like a click next to the window
+        if (_escapeKey.IsPressed() && ClickAnywhereToExit && !IsUIDisabled)
+        {
+            ClosePopup();
+            return;
+        }
+
         // Both-sides safe area, so the popup is centred on the screen.
         Matrix4x4 scaleMatrix = MobileMenuScale.BeginBothSides();
 
@@ -61,9 +77,7 @@ public abstract class LotteryPopupDialog : IPopupDialog
             float exitButtonSize = mobileExitButton ? 45 : 20;
             if (_showExitButton && GUI.Button(new Rect(rect.width - exitButtonSize, 0, exitButtonSize, exitButtonSize), "X", BlueStonez.friends_hidden_button))
             {
-                PopupSystem.HideMessage(this);
-                LotteryAudioPlayer.Instance.Stop();
-                BackgroundMusicPlayer.Instance.Play();
+                ClosePopup();
             }
 
             DrawPlayGUI(rect);
@@ -77,7 +91,7 @@ public abstract class LotteryPopupDialog : IPopupDialog
         }
 
         //if clicked anything that is not a button, we exit
-        if (ClickAnywhereToExit && Event.current.type == EventType.MouseDown && !rect.Contains(Event.current.mousePosition))//GUI.Button(new Rect(0, 0, Screen.width, Screen.height), GUIContent.none, GUIStyle.none))
+        if (ClickAnywhereToExit && !IsUIDisabled && Event.current.type == EventType.MouseDown && !IsInside(rect, Event.current.mousePosition))//GUI.Button(new Rect(0, 0, Screen.width, Screen.height), GUIContent.none, GUIStyle.none))
         {
             ClosePopup();
             Event.current.Use();
@@ -92,7 +106,9 @@ public abstract class LotteryPopupDialog : IPopupDialog
     { }
 
     public virtual void OnHide()
-    { }
+    {
+        IsClosed = true;
+    }
 
     public void SetRollCallback(Action onLotteryRolled)
     {
@@ -107,6 +123,31 @@ public abstract class LotteryPopupDialog : IPopupDialog
     public abstract LotteryWinningPopup ShowReward();
 
     protected abstract void DrawPlayGUI(Rect rect);
+
+    protected void StartRoll()
+    {
+        IsLotteryFailed = false;
+
+        if (_onLotteryRolled != null)
+        {
+            _onLotteryRolled();
+        }
+    }
+
+    protected void FailRoll(string reason)
+    {
+        Debug.LogError("[Lottery] Roll failed: " + reason);
+        IsLotteryFailed = true;
+    }
+
+    protected static bool DrawPlayButton(Rect rect, ItemPrice price, string freeText = "FREE SPIN")
+    {
+        Rect buttonRect = new Rect(rect.width * 0.5f - 70, rect.height - 47, 140, 30);
+
+        return price.Price > 0 ?
+            GUITools.PriceButton(buttonRect, price.PriceTag(), BlueStonez.buttongold_large_price) :
+            GUI.Button(buttonRect, freeText, BlueStonez.buttongold_large);
+    }
 
     protected void DrawNaviArrows(Rect rect, LotteryShopItem item)
     {
@@ -127,9 +168,19 @@ public abstract class LotteryPopupDialog : IPopupDialog
     protected void ClosePopup()
     {
         PopupSystem.HideMessage(this);
+        LotteryAudioPlayer.Instance.Stop();
+        BackgroundMusicPlayer.Instance.Play();
     }
 
-    private Rect GetPosition()
+    /// <summary>
+    /// A click outside closes the window
+    /// </summary>
+    protected virtual bool IsInside(Rect window, Vector2 position)
+    {
+        return window.Contains(position);
+    }
+
+    protected virtual Rect GetPosition()
     {
         //center against the virtual (scaled) screen
         float offsetX = (MobileMenuScale.VirtualWidth - Width) * 0.5f;

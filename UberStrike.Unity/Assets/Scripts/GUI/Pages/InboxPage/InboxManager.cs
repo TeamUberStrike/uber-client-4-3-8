@@ -1,6 +1,7 @@
 ﻿
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Cmune.DataCenter.Common.Entities;
 using Cmune.Util;
 using UnityEngine;
@@ -25,6 +26,8 @@ public class InboxManager : Singleton<InboxManager>
 
     #region Fields
     public int _unreadMessageCount;
+    private int _giftPreviewId;
+    private readonly List<InboxGift> _pendingGifts = new List<InboxGift>();
     private Dictionary<int, InboxThread> _allThreads = new Dictionary<int, InboxThread>();
     private List<InboxThread> _sortedAllThreads = new List<InboxThread>();
     private int _curThreadsPageIndex = 0;
@@ -85,18 +88,30 @@ public class InboxManager : Singleton<InboxManager>
         _sortedAllThreads.Sort((t1, t2) => t2.LastMessageDateTime.CompareTo(t1.LastMessageDateTime));
 
         _unreadMessageCount = 0;
+        _pendingGifts.Clear();
         foreach (InboxThread th in _sortedAllThreads)
         {
             if (th.HasUnreadMessage)
             {
                 _unreadMessageCount++;
             }
+            _pendingGifts.AddRange(th.PendingGifts.Reverse());
         }
     }
 
     public bool HasUnreadMessages
     {
         get { return _unreadMessageCount > 0; }
+    }
+
+    /// <summary>
+    /// The received gifts nobody has answered yet, the newest first
+    /// </summary>
+    public List<InboxGift> PendingGifts { get { return _pendingGifts; } }
+
+    public bool HasUnreadGift
+    {
+        get { return _pendingGifts.Exists(g => !g.IsSeen); }
     }
 
     public bool HasUnreadRequests
@@ -279,6 +294,11 @@ public class InboxManager : Singleton<InboxManager>
         }
 
         UpdateNewMessageCount();
+
+        foreach (var thread in _sortedAllThreads)
+        {
+            thread.LoadGifts();
+        }
     }
 
     private void OnGetMessages(int threadId, List<PrivateMessageView> messages)
@@ -287,6 +307,7 @@ public class InboxManager : Singleton<InboxManager>
         if (_allThreads.TryGetValue(threadId, out thread))
         {
             thread.AddMessages(messages);
+            UpdateNewMessageCount();
         }
         else
         {
@@ -315,6 +336,12 @@ public class InboxManager : Singleton<InboxManager>
         if (privateMessage != null)
         {
             AddMessageToThread(privateMessage.FromCmid, privateMessage);
+
+            // The server has put the gift into the inventory
+            if (InboxGift.Create(new InboxMessage(privateMessage, privateMessage.FromName, privateMessage.FromName), privateMessage.FromName) != null)
+            {
+                MonoRoutine.Start(ItemManager.Instance.StartGetInventory(false));
+            }
         }
         else
         {
@@ -342,8 +369,64 @@ public class InboxManager : Singleton<InboxManager>
         UpdateNewMessageCount();
     }
 
+    /// <summary>
+    /// Shows a gift on the home page
+    /// </summary>
+    internal void OpenGift(InboxGift gift)
+    {
+        if (gift.Bundle == null)
+        {
+            PopupSystem.ShowMessage(InboxGift.Title, "This gift can not be shown at the moment. Please try again later.", PopupSystem.AlertType.OK);
+            return;
+        }
+
+        gift.IsSeen = true;
+
+        InboxThread thread;
+        if (_allThreads.TryGetValue(gift.ThreadId, out thread) && thread.HasOnlyGifts && thread.PendingGifts.All(g => g.IsSeen))
+        {
+            thread.MarkAsRead();
+        }
+
+        MenuPageManager.Instance.LoadPage(PageType.Home);
+        PopupSystem.Show(new GiftPopup(gift));
+    }
+
+    /// <summary>
+    /// The gift was accepted or declined and leaves the inbox
+    /// </summary>
+    internal void AnswerGift(InboxGift gift)
+    {
+        gift.SetAnswered();
+        UpdateNewMessageCount();
+    }
+
+    /// <summary>
+    /// Puts a gift into the own inbox to show what the friend would get. Nothing is sent to the server.
+    /// </summary>
+    internal void AddGiftPreview(int bundleId)
+    {
+        AddMessageToThread(InboxThread.GiftPreviewCmid, new PrivateMessageView()
+        {
+            // The messages are sorted by their id
+            PrivateMessageId = ++_giftPreviewId,
+            FromCmid = InboxThread.GiftPreviewCmid,
+            FromName = PlayerDataManager.Name,
+            ToCmid = PlayerDataManager.Cmid,
+            DateSent = DateTime.Now,
+            ContentText = InboxGift.CreateContent(bundleId),
+            HasAttachment = true,
+        });
+    }
+
     internal void MarkThreadAsRead(int threadId)
     {
+        if (threadId == InboxThread.GiftPreviewCmid)
+        {
+            UpdateNewMessageCount();
+            return;
+        }
+
         UberStrike.WebService.Unity.PrivateMessageWebServiceClient.MarkThreadAsRead(PlayerDataManager.CmidSecure, threadId,
             () =>
             {

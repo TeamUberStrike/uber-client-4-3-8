@@ -99,12 +99,12 @@ public class ShopPageGUI : PageGUI
         _shopAreaSelection.Add(ShopArea.Inventory, new GUIContent(string.Empty, UberstrikeIcons.LabInventory, "Inventory"));
         _shopAreaSelection.Add(ShopArea.Shop, new GUIContent(string.Empty, UberstrikeIcons.LabShop, "Shop"));
         _shopAreaSelection.Add(ShopArea.MysteryBox, new GUIContent(string.Empty, UberstrikeTextures.IconLottery, "Mystery Box"));
-        if (Application.isEditor 
-            || ApplicationDataManager.Channel == ChannelType.MacAppStore 
-            || ApplicationDataManager.Channel == ChannelType.IPad 
-            || ApplicationDataManager.Channel == ChannelType.IPhone)
+        if (MasBundleManager.HasStore || BundlePreview.IsAllowed)
         {
             _shopAreaSelection.Add(ShopArea.Packs, new GUIContent(string.Empty, UberstrikeIcons.LabPacks, "Packs"));
+        }
+        if (MasBundleManager.HasStore)
+        {
             _shopAreaSelection.Add(ShopArea.Credits, new GUIContent(string.Empty, UberstrikeIcons.LabCredits, "Credits"));
         }
         _shopAreaSelection.OnSelectionChange += (area) =>

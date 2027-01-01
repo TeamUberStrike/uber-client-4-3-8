@@ -228,12 +228,25 @@ public class InboxPageGUI : MonoBehaviour
             _threadScroll = newThreadScroll;
             int y = 0;
 
+            // Every gift has its own card. The click opens another page, so the list may change only after the loop.
+            InboxGift clickedGift = null;
+            foreach (var gift in InboxManager.Instance.PendingGifts)
+            {
+                if (gift.DrawCard(new Rect(4, y + 6, _threadViewWidth - 4, InboxGift.CardHeight))) clickedGift = gift;
+                y += InboxGift.CardHeight + 8;
+            }
+            if (clickedGift != null)
+            {
+                SfxManager.Play2dAudioClip(SoundEffectType.UIButtonClick);
+                InboxManager.Instance.OpenGift(clickedGift);
+            }
+
             // foreach (var thread in InboxManager.Instance.AllThreads)
             for (int i = 0; i < InboxManager.Instance.ThreadCount; i++)
             {
                 var thread = InboxManager.Instance.AllThreads[i];
 
-                if (!string.IsNullOrEmpty(_searchMessage) && !thread.Contains(_searchMessage))
+                if (thread.HasOnlyGifts || !string.IsNullOrEmpty(_searchMessage) && !thread.Contains(_searchMessage))
                     continue;
 
                 y = thread.DrawThread(y, _threadViewWidth);

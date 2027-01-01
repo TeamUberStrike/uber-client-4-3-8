@@ -4,10 +4,11 @@ using Cmune.DataCenter.Common.Entities;
 public class InboxMessage
 {
 
-    public InboxMessage(PrivateMessageView view, string senderName)
+    public InboxMessage(PrivateMessageView view, string senderName, string threadName)
     {
         MessageView = view;
         SenderName = senderName;
+        Gift = InboxGift.Create(this, threadName);
     }
 
     #region Properties
@@ -24,7 +25,7 @@ public class InboxMessage
 
     public string Content
     {
-        get { return MessageView.ContentText; }
+        get { return Gift != null ? Gift.Text : MessageView.ContentText; }
     }
 
     public string SentDateString
@@ -35,6 +36,11 @@ public class InboxMessage
     public string SenderName { get; private set; }
 
     public PrivateMessageView MessageView { get; private set; }
+
+    /// <summary>
+    /// Set when the message is a bundle that was given as a gift
+    /// </summary>
+    public InboxGift Gift { get; private set; }
 
     #endregion
 }

@@ -9,6 +9,7 @@ public class MasBundleShopGUI
 {
     private Vector2 masterScrollPosition = Vector2.zero;
     private int scrollHeight = 0;
+    private Texture2D _newRibbon;
     private Dictionary<int, float> _alpha = new Dictionary<int, float>();
 
     public void Draw(Rect position)
@@ -28,6 +29,12 @@ public class MasBundleShopGUI
             else
             {
                 int yOffset = 4;
+                if (MasBundleManager.Instance.IsPreview)
+                {
+                    GUI.Label(new Rect(4, yOffset, position.width - 20, 20), "Preview: the server has no bundles yet, nothing is saved", BlueStonez.label_interparkbold_11pt_left);
+                    yOffset += 24;
+                }
+
                 foreach (BundleCategoryType category in Enum.GetValues(typeof(BundleCategoryType)))
                 {
                     if (category == BundleCategoryType.None) continue;
@@ -107,11 +114,17 @@ public class MasBundleShopGUI
             GUI.color = Color.white;
 
             masBundle.Icon.Draw(new Rect(4, 4, 75, 75));
+            if (masBundle.BundleView.IsPromoted)
+            {
+                // Over the corner of the icon, like the "NEW" of the shop items
+                if (_newRibbon == null) _newRibbon = Resources.Load<Texture2D>("Bundles/NewRibbon");
+                GUI.DrawTexture(new Rect(0, 0, 46, 46), _newRibbon);
+            }
             GUI.Label(new Rect(81, 0, position.width - 80, 44), masBundle.BundleView.Name, BlueStonez.label_interparkbold_13pt_left);
 
             GUI.enabled = !masBundle.IsOwned && masBundle.IsValid && GUITools.SaveClickIn(1);
             // Buy button
-            if (GUI.Button(new Rect(81, 51, position.width - 110, 20), (masBundle.IsOwned) ? new GUIContent("Purchased") : new GUIContent(masBundle.CurrencySymbol + masBundle.Price, masBundle.BundleView.Description), BlueStonez.buttongold_medium))
+            if (GUITools.PriceButton(new Rect(81, 51, position.width - 110, 20), (masBundle.IsOwned) ? new GUIContent("Purchased") : masBundle.PriceTag, BlueStonez.buttongold_medium))
             {
                 BuyBundle(masBundle);
             }
@@ -122,7 +135,11 @@ public class MasBundleShopGUI
 
     private void BuyBundle(MasBundleUnityView masBundleView)
     {
-        if (MasBundleManager.Instance.CanMakeMasPayments)
+        if (MasBundleManager.Instance.IsPreview)
+        {
+            MasBundleManager.Instance.ShowPreviewMessage(masBundleView);
+        }
+        else if (MasBundleManager.Instance.CanMakeMasPayments)
         {
             GUITools.Clicked();
             if (ScreenResolutionManager.IsFullScreen) ScreenResolutionManager.IsFullScreen = false;
