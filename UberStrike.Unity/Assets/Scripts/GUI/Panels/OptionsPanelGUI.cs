@@ -322,13 +322,9 @@ public class OptionsPanelGUI : PanelGuiBase
         _textureQuality = MasterTextureLimit - QualitySettings.globalTextureMipmapLimit;
         _queuedFrames = QualitySettings.maxQueuedFrames;
 
-        switch (_currentQuality)
-        {
-            case 1: QualitySettings.antiAliasing = 0; break;
-            case 2: QualitySettings.antiAliasing = 0; break;
-            case 3: QualitySettings.antiAliasing = 2; break;
-        }
-
+        // Only read the active AA here. This runs every time the panel opens, and
+        // forcing AA by quality level reset a saved custom value to Off. Choosing
+        // a preset still applies its AA via QualitySettings.SetQualityLevel.
         switch (QualitySettings.antiAliasing)
         {
             case 2: _antiAliasing = 1; break;
