@@ -107,6 +107,12 @@ public class CharacterMoveController
         set { _platform = value; }
     }
 
+    // Moves the player with the platform it stands on (see MovingPlatform.CarryRider).
+    public void Carry(Vector3 delta)
+    {
+        _transform.position += delta;
+    }
+
     public Vector3 CurrentVelocity
     {
         get { return _currentVelocity; }
@@ -320,30 +326,11 @@ public class CharacterMoveController
             GameState.LocalCharacter.Set(PlayerStates.JUMPING, true);
         }
 
-        Vector3 external;
-        if (IsGrounded && Platform)
-        {
-            external = Platform.GetMovementDelta();
-            //if movement goes up we remove the constant gravity
-            if (external.y > 0)
-                _currentVelocity.y = 0;
-        }
-        else
-        {
-            external = Vector3.zero;
-        }
-
         //clamp general vertical velocity
         _currentVelocity[1] = Mathf.Clamp(_currentVelocity[1], -150, 150);
 
         //perform physical movement
         _collisionFlag = _controller.Move(_currentVelocity * Time.deltaTime);
-
-        if (IsGrounded && Platform)
-        {
-            //move character on platform outside of physics (yhis is only needed if we use the controllers velocity to correct our own currentVelocity)
-            _transform.localPosition += external;
-        }
 
         _currentVelocity = _controller.velocity;
 
