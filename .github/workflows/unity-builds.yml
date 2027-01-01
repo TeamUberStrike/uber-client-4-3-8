@@ -150,6 +150,10 @@ jobs:
           docker run --rm --entrypoint ffmpeg "uberstrike/unity-webgl-ffmpeg:${UNITY_VERSION}" -hide_banner -version | head -1
           echo "image=uberstrike/unity-webgl-ffmpeg:${UNITY_VERSION}" >> "$GITHUB_OUTPUT"
 
+      - name: Epic's SDK for Easy Anti-Cheat
+        if: github.ref_type == 'tag'
+        run: git submodule update --init --depth 1
+
       # the file in the repository has the dev server and the dev login
       - name: Production realtime server
         if: github.ref_type == 'tag'

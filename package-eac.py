@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent / "UberStrike.Unity"
-TOOLS = ROOT / "Assets/Plugins/EOS/EAC~"  # Epic's launcher and signing tool, the build downloads them
+SDK = ROOT.parent / "References/EOS"  # submodule with Epic's launcher and signing tool
 EXE = "UberStrike.exe"
 
 
@@ -46,7 +46,7 @@ def main():
 
 def package(a, config):
     shutil.copytree(a.build, a.out)
-    shutil.copytree(TOOLS / "Launcher", a.out, dirs_exist_ok=True)
+    shutil.copytree(SDK / "PlatformSpecificAssets~/EOS/Windows", a.out, dirs_exist_ok=True)
     (a.out / "EACLauncher.exe").rename(a.out / "start_protected_game.exe")
 
     settings_path = a.out / "EasyAntiCheat/Settings.json"
@@ -66,12 +66,12 @@ def package(a, config):
         xml.write_text(text)
 
     # Unity writes to MonoBleedingEdge/etc at run time; Epic's default names the old Mono folder
-    cfg = (TOOLS / "Windows/anticheat_integritytool.cfg").read_text().replace(r'"Mono\\etc"', r'"MonoBleedingEdge\\etc"')
+    cfg = (SDK / "bin~/EAC/Windows/anticheat_integritytool.cfg").read_text().replace(r'"Mono\\etc"', r'"MonoBleedingEdge\\etc"')
     if "MonoBleedingEdge" not in cfg:
         sys.exit("anticheat_integritytool.cfg changed: the Mono folder is not excluded")
     with tempfile.TemporaryDirectory() as tmp:
-        # a copy: the file in the download is not executable
-        tool = Path(shutil.copy(TOOLS / ("Windows/anticheat_integritytool.exe" if sys.platform == "win32" else "Linux/anticheat_integritytool"), tmp))
+        # a copy: the file in the submodule is not executable
+        tool = Path(shutil.copy(SDK / "bin~/EAC" / ("Windows/anticheat_integritytool.exe" if sys.platform == "win32" else "Linux/anticheat_integritytool"), tmp))
         tool.chmod(0o755)
         cfg_path = Path(tmp) / "integrity.cfg"
         cfg_path.write_text(cfg)

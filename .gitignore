@@ -52,6 +52,6 @@ UberStrike.Unity/EditorConfiguration.xml
 
 .venv/
 
-# Easy Anti-Cheat, see README: Epic's SDK (proprietary)
+# Easy Anti-Cheat: the build copies Epic's SDK from the submodule References/EOS to here
 UberStrike.Unity/Assets/Plugins/EOS/
 UberStrike.Unity/Assets/Plugins/EOS.meta
