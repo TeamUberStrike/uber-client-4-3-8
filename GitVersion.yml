@@ -2,6 +2,7 @@ calculation:
   branches:
     main:
       label: main
+      increment: None # builds after a tag keep its version: the web service needs entries for every new one
     feature:
       label: "{BranchName}"
       mode: ContinuousDelivery

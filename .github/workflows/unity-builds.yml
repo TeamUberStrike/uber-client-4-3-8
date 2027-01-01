@@ -43,9 +43,6 @@ jobs:
       - name: Determine version
         id: gitversion
         uses: gittools/actions/gitversion/execute@v5
-        with:
-          overrideConfig: | # no counting after a tag (4.3.9-main.1): only a commit message makes a new version
-            calculation.branches.main.increment=None
 
       - name: Create the tag and start its build
         env:
