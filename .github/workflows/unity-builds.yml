@@ -165,7 +165,7 @@ jobs:
         with:
           projectPath: UberStrike.Unity
           targetPlatform: ${{ matrix.target }}
-          buildMethod: ${{ github.ref_type == 'tag' && 'SceneExporter.BuildWindows64StandaloneProd' || matrix.buildMethod }}
+          buildMethod: ${{ github.ref_type == 'tag' && 'SceneExporter.BuildWindows64StandaloneProdUnsigned' || matrix.buildMethod }}
           versioning: Custom
           version: ${{ steps.gitversion.outputs.informationalVersion }}
           customImage: ${{ steps.webglimage.outputs.image }}

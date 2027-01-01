@@ -432,20 +432,23 @@ public class SceneExporter
     [MenuItem("File/Build UberStrike/Production/Windows Standalone 64bit (EAC)")]
     public static void BuildWindows64StandaloneProd()
     {
+        string keys = System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile) + "/eac-keys";
+        if (!File.Exists(keys + "/base_private.key") || !File.Exists(keys + "/base_public.cer"))
+            throw new UnityEditor.Build.BuildFailedException("base_private.key or base_public.cer is missing in " + keys + ": see Easy Anti-Cheat in README.md");
+
+        BuildWindows64StandaloneProdUnsigned();
+        BuildWindowsSetup(keys);
+    }
+
+    // only for GitHub: unity-builds.yml signs after the build and fails without the keys
+    public static void BuildWindows64StandaloneProdUnsigned()
+    {
         BuildWindows64Standalone(BuildType.Prod, WebserviceLocation.Production);
-        BuildWindowsSetup();
     }
 
     // The download for players, Latest/UberStrikeSetup.exe: signs the build with our keys and packs it with Inno Setup
-    private static void BuildWindowsSetup()
+    private static void BuildWindowsSetup(string keys)
     {
-        string keys = System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile) + "/eac-keys";
-        if (!Directory.Exists(keys)) // so on GitHub, unity-builds.yml signs after the build
-        {
-            Debug.LogWarning("Not signed and no setup, " + keys + " is missing: see Easy Anti-Cheat in README.md");
-            return;
-        }
-
         bool windows = Application.platform == RuntimePlatform.WindowsEditor;
         string root = Path.GetFullPath(Application.dataPath + "/../..");
         string game = Path.GetFullPath(Application.dataPath + "/../Latest/UberStrike");
