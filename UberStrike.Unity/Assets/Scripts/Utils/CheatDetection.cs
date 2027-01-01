@@ -3,9 +3,9 @@ using System.Collections;
 using System.Collections.Generic;
 using Cmune.Realtime.Common.Security;
 using Cmune.Realtime.Photon.Client;
-using UberStrike.Core.Types;
 using UberStrike.Helper;
 using UberStrike.Realtime.Common;
+using UberStrike.Realtime.NakamaAdapter;
 using UnityEngine;
 using Cmune.Util;
 
@@ -13,7 +13,8 @@ public class CheatDetection : MonoBehaviour
 {
     // Weapon values are only written when the shop loads (ItemManager.AddItemToShop) and the movement values of a level
     // never, except StopSpeed. A different checksum = a cheat changed them.
-    private static readonly Dictionary<WeaponItemConfiguration, SecureMemory<int>> _weapons = new Dictionary<WeaponItemConfiguration, SecureMemory<int>>();
+    private static readonly Dictionary<WeaponItemConfiguration, int> _weapons = new Dictionary<WeaponItemConfiguration, int>();
+    private static SecureMemory<int> _weaponSum; // of all weapons: to decrypt one for each of them costs 3 ms in every check
     private static EnviromentSettings _enviroment;
     private static SecureMemory<int> _enviromentSum;
 
@@ -22,11 +23,10 @@ public class CheatDetection : MonoBehaviour
 #if !UNITY_IPHONE && !UNITY_WEBGL // the other builds never run the check (StartCheckSecureMemory)
         if (weapon == null)
             return;
-        SecureMemory<int> sum;
-        if (_weapons.TryGetValue(weapon, out sum))
-            sum.WriteData(Checksum(weapon));
-        else
-            _weapons.Add(weapon, new SecureMemory<int>(Checksum(weapon)));
+        int old;
+        _weapons.TryGetValue(weapon, out old);
+        _weapons[weapon] = Checksum(weapon);
+        _weaponSum = new SecureMemory<int>((_weaponSum != null ? _weaponSum.ReadData(true) : 0) - old + _weapons[weapon], false);
 #endif
     }
 
@@ -53,15 +53,21 @@ public class CheatDetection : MonoBehaviour
     // what a cheat changed, null = nothing
     private static string FindChangedValue()
     {
+        int sum = 0;
         foreach (var w in _weapons)
-            if (w.Value.ReadData(true) != Checksum(w.Key))
+        {
+            if (w.Value != Checksum(w.Key))
                 return "weapon " + w.Key.ID + " (damage " + w.Key.DamagePerProjectile + ", rate of fire " + w.Key.RateOfFire + ")";
+            sum += w.Value;
+        }
+        if (_weaponSum != null && _weaponSum.ReadData(true) != sum)
+            return "weapon checksums";
 
         EnviromentSettings now = LevelEnviroment.Instance != null ? LevelEnviroment.Instance.Settings : null;
         if (now != _enviroment)
         {
             _enviroment = now;
-            _enviromentSum = now != null ? new SecureMemory<int>(Checksum(now)) : null;
+            _enviromentSum = now != null ? new SecureMemory<int>(Checksum(now), false) : null;
         }
         else if (now != null && _enviromentSum.ReadData(true) != Checksum(now))
             return "movement (gravity " + now.Gravity + ", acceleration " + now.GroundAcceleration + ")";
@@ -86,11 +92,11 @@ public class CheatDetection : MonoBehaviour
     public static void SyncSystemTime()
     {
         _gameTime = SystemTime.Running;
-        _dateTime = DateTime.UtcNow;
+        _dateTime = DateTime.Now;
     }
 
     public static int GameTime { get { return SystemTime.Running - _gameTime; } }
-    public static int RealTime { get { return (int)((DateTime.UtcNow - _dateTime).TotalMilliseconds); } }
+    public static int RealTime { get { return (int)((DateTime.Now - _dateTime).TotalMilliseconds); } }
 
     void Start()
     {
@@ -102,26 +108,26 @@ public class CheatDetection : MonoBehaviour
     {
         while (true)
         {
-            string found = null;
             try
             {
                 SecureMemoryMonitor.Instance.PerformCheck();
             }
             catch (Exception e)
             {
-                UberStrike.Realtime.NakamaAdapter.EasyAntiCheat.ReportCheat("changed memory: " + e.Message);
+                if (e.Message.Contains("corrupted memory")) // ammo or player data differs from its encrypted copy; any other error is not a cheat
+                    EasyAntiCheat.ReportCheat("changed memory");
                 CommConnectionManager.CommCenter.OnDisconnectAndDisablePhoton("You have been disconnected. Please restart UberStrike.");
             }
             try
             {
-                found = FindChangedValue();
+                string found = FindChangedValue();
+                if (found != null)
+                    EasyAntiCheat.ReportCheat("changed " + found);
             }
             catch (Exception e)
             {
                 Debug.LogException(e); // an error in the check is not a cheat
             }
-            if (found != null)
-                UberStrike.Realtime.NakamaAdapter.EasyAntiCheat.ReportCheat("changed " + found);
             yield return new WaitForSeconds(5);
         }
     }
@@ -141,27 +147,14 @@ public class CheatDetection : MonoBehaviour
 
             if (GameState.HasCurrentGame)
             {
-                int real = RealTime;
-                if (real < 0)
-                    SyncSystemTime(); // the clock was set back
-                if (real < 1000)
-                    continue; // too short to compare (a match just started), the next round measures all of it
-
-                float speed = GameTime / (float)real;
-                timeDifference.Enqueue(speed);
+                timeDifference.Enqueue(GameTime / (float)RealTime);
                 SyncSystemTime();
 
-                // a clock that is set back gives one fast value, only a cheat gives three out of five (also when it is switched on and off)
-                int fast = 0;
-                foreach (float f in timeDifference)
-                    if (f > 1.3f)
-                        fast++;
-                if (fast >= 3 || (timeDifference.Count == 5 && IsSpeedHacking(timeDifference)))
+                if (timeDifference.Count == 5 && IsSpeedHacking(timeDifference))
                 {
-                    UberStrike.Realtime.NakamaAdapter.EasyAntiCheat.ReportCheat("speedhack (game runs " + speed.ToString("0.0") + " times as fast)");
                     CommConnectionManager.CommCenter.SendSpeedhackDetection(timeDifference);
                     //CommConnectionManager.CommCenter.OnDisconnectAndDisablePhoton("You were temporarily banned for Speedhacking");
-                    timeDifference.Clear(); // measure again: the player can come back without restarting the game
+                    break;
                 }
             }
         }
@@ -185,7 +178,9 @@ public class CheatDetection : MonoBehaviour
         }
         variance *= 100;
 
-        return mean > 1.1f && variance < 0.05f;
+        if (mean > 2) return true;
+        else if (mean > 1.1f && variance < 0.05f) return true;
+        else return false;
     }
 #endif
 }

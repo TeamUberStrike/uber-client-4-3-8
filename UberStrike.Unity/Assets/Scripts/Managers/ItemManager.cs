@@ -115,12 +115,12 @@ public class ItemManager : Singleton<ItemManager>
                 try
                 {
                     ItemConfigurationUtil.CopyProperties(baseItem.ItemView, itemView);
-                    CheatDetection.Protect(baseItem.ItemView as WeaponItemConfiguration);
                 }
                 catch (System.Exception ex)
                 {
                     CmuneDebug.LogError("Failed to copy properties for item {0} (ID: {1}): {2}", itemView.Name, itemView.ID, ex.Message);
                 }
+                CheatDetection.Protect(baseItem.ItemView as WeaponItemConfiguration);
             }
             else
             {
