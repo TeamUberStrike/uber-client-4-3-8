@@ -94,7 +94,7 @@ public sealed class MeleeWeaponDecorator : BaseWeaponDecorator
     public override void PlayEquipSound()
     {
         if (_mainAudioSource && _equipSound)
-            _mainAudioSource.PlayOneShot(_equipSound);
+            _mainAudioSource.PlayOneShot(_equipSound, SfxManager.WorldAudioVolume); // draw sound: Atmosphere volume option
     }
 
     /* Melee weaopn tends to have its own impact sound */
