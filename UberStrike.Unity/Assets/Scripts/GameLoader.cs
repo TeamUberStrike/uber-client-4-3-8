@@ -44,7 +44,7 @@ public class GameLoader : Singleton<GameLoader>
     }
 
     /// <summary>
-    /// The server removes a player from a game of the other kind: do not offer it and do not join it.
+    /// The server removes a player from a game of the other kind: the list shows it locked, and it is not joined.
     /// </summary>
     public static bool CanJoin(GameMetaData game)
     {
