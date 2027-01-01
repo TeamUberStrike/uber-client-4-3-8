@@ -40,9 +40,6 @@ public static class GameListManager
                 if (game != null)
                 {
                     PlayersCount += game.ConnectedPlayers;
-                    if (!GameLoader.CanJoin(game))
-                        continue; // the other kind of game
-
                     game.Latency = GameServerManager.Instance.GetServerLatency(game.ServerConnection);
 
                     _gameList[game.RoomID] = game;
