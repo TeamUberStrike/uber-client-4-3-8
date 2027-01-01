@@ -21,7 +21,7 @@ on:
           - WebGL
 
 jobs:
-  # main has a version without a git tag: create the tag and build it. A build of a tag is for production.
+  # a commit message on main asks for a new version, like "+semver: minor": create the tag and build it. A build of a tag is for production.
   tag:
     name: Tag a new version
     if: github.ref == 'refs/heads/main'
@@ -49,6 +49,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ steps.gitversion.outputs.majorMinorPatch }}
         run: |
+          # GitVersion also counts on by itself after a tag (4.3.9-main.1, 4.3.9-main.2 ...), that is no new version
+          LAST=$(git describe --tags --abbrev=0 --match 'v[0-9]*' || true)
+          if [ -n "$LAST" ] && [ -z "$(git log -i -E --grep='\+semver: ?(major|breaking|minor|feature|patch|fix)' "$LAST..")" ]; then exit 0; fi
           if git rev-parse -q --verify "refs/tags/$TAG"; then exit 0; fi
           git tag "$TAG"
           git push origin "$TAG"
