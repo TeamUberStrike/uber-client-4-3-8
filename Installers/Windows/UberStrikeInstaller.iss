@@ -42,6 +42,12 @@ UninstallDisplayIcon={app}\UberStrike.ico
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
+[Messages]
+; the texts of Inno Setup, plus Easy Anti-Cheat
+ReadyLabel1=Setup is now ready to begin installing [name] and Easy Anti-Cheat on your computer.
+InstallingLabel=Please wait while Setup installs [name] and Easy Anti-Cheat on your computer.
+FinishedLabel=Setup has finished installing [name] and Easy Anti-Cheat on your computer. The application may be launched by selecting the installed shortcuts.
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
