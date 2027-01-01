@@ -1,33 +1,50 @@
-﻿using Cmune.Realtime.Common.Security;
+﻿
+using Cmune.Realtime.Common.Security;
+using UnityEngine;
 
-// All of the value is encrypted; a plain part next to it could be changed by a cheat.
 class FastSecureInteger
 {
-    private readonly SecureMemory<int> secureValue = new SecureMemory<int>(0);
+    private const float syncFrequency = 1;
+    private SecureMemory<int> secureValue = new SecureMemory<int>(0);
+    private int deltaValue = 0;
+    private float nextUpdate;
 
     public FastSecureInteger(int value)
     {
-        Value = value;
+        secureValue.WriteData(value);
+        deltaValue = 0;
     }
 
     public void Decrement(int value)
     {
-        Value -= value;
+        deltaValue -= value;
     }
 
     public void Increment(int value)
     {
-        Value += value;
+        deltaValue += value;
     }
 
     public int Value
     {
-        get { return secureValue.ReadData(true); }
-        set { secureValue.WriteData(value); }
+        get
+        {
+            if (deltaValue != 0 && nextUpdate < Time.time)
+            {
+                Value = secureValue.ReadData(true) + deltaValue;
+            }
+            return secureValue.ReadData(false) + deltaValue;
+        }
+        set
+        {
+            secureValue.WriteData(value);
+            deltaValue = 0;
+            nextUpdate = Time.time + syncFrequency;
+        }
     }
 
     public override string ToString()
     {
-        return Value.ToString();
+        return Value.ToString();// +" (" + secureValue.ReadData(false) + " + " + deltaValue + ")";
     }
 }

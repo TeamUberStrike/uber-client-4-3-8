@@ -115,7 +115,6 @@ public class ItemManager : Singleton<ItemManager>
                 try
                 {
                     ItemConfigurationUtil.CopyProperties(baseItem.ItemView, itemView);
-                    CheatDetection.Protect(baseItem.ItemView as WeaponItemConfiguration);
                 }
                 catch (System.Exception ex)
                 {
