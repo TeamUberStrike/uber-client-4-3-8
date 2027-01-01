@@ -142,10 +142,10 @@ Build and package:
 
 1. `UberStrike.Unity/Assets/StreamingAssets/eos-config.json` names our product at Epic and the login of the game (`productId`, `sandboxId`, `deploymentId`, `clientId`, `clientSecret`). It is in every build and players can read it, so it only ever holds a client with the GameClient policy, never a server client. Only the 64-bit Windows game uses it.
 2. Unity: **File → Build UberStrike → Local / Internal Dev / External QA / Production → Windows Standalone 64bit (EAC)**. Output: `UberStrike.Unity/Latest/Windows64Standalone`. The normal Windows builds (32-bit, without EAC) are the other entries of these menus. The production build stops while `StreamingAssets/nakama.json` has `devAuth: true`: set it to `{"tlsHost":"realtime.uberstrike.com"}` first, the players then log in with the signed token of the web service.
-3. Sign it (Python 3). `~/eac-keys` is the folder with `base_private.key` and `base_public.cer` from Epic's portal, `--out` a new folder:
+3. Sign it (Python 3). `~/keys/uberstrike-eac` is the folder with `base_private.key` and `base_public.cer` from Epic's portal, `--out` a new folder:
 
    ```
-   ./package-eac.py --keys ~/eac-keys --out ~/UberStrike-EAC
+   ./package-eac.py --keys ~/keys/uberstrike-eac --out ~/UberStrike-EAC
    ```
 
    This adds the launcher, signs, verifies and makes `~/UberStrike-EAC.zip`. Any file changed after signing breaks the package. `--realtime` and `--webservice` set tunnel addresses for a dev package, `--login-token` (with `--realtime`) the signed login.
