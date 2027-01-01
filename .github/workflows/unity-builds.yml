@@ -18,7 +18,6 @@ on:
           - iOS
           - Android
           - Windows
-          - Windows-EAC
           - WebGL
 
 jobs:
@@ -64,17 +63,17 @@ jobs:
       - name: Select platforms
         id: set
         env:
-          # a git tag is a production build, for now only Windows with Easy Anti-Cheat
-          PLATFORM: ${{ github.ref_type == 'tag' && 'Windows-EAC' || github.event.inputs.platform || 'all' }}
+          PLATFORM: ${{ github.event.inputs.platform || 'all' }}
         run: |
           include='[
             {"platform":"Windows","target":"StandaloneWindows","runner":"ubuntu-latest","buildMethod":"SceneExporter.BuildWindowsStandaloneDev","artifactPath":"UberStrike.Unity/Latest/WindowsStandalone"},
-            {"platform":"Windows-EAC","target":"StandaloneWindows64","runner":"ubuntu-latest","buildMethod":"SceneExporter.BuildWindows64StandaloneDev","artifactPath":"UberStrike.Unity/Latest/Windows64Standalone"},
             {"platform":"Android","target":"Android","runner":"ubuntu-latest","buildMethod":"SceneExporter.BuildAndroidDev","artifactPath":"UberStrike.Unity/Latest/Android/*.apk"},
             {"platform":"iOS","target":"iOS","runner":"macos-15-intel","buildMethod":"SceneExporter.BuildiOS"},
             {"platform":"WebGL","target":"WebGL","runner":"ubuntu-latest","buildMethod":"SceneExporter.BuildWebPlayerDevMain","artifactPath":"UberStrike.Unity/Latest/WebPlayer"}
           ]'
-          if [ "$PLATFORM" != "all" ]; then
+          if [ "$GITHUB_REF_TYPE" = tag ]; then # production, for now only Windows with Easy Anti-Cheat
+            include='[{"platform":"Windows-EAC","target":"StandaloneWindows64","runner":"ubuntu-latest"}]'
+          elif [ "$PLATFORM" != "all" ]; then
             include=$(printf '%s' "$include" | jq -c --arg p "$PLATFORM" '[.[] | select(.platform == $p)]')
           else
             include=$(printf '%s' "$include" | jq -c '.')
