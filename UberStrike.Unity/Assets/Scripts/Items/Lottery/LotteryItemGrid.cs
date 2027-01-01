@@ -51,6 +51,9 @@ public class LotteryItemGrid
 
         offset = Show ? Mathf.Lerp(offset, 0, Time.deltaTime * 5) : Mathf.Lerp(offset, -rows * size, Time.deltaTime * 5);
 
+        // the whole window can be disabled while a spin is running
+        bool enabled = GUI.enabled;
+
         GUI.BeginGroup(rect);
         for (int row = 0; row < rows; row++)
         {
@@ -78,7 +81,7 @@ public class LotteryItemGrid
                         {
                             GUI.enabled = false;
                             GUI.Label(itemRect, _items[i].Icon, BlueStonez.item_slot_alpha);
-                            GUI.enabled = true;
+                            GUI.enabled = enabled;
                         }
                     }
                     else
@@ -93,7 +96,7 @@ public class LotteryItemGrid
 
                     GUI.enabled = false;
                     GUI.Label(itemRect, GUIContent.none, BlueStonez.item_slot_alpha);
-                    GUI.enabled = true;
+                    GUI.enabled = enabled;
                 }
             }
         }

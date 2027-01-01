@@ -108,9 +108,9 @@ public static class Conversions
         switch (price.Currency)
         {
             case UberStrikeCurrencyType.Points:
-                return new GUIContent(price.Price.ToString("N0") + (printCurrency ? "Points" : ""), UberstrikeTextures.IconPoints20x20, tooltip);
+                return new GUIContent(" " + price.Price.ToString("N0") + (printCurrency ? "Points" : ""), UberstrikeTextures.IconPoints20x20, tooltip);
             case UberStrikeCurrencyType.Credits:
-                return new GUIContent(price.Price.ToString("N0") + (printCurrency ? "Credits" : ""), UberstrikeTextures.IconCredits20x20, tooltip);
+                return new GUIContent(" " + price.Price.ToString("N0") + (printCurrency ? "Credits" : ""), UberstrikeTextures.IconCredits20x20, tooltip);
             default:
                 return new GUIContent("N/A");
         }
