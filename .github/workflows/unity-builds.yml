@@ -229,22 +229,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          sparse-checkout: tools
+          sparse-checkout: Installers
 
       - name: Download the signed package
         uses: actions/download-artifact@v4
         with:
           pattern: UberStrike-Windows-EAC-*
-          path: game
+          path: UberStrike.Unity/Latest/UberStrike
           merge-multiple: true
 
       - name: Build UberStrikeSetup.exe with Inno Setup
         run: |
-          $id = (Get-Content game/EasyAntiCheat/Settings.json | ConvertFrom-Json).productid
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DGame=..\game" "/DProductId=$id" "/DVersion=$($env:GITHUB_REF_NAME.TrimStart('v'))" tools/UberStrikeSetup.iss
+          $id = (Get-Content UberStrike.Unity/Latest/UberStrike/EasyAntiCheat/Settings.json | ConvertFrom-Json).productid
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$($env:GITHUB_REF_NAME.TrimStart('v'))" "/DProductId=$id" Installers/Windows/UberStrikeInstaller.iss
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: UberStrikeSetup-${{ github.ref_name }}
-          path: UberStrikeSetup.exe
+          path: UberStrike.Unity/Latest/UberStrikeSetup.exe

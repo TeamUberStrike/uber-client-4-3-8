@@ -455,7 +455,7 @@ public class SceneExporter
         {
             string productId = JsonUtility.FromJson<EosConfig>(File.ReadAllText(Application.streamingAssetsPath + "/eos-config.json")).productId;
             RunTool(System.Environment.GetFolderPath(System.Environment.SpecialFolder.ProgramFilesX86) + "/Inno Setup 6/ISCC.exe",
-                string.Format("\"/DGame={0}\" /DProductId={1} /DVersion={2} tools/UberStrikeSetup.iss", game, productId, ResolveShortVersion()), root);
+                string.Format("/DMyAppVersion={0} /DProductId={1} Installers/Windows/UberStrikeInstaller.iss", ResolveShortVersion(), productId), root);
         }
         Debug.Log("For players: " + game + (windows ? "Setup.exe" : ".zip (UberStrikeSetup.exe needs Windows)"));
     }
