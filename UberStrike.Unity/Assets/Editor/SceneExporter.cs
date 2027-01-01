@@ -469,29 +469,15 @@ public class SceneExporter
         AssetDatabase.Refresh();
     }
 
-    private static void RunTool(string tool, string arguments, string folder)
-    {
-        var start = new System.Diagnostics.ProcessStartInfo(tool, arguments)
-            { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = folder };
-        using (var p = System.Diagnostics.Process.Start(start))
-        {
-            var errors = p.StandardError.ReadToEndAsync();
-            string log = p.StandardOutput.ReadToEnd() + errors.Result;
-            p.WaitForExit();
-            if (p.ExitCode != 0)
-                throw new UnityEditor.Build.BuildFailedException(tool + ": " + log);
-        }
-    }
-
-    // tools/UberStrikeWatch, compiled with the C# compiler of this editor against .NET Framework 4.5 (part of Windows),
-    // not against Mono: that has methods which Windows does not have
+    // tools/UberStrikeWatch: .NET finds the C# compiler of this editor and the libraries of .NET Framework 4.5 (part of Windows).
+    // Without -sdk it takes the libraries of the editor: they have methods which Windows does not have.
     private static void BuildWatcher(string output)
     {
-        string mono = EditorApplication.applicationContentsPath + "/MonoBleedingEdge";
-        RunTool(mono + "/bin/mono" + (Application.platform == RuntimePlatform.WindowsEditor ? ".exe" : ""),
-            string.Format("\"{0}/lib/mono/4.5/csc.exe\" -nologo -noconfig -nostdlib \"-r:{0}/lib/mono/4.5-api/mscorlib.dll\" \"-r:{0}/lib/mono/4.5-api/System.dll\" -target:winexe -optimize+ \"-out:{1}\" \"{2}\"",
-                mono, Path.GetFullPath(output), Path.GetFullPath(Application.dataPath + "/../../tools/UberStrikeWatch/UberStrikeWatch.cs")),
-            Application.dataPath);
+        var options = new System.CodeDom.Compiler.CompilerParameters(new[] { "System.dll" }, Path.GetFullPath(output))
+            { GenerateExecutable = true, TreatWarningsAsErrors = true, CompilerOptions = "-sdk:4.5 -target:winexe" };
+        var result = new Microsoft.CSharp.CSharpCodeProvider().CompileAssemblyFromFile(options, Path.GetFullPath(Application.dataPath + "/../../tools/UberStrikeWatch/UberStrikeWatch.cs"));
+        if (result.Errors.HasErrors)
+            throw new UnityEditor.Build.BuildFailedException(string.Join("\n", result.Output.Cast<string>().ToArray()));
     }
 
     #endregion
