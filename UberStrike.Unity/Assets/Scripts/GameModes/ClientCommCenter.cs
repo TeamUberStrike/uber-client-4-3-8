@@ -227,7 +227,7 @@ public class ClientCommCenter : ClientNetworkClass
             }
         }
 
-        ChatManager.Instance.RefreshAll();
+        ChatManager.Instance.RefreshAll(true); // at once, also right after a reconnect
     }
 
     private void OnPlayerJoined(SyncObject data)

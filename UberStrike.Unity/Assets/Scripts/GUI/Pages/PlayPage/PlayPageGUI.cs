@@ -1202,7 +1202,10 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
                 bool canJoinGame = (!game.IsFull && game.IsLevelAllowed(playerLevel) && (game.ConnectedPlayers > 0 || game.HasLevelRestriction))
                     || PlayerDataManager.AccessLevel >= MemberAccessLevel.SeniorModerator;
 
-                canJoinGame &= LevelManager.Instance.HasMapWithId(game.MapID);
+                bool isLocked = !GameLoader.CanJoin(game);
+                string kind = GameLoader.IsProtected(game) ? LocalizedStrings.AntiCheatProtected : GameLoader.IsWithoutAntiCheat(game) ? LocalizedStrings.NoAntiCheat : string.Empty;
+
+                canJoinGame &= LevelManager.Instance.HasMapWithId(game.MapID) && !isLocked;
 
                 GUI.enabled = tmp && canJoinGame && (_dropDownList == 0) && !_checkForPassword;
 
@@ -1215,6 +1218,7 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
                     else if (!game.IsLevelAllowed(playerLevel) && game.LevelMax < playerLevel) tooltip = string.Format(LocalizedStrings.YouAlreadyMasteredThisLevel);
                     else if (game.IsFull) tooltip = string.Format(LocalizedStrings.ThisGameIsFull);
                     else if (!game.HasLevelRestriction && game.ConnectedPlayers == 0) tooltip = string.Format(LocalizedStrings.ThisGameNoLongerExists);
+                    if (isLocked) tooltip = kind;
 
                     GUI.Box(new Rect(0, y, rect.width, 49), new GUIContent(string.Empty, tooltip), BlueStonez.box_grey50);
                 }
@@ -1231,7 +1235,7 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
                 GUIStyle style = canJoinGame ? BlueStonez.label_interparkbold_11pt_left : BlueStonez.label_interparkmed_10pt_left;
 
                 int x = 0;
-                if (!game.IsPublic)
+                if (!game.IsPublic || isLocked)
                 {
                     GUI.DrawTexture(new Rect(x, y + 12, 25, 25), _privateGameIcon);
                 }
@@ -1262,7 +1266,8 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
                 //name
                 x = 12 + _privateGameWidth + _moderatorInGameWidth - 2;
                 GUI.Label(new Rect(x, y, _gameNameWidth, 48), game.RoomName, style);
-                GUI.Label(new Rect(x + 5, y + 15, _gameNameWidth - 20, 48), LevelRestrictionText(game), BlueStonez.label_interparkmed_10pt_left);
+                string level = LevelRestrictionText(game);
+                GUI.Label(new Rect(x + 5, y + 15, _gameNameWidth + _mapNameWidth - 20, 48), kind.Length > 0 && level.Length > 0 ? kind + " - " + level : kind + level, BlueStonez.label_interparkmed_10pt_left);
 
                 //map
                 x = 12 + _privateGameWidth + _moderatorInGameWidth + _gameNameWidth - 3;
@@ -1373,8 +1378,8 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
     /// </summary>
     public void Show()
     {
-        //update game list of currently selected server
-        if (_isConnectedToGameServer)
+        //update game list of currently selected server (none is selected when the player was removed from a game)
+        if (_isConnectedToGameServer && GameServerController.Instance.SelectedServer != null)
         {
             ShowGameSelection();
         }

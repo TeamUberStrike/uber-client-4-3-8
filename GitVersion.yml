@@ -2,6 +2,7 @@ calculation:
   branches:
     main:
       label: main
+      increment: None # builds after a tag keep its version: the web service needs entries for every new one
     feature:
       label: "{BranchName}"
       mode: ContinuousDelivery
@@ -15,6 +16,8 @@ calculation:
     unknown:
       label: "{BranchName}"
       mode: ContinuousDelivery
+      prevent-increment:
+        when-current-commit-tagged: true # the build of a git tag has the version of the tag
   mode: ContinuousDelivery
   next-version: 4.3.8
 output:

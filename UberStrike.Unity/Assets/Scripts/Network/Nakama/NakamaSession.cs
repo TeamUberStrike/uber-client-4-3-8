@@ -9,7 +9,7 @@ namespace UberStrike.Realtime.NakamaAdapter
     // Game-wide NakamaLink on Unity: UnityWebRequestAdapter, main-thread UnitySocket (destroyed on release), Debug log.
     public static class NakamaSession
     {
-        // Q2: web login token. 4.3.8 login has none yet; the login flow sets this once the web mints one.
+        // web login token, set by AuthenticationManager.LoadRealtimeToken
         public static string WebToken;
 
         // overrides every other token source when it returns non-empty

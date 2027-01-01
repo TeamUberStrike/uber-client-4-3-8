@@ -22,6 +22,9 @@ namespace UberStrike.Realtime.NakamaAdapter
             public Func<bool> Run;
         }
 
+        // why the server removed the player from the game, empty = silence; GameConnectionManager shows and clears it
+        public static string KickReason;
+
         readonly INakamaLink _link;
         readonly ConcurrentQueue<Item> _queue = new ConcurrentQueue<Item>();
 
@@ -44,6 +47,9 @@ namespace UberStrike.Realtime.NakamaAdapter
                 throw new ArgumentNullException("link");
             _link = link;
         }
+
+        // match op 90 (peer, match id, data), set by EasyAntiCheat
+        public static Action<NakamaPeer, string, byte[]> AntiCheat;
 
         public INetworkPeerListener Listener { get; set; }
         public PeerStateValue PeerState { get { return _state; } }
@@ -148,6 +154,31 @@ namespace UberStrike.Realtime.NakamaAdapter
                 Post(_gen, () => Debug(TDebugLevel.ERROR, msg, true));
                 return false;
             }
+        }
+
+        public bool SendAntiCheat(string matchId, byte[] data)
+        {
+            return _state == PeerStateValue.Connected && matchId != null && matchId == _matchId
+                && _link.Send(matchId, NakamaFraming.MatchOpAntiCheat, data);
+        }
+
+        // tokens of the current player: EOS login and cheat reports; done(token or null, report token or null, error) runs on the main thread
+        public void RequestAntiCheatToken(Action<string, string, string> done)
+        {
+            int gen = _gen;
+            _link.Rpc(NakamaFraming.RpcAntiCheatToken, "{}", (reply, err) => Post(gen, () =>
+            {
+                string token = reply == null ? null : NakamaFraming.ParseAntiCheatToken(reply);
+                done(token, reply == null ? null : NakamaFraming.ParseAntiCheatToken(reply, "report"), err ?? (token == null ? "bad uber_eac_token reply" : null));
+                return false;
+            }));
+        }
+
+        // server hello [0] -> [2][platform]: this build runs without Easy Anti-Cheat
+        public void TellServerNoAntiCheat(string matchId, byte[] hello, string platform)
+        {
+            if (hello.Length == 1 && hello[0] == 0)
+                SendAntiCheat(matchId, System.Text.Encoding.ASCII.GetBytes("\u0002" + platform));
         }
 
         public bool DispatchIncomingCommands()
@@ -421,12 +452,22 @@ namespace UberStrike.Realtime.NakamaAdapter
                 _matchId = null;
                 _joining = false;
                 _link.Detach(this);
-                Debug(TDebugLevel.WARNING, "kicked: " + NakamaFraming.Utf8(data), false);
+                string why = NakamaFraming.Utf8(data);
+                if (_kind == KindGame && why != NakamaFraming.KickSilent)
+                    KickReason = why;
+                Debug(TDebugLevel.WARNING, "kicked: " + why, false);
                 return Status(StatusCode.DisconnectByServerLogic);
             }
 
             if (_joining)
                 return false;
+
+            if (op == NakamaFraming.MatchOpAntiCheat)
+            {
+                if (AntiCheat != null && data != null)
+                    AntiCheat(this, matchId, data);
+                return false;
+            }
 
             if (op == NakamaFraming.EvStandard)
             {

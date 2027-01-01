@@ -408,47 +408,77 @@ public class SceneExporter
 
     #endregion
 
-    #region Windows 64bit Standalone
+    #region Windows 64bit Standalone (Easy Anti-Cheat)
 
-    //[MenuItem("File/Build UberStrike/Internal Dev/Windows Standalone 64bit")]
-    //public static void BuildWindows64StandaloneDev()
-    //{
-    //    PlayerSettings.useMacAppStoreValidation = false;
-    //    PlayerSettings.usePlayerLog = true;
+    // Easy Anti-Cheat only runs in the 64bit player. Package the result with package-eac.py.
+    [MenuItem("File/Build UberStrike/Local/Windows Standalone 64bit (EAC)")]
+    public static void BuildWindows64StandaloneLocal()
+    {
+        BuildWindows64Standalone(BuildType.Dev, WebserviceLocation.Localhost);
+    }
 
-    //    PrepareBuildFolder(Windows64StandaloneFolder);
-    //    BuildSplashPlayer(Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
-    //    BuildMainScene(Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
-    //    BuildMapScenes(Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
+    [MenuItem("File/Build UberStrike/Internal Dev/Windows Standalone 64bit (EAC)")]
+    public static void BuildWindows64StandaloneDev()
+    {
+        BuildWindows64Standalone(BuildType.Dev, WebserviceLocation.InternalDev);
+    }
 
-    //    WriteConfigurationXml(Windows64StandaloneFolder + "/" + ApplicationDataManager.StandaloneFilename + "_Data/" + ApplicationDataManager.StandaloneFilename + ".xml", BuildType.Dev, WebserviceLocation.InternalDev, ChannelType.WindowsStandalone);
-    //}
+    [MenuItem("File/Build UberStrike/External QA/Windows Standalone 64bit (EAC)")]
+    public static void BuildWindows64StandaloneQa()
+    {
+        BuildWindows64Standalone(BuildType.Staging, WebserviceLocation.ExternalQA);
+    }
 
-    //[MenuItem("File/Build UberStrike/Internal Dev/Windows Standalone 64bit (Main Only)")]
-    //public static void BuildWindows64StandaloneDevMain()
-    //{
-    //    PlayerSettings.useMacAppStoreValidation = false;
-    //    PlayerSettings.usePlayerLog = true;
+    [MenuItem("File/Build UberStrike/Production/Windows Standalone 64bit (EAC)")]
+    public static void BuildWindows64StandaloneProd()
+    {
+        BuildWindows64Standalone(BuildType.Prod, WebserviceLocation.Production);
+    }
 
-    //    PrepareBuildFolder(Windows64StandaloneFolder);
-    //    BuildSplashPlayer(Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
-    //    BuildMainScene(Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
+    private static void BuildWindows64Standalone(BuildType buildType, WebserviceLocation webserviceLocation)
+    {
+        // with the dev login everybody can play as anybody
+        string nakama = Application.streamingAssetsPath + "/nakama.json";
+        if (buildType == BuildType.Prod && UberStrike.Realtime.NakamaAdapter.NakamaConfig.Load(File.ReadAllText(nakama), null).DevAuth)
+            throw new UnityEditor.Build.BuildFailedException(nakama + ": devAuth is true. Set the values of the production server, see Easy Anti-Cheat in README.md");
 
-    //    WriteConfigurationXml(Windows64StandaloneFolder + "/" + ApplicationDataManager.StandaloneFilename + "_Data/" + ApplicationDataManager.StandaloneFilename + ".xml", BuildType.Dev, WebserviceLocation.InternalDev, ChannelType.WindowsStandalone);
-    //}
+        CopyEosSdk();
+        BuildWindowsStandalone(true, Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
+        BuildWatcher(Windows64StandaloneFolder + "/UberStrikeWatch.exe");
 
-    //[MenuItem("File/Build UberStrike/Production/Windows Standalone 64bit (Main Only)")]
-    //public static void BuildWindows64StandaloneProdMain()
-    //{
-    //    PlayerSettings.useMacAppStoreValidation = false;
-    //    PlayerSettings.usePlayerLog = true;
+        WriteConfigurationXml(Windows64StandaloneFolder + "/" + ApplicationDataManager.StandaloneFilename + "_Data/" + ApplicationDataManager.StandaloneFilename + ".xml", buildType, webserviceLocation, ChannelType.WindowsStandalone);
+    }
 
-    //    PrepareBuildFolder(Windows64StandaloneFolder);
-    //    BuildSplashPlayer(Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
-    //    BuildMainScene(Windows64StandaloneFolder, BuildTarget.StandaloneWindows64);
+    // Epic's SDK is the submodule References/EOS, the public Unity plugin that PlayEveryWare makes with Epic.
+    // Only the parts for the 64-bit Windows game are copied to Assets.
+    private static void CopyEosSdk()
+    {
+        string sdk = Path.GetFullPath(Application.dataPath + "/../../References/EOS/Runtime"), folder = Application.dataPath + "/Plugins/EOS";
+        if (!Directory.Exists(sdk))
+            throw new UnityEditor.Build.BuildFailedException("Epic's SDK is missing, run: git submodule update --init --depth 1");
 
-    //    WriteConfigurationXml(Windows64StandaloneFolder + "/" + ApplicationDataManager.StandaloneFilename + "_Data/" + ApplicationDataManager.StandaloneFilename + ".xml", BuildType.Prod, WebserviceLocation.Production, ChannelType.WindowsStandalone);
-    //}
+        const string dll = "/EOSSDK-Win64-Shipping.dll";
+        FileUtil.DeleteFileOrDirectory(folder);
+        Directory.CreateDirectory(folder);
+        FileUtil.CopyFileOrDirectory(sdk + "/EOS_SDK", folder + "/EOS_SDK");
+        FileUtil.CopyFileOrDirectory(sdk + "/Windows/x64" + dll, folder + dll);
+        FileUtil.CopyFileOrDirectory(sdk + "/Windows/x64" + dll + ".meta", folder + dll + ".meta");
+        // the plugin's own file would compile the SDK for all platforms
+        File.WriteAllText(folder + "/EOS_SDK/com.Epic.OnlineServices.asmdef",
+            "{\"name\": \"EpicOnlineServices\", \"includePlatforms\": [\"WindowsStandalone64\"], \"autoReferenced\": true}");
+        AssetDatabase.Refresh();
+    }
+
+    // tools/UberStrikeWatch: .NET finds the C# compiler of this editor and the libraries of .NET Framework 4.5 (part of Windows).
+    // Without -sdk it takes the libraries of the editor: they have methods which Windows does not have.
+    private static void BuildWatcher(string output)
+    {
+        var options = new System.CodeDom.Compiler.CompilerParameters(new[] { "System.dll" }, Path.GetFullPath(output))
+            { GenerateExecutable = true, TreatWarningsAsErrors = true, CompilerOptions = "-sdk:4.5 -target:winexe" };
+        var result = new Microsoft.CSharp.CSharpCodeProvider().CompileAssemblyFromFile(options, Path.GetFullPath(Application.dataPath + "/../../tools/UberStrikeWatch/UberStrikeWatch.cs"));
+        if (result.Errors.HasErrors)
+            throw new UnityEditor.Build.BuildFailedException(string.Join("\n", result.Output.Cast<string>().ToArray()));
+    }
 
     #endregion
 
@@ -520,13 +550,18 @@ public class SceneExporter
 
     public static void BuildWindowsStandalone(bool buildMaps = true)
     {
+        BuildWindowsStandalone(buildMaps, WindowsStandaloneFolder, BuildTarget.StandaloneWindows);
+    }
+
+    private static void BuildWindowsStandalone(bool buildMaps, string buildFolder, BuildTarget buildTarget)
+    {
         PlayerSettings.useMacAppStoreValidation = false;
         PlayerSettings.usePlayerLog = true;
 
-        PrepareBuildFolder(WindowsStandaloneFolder);
-        BuildSplashPlayer(WindowsStandaloneFolder, BuildTarget.StandaloneWindows);
-        BuildMainScene(WindowsStandaloneFolder, BuildTarget.StandaloneWindows);
-        if (buildMaps) BuildMapScenes(WindowsStandaloneFolder, BuildTarget.StandaloneWindows, false);
+        PrepareBuildFolder(buildFolder);
+        BuildSplashPlayer(buildFolder, buildTarget);
+        BuildMainScene(buildFolder, buildTarget);
+        if (buildMaps) BuildMapScenes(buildFolder, buildTarget, false);
     }
 
     #endregion
@@ -799,7 +834,11 @@ public class SceneExporter
                 break;
         }
 
-        var buildResult = BuildPlayer(new string[] { SceneFolder + scenename + ".unity" }, string.Format("{0}/{1}", buildFolder, filename), buildTarget, BuildOptions.ConnectWithProfiler | BuildOptions.Development | BuildOptions.AllowDebugging);
+        // the Easy Anti-Cheat build has no debugger or profiler port (cheats, Windows Firewall question on every start)
+        var buildOptions = buildTarget == BuildTarget.StandaloneWindows64
+            ? BuildOptions.None
+            : BuildOptions.ConnectWithProfiler | BuildOptions.Development | BuildOptions.AllowDebugging;
+        var buildResult = BuildPlayer(new string[] { SceneFolder + scenename + ".unity" }, string.Format("{0}/{1}", buildFolder, filename), buildTarget, buildOptions);
         if (buildResult.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
         {
             Debug.LogError("BuildPlayer failed: " + buildResult.summary.result);
@@ -1122,10 +1161,8 @@ public class SceneExporter
 
     public static string ResolveShortVersion()
     {
-        string version = ApplicationDataManager.ResolveBuildVersion();
-        int cut = version.IndexOf('-');
-        if (cut >= 0) version = version.Substring(0, cut);
-        return version;
+        // 4.3.8-main.5.<commit>, on a git tag 4.3.8.<commit>
+        return string.Join(".", ApplicationDataManager.ResolveBuildVersion().Split('.', '-').Take(3));
     }
 
     private static string CreateMd5Checksum(string filename)

@@ -1,11 +1,16 @@
 using System;
 using System.Collections;
+using System.IO;
+using System.Text;
 using Cmune.DataCenter.Common.Entities;
 using Cmune.Util;
+using UberStrike.Core.Serialization;
 using UberStrike.Core.Types;
 using UberStrike.Core.ViewModel;
+using UberStrike.Realtime.NakamaAdapter;
 using UberStrike.WebService.Unity;
 using UnityEngine;
+using UnityEngine.Networking;
 
 public class AuthenticationManager : Singleton<AuthenticationManager>
 {
@@ -156,6 +161,18 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
                 PanelManager.Instance.OpenPanel(PanelType.Login);
             }
             yield break;
+        }
+
+        if (!NakamaConfig.Current.DevAuth && string.IsNullOrEmpty(NakamaConfig.Current.Token) && NakamaSession.TokenProvider == null)
+        {
+            NakamaSession.WebToken = null;
+            _loadRealtimeToken = () => LoadRealtimeToken(emailAddress, password, webArguments);
+            yield return _loadRealtimeToken();
+            if (string.IsNullOrEmpty(NakamaSession.WebToken))
+            {
+                ShowLoginErrorPopup(LocalizedStrings.Error, "There was a problem loading UberStrike. Please check your internet connection and try again.");
+                yield break;
+            }
         }
 
         PlayerDataManager.Instance.ServerLocalPlayerMemberView = loginResult.MemberView;
@@ -358,6 +375,46 @@ public class AuthenticationManager : Singleton<AuthenticationManager>
                     EventPopupManager.Instance.AddEventPopup(new FacebookInvitePopupDialog());
                 }
             }
+        }
+    }
+
+    private static Func<IEnumerator> _loadRealtimeToken; // with the login of this player
+
+    // The token also holds the name: the other players see a new one after a new login on the realtime server.
+    public static IEnumerator OnNameChanged()
+    {
+        if (_loadRealtimeToken != null)
+            yield return _loadRealtimeToken();
+        if (!GameState.HasCurrentGame)
+            NakamaSession.Instance.LoginAgain();
+    }
+
+    // The realtime server does not believe the client who it is: the web service checks the login again and signs a token.
+    private static IEnumerator LoadRealtimeToken(string email, string password, WebPlayerSrcValues web)
+    {
+        var s = new MemoryStream();
+        StringProxy.Serialize(s, email);
+        StringProxy.Serialize(s, password);
+        StringProxy.Serialize(s, DeviceCheck.Token);
+        if (web != null) // started from the website: its login cookie instead of email and password, both are empty then
+        {
+            Int32Proxy.Serialize(s, web.Cmid);
+            DateTimeProxy.Serialize(s, web.Expiration);
+            StringProxy.Serialize(s, web.Content);
+            StringProxy.Serialize(s, web.Hash);
+        }
+        string body = Convert.ToBase64String(Cryptography.RijndaelEncrypt(s.ToArray(), Configuration.EncryptionPassPhrase, Configuration.EncryptionInitVector));
+        using (var request = new UnityWebRequest(Configuration.WebserviceBaseUrl + "RealtimeToken.ashx", "POST"))
+        {
+            request.uploadHandler = new UploadHandlerRaw(Encoding.ASCII.GetBytes(body));
+            request.downloadHandler = new DownloadHandlerBuffer();
+            request.SetRequestHeader("Content-Type", "text/plain");
+            request.timeout = 10;
+            yield return request.SendWebRequest();
+            if (request.result == UnityWebRequest.Result.Success && !string.IsNullOrEmpty(request.downloadHandler.text))
+                NakamaSession.WebToken = request.downloadHandler.text;
+            else
+                Debug.LogWarning("[nakama] no login token from the web service: " + request.responseCode + " " + request.error);
         }
     }
 

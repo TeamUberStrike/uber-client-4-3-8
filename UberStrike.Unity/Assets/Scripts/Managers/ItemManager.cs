@@ -120,6 +120,7 @@ public class ItemManager : Singleton<ItemManager>
                 {
                     CmuneDebug.LogError("Failed to copy properties for item {0} (ID: {1}): {2}", itemView.Name, itemView.ID, ex.Message);
                 }
+                CheatDetection.Protect(baseItem.ItemView as WeaponItemConfiguration);
             }
             else
             {
