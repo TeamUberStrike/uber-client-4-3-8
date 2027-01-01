@@ -40,6 +40,7 @@ namespace UberStrike.Realtime.NakamaAdapter
         string _damage; // EAC reports a damaged game file only once, so every room gets it until the game starts again
         System.Diagnostics.Process _watcher;
         int _watchedCmid;
+        static EasyAntiCheat _instance;
 
         // EAC watches this game: it may play in games that are only for players with EAC
         public static bool Protected { get; private set; }
@@ -60,7 +61,7 @@ namespace UberStrike.Realtime.NakamaAdapter
         {
             var go = new GameObject("[Easy Anti-Cheat]");
             DontDestroyOnLoad(go);
-            go.AddComponent<EasyAntiCheat>();
+            _instance = go.AddComponent<EasyAntiCheat>();
         }
 
         void Awake()
@@ -104,6 +105,7 @@ namespace UberStrike.Realtime.NakamaAdapter
             if (_antiCheat == null)
             {
                 Debug.LogWarning("[eac] not protected: start the game with start_protected_game.exe");
+                NakamaPeer.AntiCheat = OnServerData; // knows the room, so ReportCheat works too
                 NotRunning = !RestartProtected();
                 return;
             }
@@ -153,6 +155,14 @@ namespace UberStrike.Realtime.NakamaAdapter
                 Debug.LogWarning("[eac] watcher is gone: " + e.Message);
                 _watcher = null;
             }
+        }
+
+        // our own checks (CheatDetection): the server kicks and saves it
+        public static void ReportCheat(string text)
+        {
+            Debug.LogError("[eac] cheat found by the game: " + text);
+            if (_instance != null)
+                _instance.Found(text);
         }
 
         // UberStrike.exe was started directly: start again through the EAC launcher, once. False = this game stays without EAC.
@@ -285,6 +295,8 @@ namespace UberStrike.Realtime.NakamaAdapter
                 _user = null;
                 _nextLogin = 0f;
                 Report();
+                if (_antiCheat == null)
+                    peer.TellServerNoAntiCheat(match, data, "windows");
             }
             else if (data.Length > 1 && data[0] == KindData && _session && match == _match)
             {
@@ -421,7 +433,23 @@ namespace UberStrike.Realtime.NakamaAdapter
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()
         {
-            NakamaPeer.AntiCheat = (peer, match, data) => peer.TellServerNoAntiCheat(match, data, Platform);
+            NakamaPeer.AntiCheat = (peer, match, data) =>
+            {
+                _peer = peer;
+                _match = match;
+                peer.TellServerNoAntiCheat(match, data, Platform);
+            };
+        }
+
+        static NakamaPeer _peer;
+        static string _match;
+
+        // our own checks (CheatDetection): the server kicks and saves it
+        public static void ReportCheat(string text)
+        {
+            Debug.LogError("[eac] cheat found by the game: " + text);
+            if (_peer != null)
+                _peer.SendAntiCheat(_match, System.Text.Encoding.UTF8.GetBytes("\u0003" + text));
         }
     }
 }

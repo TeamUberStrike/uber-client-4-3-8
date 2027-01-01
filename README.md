@@ -136,6 +136,7 @@ builds (32-bit Windows, WebGL, Android, iOS, editor) compile without it.
   - **Open** (bit `GameLoader.RoomNoAntiCheat`): only web and mobile. A Windows client with EAC does not show these games and does not join them (`GameLoader.CanJoin`, also for a join from the chat), and the server removes a player with EAC from one. Windows without EAC is removed by the server.
   - Admins see and join both kinds on every platform, also without EAC. The server decides this by the access level of the login.
   - The server sets the bits. If it does not run with `kick`, it sets neither: its games are for everybody.
+- The game's own checks (`CheatDetection.cs`: changed weapon or movement values, ammo, points or level) do not run in the WebGL and iOS builds.
 
 Build and package:
 
@@ -180,6 +181,7 @@ The server decides what happens. With `UBER_EAC_MODE=kick`:
 |---|---|---|
 | EAC tells the game that it found a cheat tool, foreign code or changed memory | removed from the game at once | 6 hours |
 | EAC closes the game because of a cheat tool | out, because the game is closed. `UberStrikeWatch` reports it to the server | 6 hours |
+| The game itself finds changed weapon or movement values, ammo, points or level | removed at once | 6 hours |
 | Epic's server asks our server to remove the player | removed | no: it does not say why, and the same message comes for a damaged game file |
 | A game file is changed, damaged or missing | removed, and reads which file it is | no |
 | Windows without EAC | removed | no |
