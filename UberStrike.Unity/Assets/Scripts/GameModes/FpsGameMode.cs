@@ -57,6 +57,16 @@ public abstract class FpsGameMode : ClientGameMode
                     GameFlags.IsFlagSet(GameFlags.GAME_FLAGS.Instakill, data.GameModifierFlags);
     }
 
+    // "Competitive" (Team Deathmatch): a suicide or a fall off the map gives the enemy team a point
+    // (team score only, no player gets a kill). The server applies the rule; the client only sets and
+    // shows the flag. The SDK's GAME_FLAGS end at CannonArena (0x10), so this is the next bit.
+    public const GameFlags.GAME_FLAGS CompetitiveFlag = (GameFlags.GAME_FLAGS)0x20;
+
+    public static bool IsCompetitive(GameMetaData data)
+    {
+        return data != null && (data.GameModifierFlags & (int)CompetitiveFlag) != 0;
+    }
+
     public static string GetGameFlagText(GameMetaData data)
     {
         string str = string.Empty;
@@ -71,6 +81,9 @@ public abstract class FpsGameMode : ClientGameMode
             str = LocalizedStrings.NinjaArena;
         else if (GameFlags.IsFlagSet(GameFlags.GAME_FLAGS.SniperArena, data.GameModifierFlags))
             str = LocalizedStrings.SniperArena;
+
+        if (IsCompetitive(data))
+            str = string.IsNullOrEmpty(str) ? "Competitive" : str + ", Competitive";
 
         return str;
     }
