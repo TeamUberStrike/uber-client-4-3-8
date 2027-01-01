@@ -43,15 +43,15 @@ jobs:
       - name: Determine version
         id: gitversion
         uses: gittools/actions/gitversion/execute@v5
+        with:
+          overrideConfig: | # no counting after a tag (4.3.9-main.1): only a commit message makes a new version
+            calculation.branches.main.increment=None
 
       - name: Create the tag and start its build
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ steps.gitversion.outputs.majorMinorPatch }}
         run: |
-          # GitVersion also counts on by itself after a tag (4.3.9-main.1, 4.3.9-main.2 ...), that is no new version
-          LAST=$(git describe --tags --abbrev=0 --match 'v[0-9]*' || true)
-          if [ -n "$LAST" ] && [ -z "$(git log -i -E --grep='\+semver: ?(major|breaking|minor|feature|patch|fix)' "$LAST..")" ]; then exit 0; fi
           if git rev-parse -q --verify "refs/tags/$TAG"; then exit 0; fi
           git tag "$TAG"
           git push origin "$TAG"
