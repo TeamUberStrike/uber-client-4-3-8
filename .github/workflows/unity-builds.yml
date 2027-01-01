@@ -40,19 +40,20 @@ jobs:
         with:
           versionSpec: '7.0.x'
 
-      - name: Determine version
-        id: gitversion
-        uses: gittools/actions/gitversion/execute@v5
-
       - name: Create the tag and start its build
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: v${{ steps.gitversion.outputs.majorMinorPatch }}
         run: |
-          if git rev-parse -q --verify "refs/tags/$TAG"; then exit 0; fi
-          git tag "$TAG"
-          git push origin "$TAG"
-          gh workflow run unity-builds.yml --ref "$TAG" # a tag pushed with this token does not start it
+          # all commits of this push: a merged stack has several. With "Mainline" GitVersion says for each one if it makes a new version.
+          for commit in $(git rev-list --reverse ${{ github.event.before }}..${{ github.sha }}); do
+            git checkout -q -B main "$commit"
+            version=$(dotnet-gitversion --output json --override-config calculation.strategies=ConfiguredNextVersion,Mainline)
+            if [ "$(jq -r .SemVerSourceIncrement <<< "$version")" = None ]; then continue; fi
+            tag=v$(jq -r .MajorMinorPatch <<< "$version")
+            git tag "$tag"
+            git push origin "$tag"
+            gh workflow run unity-builds.yml --ref "$tag" # a tag pushed with this token does not start it
+          done
 
   prepare:
     name: Prepare matrix
