@@ -802,7 +802,7 @@ public class LocalPlayer : MonoBehaviour
     }
     public bool IsWalkingEnabled
     {
-        get { return _isWalkingEnabled && InputManager.Instance.IsInputEnabled; }
+        get { return _isWalkingEnabled && InputManager.Instance.IsInputEnabled && !FullHouse.Holding; }
         set
         {
             _isWalkingEnabled = value;
