@@ -50,7 +50,11 @@ public class GameLoader : Singleton<GameLoader>
     {
         if (SeesAllGames)
             return true;
-        return EasyAntiCheat.Protected ? !IsWithoutAntiCheat(game) : !IsProtected(game);
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        return IsProtected(game) ? EasyAntiCheat.Protected : !IsWithoutAntiCheat(game); // without EAC: neither kind
+#else
+        return !IsProtected(game);
+#endif
     }
 
     public void CreateGame(UberstrikeMap map, string name = " ", string password = "", int timeLimit = 0, int killLimit = 1, int playerLimit = 1, GameModeType mode = GameModeType.None, GameFlags.GAME_FLAGS flags = 0)
