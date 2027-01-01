@@ -1203,7 +1203,7 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
                     || PlayerDataManager.AccessLevel >= MemberAccessLevel.SeniorModerator;
 
                 bool isLocked = !GameLoader.CanJoin(game);
-                string kind = GameLoader.IsProtected(game) ? LocalizedStrings.AntiCheatProtected : GameLoader.IsWithoutAntiCheat(game) ? LocalizedStrings.MobileOnly : string.Empty;
+                string kind = GameLoader.IsProtected(game) ? LocalizedStrings.AntiCheatProtected : GameLoader.IsWithoutAntiCheat(game) ? LocalizedStrings.NoAntiCheat : string.Empty;
 
                 canJoinGame &= LevelManager.Instance.HasMapWithId(game.MapID) && !isLocked;
 
@@ -1266,7 +1266,8 @@ public class PlayPageGUI : MonoSingleton<PlayPageGUI>
                 //name
                 x = 12 + _privateGameWidth + _moderatorInGameWidth - 2;
                 GUI.Label(new Rect(x, y, _gameNameWidth, 48), game.RoomName, style);
-                GUI.Label(new Rect(x + 5, y + 15, _gameNameWidth - 20, 48), isLocked ? kind : (kind + "  " + LevelRestrictionText(game)).Trim(), BlueStonez.label_interparkmed_10pt_left);
+                string level = LevelRestrictionText(game);
+                GUI.Label(new Rect(x + 5, y + 15, _gameNameWidth + _mapNameWidth - 20, 48), kind.Length > 0 && level.Length > 0 ? kind + " - " + level : kind + level, BlueStonez.label_interparkmed_10pt_left);
 
                 //map
                 x = 12 + _privateGameWidth + _moderatorInGameWidth + _gameNameWidth - 3;
