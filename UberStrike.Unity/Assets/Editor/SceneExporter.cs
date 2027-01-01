@@ -432,7 +432,7 @@ public class SceneExporter
     [MenuItem("File/Build UberStrike/Production/Windows Standalone 64bit (EAC)")]
     public static void BuildWindows64StandaloneProd()
     {
-        string keys = System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile) + "/eac-keys";
+        string keys = System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile) + "/keys/uberstrike-eac";
         if (!File.Exists(keys + "/base_private.key") || !File.Exists(keys + "/base_public.cer"))
             throw new UnityEditor.Build.BuildFailedException("base_private.key or base_public.cer is missing in " + keys + ": see Easy Anti-Cheat in README.md");
 

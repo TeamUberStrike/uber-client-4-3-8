@@ -150,7 +150,7 @@ Build and package:
 
    This adds the launcher, signs, verifies and makes `~/UberStrike-EAC.zip`. Any file changed after signing breaks the package. `--realtime` and `--webservice` set tunnel addresses for a dev package, `--login-token` (with `--realtime`) the signed login.
 
-The production build does step 3 by itself and fails without the two files in `~/eac-keys`. On Windows it also makes the download for players, `UberStrike.Unity/Latest/UberStrikeSetup.exe`, with Inno Setup 6. Install that once: `winget install JRSoftware.InnoSetup --scope machine`.
+The production build does step 3 by itself and fails without the two files in `~/keys/uberstrike-eac`. On Windows it also makes the download for players, `UberStrike.Unity/Latest/UberStrikeSetup.exe`, with Inno Setup 6. Install that once: `winget install JRSoftware.InnoSetup --scope machine`.
 
 GitHub only makes the Easy Anti-Cheat build for a git tag, signed (see "Build Versioning").
 
