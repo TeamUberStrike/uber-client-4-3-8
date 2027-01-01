@@ -170,7 +170,7 @@ jobs:
         with:
           projectPath: UberStrike.Unity
           targetPlatform: ${{ matrix.target }}
-          buildMethod: ${{ github.ref_type == 'tag' && 'SceneExporter.BuildWindows64StandaloneProd' || matrix.buildMethod }}
+          buildMethod: ${{ github.ref_type == 'tag' && 'SceneExporter.BuildWindows64StandaloneProdUnsigned' || matrix.buildMethod }}
           versioning: Custom
           version: ${{ steps.gitversion.outputs.informationalVersion }}
           customImage: ${{ steps.webglimage.outputs.image }}
@@ -223,3 +223,33 @@ jobs:
         with:
           name: ${{ matrix.platform == 'iOS' && format('UberStrike-iOS-{0}', steps.gitversion.outputs.informationalVersion) || format('UberStrike-{0}-{1}', matrix.platform, steps.gitversion.outputs.informationalVersion) }}
           path: ${{ matrix.platform == 'iOS' && 'UberStrike.Unity/BuildIos/*.ipa' || steps.eac.outputs.folder || matrix.artifactPath }}
+
+  # Inno Setup only runs on Windows, the build above runs on Linux
+  setup:
+    name: Windows setup
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: Installers
+
+      - name: Download the signed package
+        uses: actions/download-artifact@v4
+        with:
+          pattern: UberStrike-Windows-EAC-*
+          path: UberStrike.Unity/Latest/UberStrike
+          merge-multiple: true
+
+      - name: Build UberStrikeSetup.exe with Inno Setup
+        run: |
+          $id = (Get-Content UberStrike.Unity/Latest/UberStrike/EasyAntiCheat/Settings.json | ConvertFrom-Json).productid
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$($env:GITHUB_REF_NAME.TrimStart('v'))" "/DProductId=$id" Installers/Windows/UberStrikeInstaller.iss
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: UberStrikeSetup-${{ github.ref_name }}
+          path: UberStrike.Unity/Latest/UberStrikeSetup.exe

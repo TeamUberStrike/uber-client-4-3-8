@@ -432,7 +432,51 @@ public class SceneExporter
     [MenuItem("File/Build UberStrike/Production/Windows Standalone 64bit (EAC)")]
     public static void BuildWindows64StandaloneProd()
     {
+        string keys = System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile) + "/keys/uberstrike-eac";
+        if (!File.Exists(keys + "/base_private.key") || !File.Exists(keys + "/base_public.cer"))
+            throw new UnityEditor.Build.BuildFailedException("base_private.key or base_public.cer is missing in " + keys + ": see Easy Anti-Cheat in README.md");
+
+        BuildWindows64StandaloneProdUnsigned();
+        BuildWindowsSetup(keys);
+    }
+
+    // only for GitHub: unity-builds.yml signs after the build and fails without the keys
+    public static void BuildWindows64StandaloneProdUnsigned()
+    {
         BuildWindows64Standalone(BuildType.Prod, WebserviceLocation.Production);
+    }
+
+    // The download for players, Latest/UberStrikeSetup.exe: signs the build with our keys and packs it with Inno Setup
+    private static void BuildWindowsSetup(string keys)
+    {
+        bool windows = Application.platform == RuntimePlatform.WindowsEditor;
+        string root = Path.GetFullPath(Application.dataPath + "/../..");
+        string game = Path.GetFullPath(Application.dataPath + "/../Latest/UberStrike");
+        if (Directory.Exists(game)) Directory.Delete(game, true);
+        RunTool(windows ? "python" : "python3", string.Format("package-eac.py --keys \"{0}\" --out \"{1}\"", keys, game), root);
+        if (windows)
+        {
+            string productId = JsonUtility.FromJson<EosConfig>(File.ReadAllText(Application.streamingAssetsPath + "/eos-config.json")).productId;
+            RunTool(System.Environment.GetFolderPath(System.Environment.SpecialFolder.ProgramFilesX86) + "/Inno Setup 6/ISCC.exe",
+                string.Format("/DMyAppVersion={0} /DProductId={1} Installers/Windows/UberStrikeInstaller.iss", ResolveShortVersion(), productId), root);
+        }
+        Debug.Log("For players: " + game + (windows ? "Setup.exe" : ".zip (UberStrikeSetup.exe needs Windows)"));
+    }
+
+    [System.Serializable] private class EosConfig { public string productId; }
+
+    private static void RunTool(string tool, string arguments, string folder)
+    {
+        var start = new System.Diagnostics.ProcessStartInfo(tool, arguments)
+            { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = folder };
+        using (var p = System.Diagnostics.Process.Start(start))
+        {
+            var errors = p.StandardError.ReadToEndAsync();
+            string log = p.StandardOutput.ReadToEnd() + errors.Result;
+            p.WaitForExit();
+            if (p.ExitCode != 0)
+                throw new UnityEditor.Build.BuildFailedException(tool + ": " + log);
+        }
     }
 
     private static void BuildWindows64Standalone(BuildType buildType, WebserviceLocation webserviceLocation)

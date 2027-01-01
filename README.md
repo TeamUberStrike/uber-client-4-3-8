@@ -68,7 +68,7 @@ GitVersion is required for local builds:
 
 **Release:** write `+semver: minor` (or `patch`, `major`) into the title of the pull request, in a stack into the top one. Only the title gets to `main`, so a commit message in the branch has no effect. After the merge GitHub creates the git tag for this commit, like `v4.4.0`, and builds the Easy Anti-Cheat package for production (`.github/workflows/unity-builds.yml`), for now no other platform. A tag that you push yourself is built the same way. The first one has to come from you, before it GitVersion finds no new version: `git fetch && git tag v4.3.8 origin/main && git push origin v4.3.8`. All other builds use the dev servers. The web service only lets versions in that are in its database, so add the new one there first, with its maps. Builds after the tag `v4.3.8` keep its version (`4.3.8-main.1`) and need no new entry.
 
-`UberStrike-Windows-EAC-<version>` of a tag is the finished Easy Anti-Cheat package. To sign it, GitHub needs our key as two secrets in the environment `Unity`:
+A tag makes `UberStrikeSetup-<tag>`, the download for players, and `UberStrike-Windows-EAC-<version>`, the signed files in it. To sign them, GitHub needs our key as two secrets in the environment `Unity`:
 
 ```
 base64 -w0 base_private.key | gh secret set EAC_PRIVATE_KEY --env Unity
@@ -150,9 +150,11 @@ Build and package:
 
    This adds the launcher, signs, verifies and makes `~/UberStrike-EAC.zip`. Any file changed after signing breaks the package. `--realtime` and `--webservice` set tunnel addresses for a dev package, `--login-token` (with `--realtime`) the signed login.
 
+The production build does step 3 by itself and fails without the two files in `~/keys/uberstrike-eac`. On Windows it also makes the download for players, `UberStrike.Unity/Latest/UberStrikeSetup.exe`, with Inno Setup 6. Install that once: `winget install JRSoftware.InnoSetup --scope machine`.
+
 GitHub only makes the Easy Anti-Cheat build for a git tag, signed (see "Build Versioning").
 
-On the player's PC: run `EasyAntiCheat\EasyAntiCheat_EOS_Setup.exe install <productId>` once as administrator, then start `start_protected_game.exe`. The log (`Player.log`) shows `[eac] client is protected` and, in a game room, `[eac] signed in to EOS` and `[eac] session started`. Starting `UberStrike.exe` directly gives `[eac] not protected` and restarts the game once through the launcher.
+On the player's PC: run `UberStrikeSetup.exe` (`Installers/Windows/UberStrikeInstaller.iss`). It copies the game, installs Easy Anti-Cheat [the way Epic describes](https://dev.epicgames.com/docs/epic-online-services/trust-and-safety/anti-cheat-interfaces/anti-cheat-interfaces#windows-service-installer) and makes shortcuts to `start_protected_game.exe`. Uninstalling removes all of it. With only the zip, first run `EasyAntiCheat\EasyAntiCheat_EOS_Setup.exe install <productId>` once as administrator, or the launcher says "Easy Anti-Cheat is not installed". The log (`Player.log`) shows `[eac] client is protected` and, in a game room, `[eac] signed in to EOS` and `[eac] session started`. Starting `UberStrike.exe` directly gives `[eac] not protected` and restarts the game once through the launcher.
 The 64-bit Windows build only runs with EAC. Started directly, `UberStrike.exe` starts itself again through the launcher. If it still runs without EAC (the launcher is missing or did not start, EOS did not start, or it was started with `-eacrestarted`), it shows "Easy Anti-Cheat is not running" before the login and closes: the server would let it into no game. To try a build without the signing key, delete `eos-config.json` from its `StreamingAssets`: it then runs without EAC, and a server that requires EAC removes it from every game.
 
 Never commit or ship the integrity key `base_private.key`.
