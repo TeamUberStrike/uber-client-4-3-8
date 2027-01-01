@@ -6,8 +6,6 @@ using UberStrike.Core.Types;
 
 public class InventoryItemGUI : BaseItemGUI
 {
-    private float _alpha = 0;
-
     public InventoryItem InventoryItem { get; private set; }
 
     public InventoryItemGUI(InventoryItem item, BuyingLocationType location)
@@ -36,19 +34,9 @@ public class InventoryItemGUI : BaseItemGUI
                 {
                     DrawEquipButton(new Rect(rect.width - 100, 7, 46, 46), LocalizedStrings.Equip);
                 }
-                else if (!GameState.HasCurrentGame)
+                else if (!GameState.HasCurrentGame && CanTry)
                 {
-#if !UNITY_ANDROID && !UNITY_IPHONE
-                    if (ApplicationDataManager.IsMobile)
-                        _alpha = 1.0f;
-                    else
-                        _alpha = Mathf.Lerp(_alpha, selected ? 1 : 0, Time.deltaTime * (selected ? 2 : 10));
-#else
-                    _alpha = 1.0f;
-#endif
-                    GUI.color = new Color(1, 1, 1, _alpha);
                     DrawTryButton(new Rect(rect.width - 100, 7, 46, 46));
-                    GUI.color = Color.white;
                 }
             }
 
